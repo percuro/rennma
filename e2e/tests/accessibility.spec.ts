@@ -13,6 +13,8 @@ const ADMIN_TABS = ['Zugänge', 'Einladungen', 'Sicherheit'];
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`administration, forms and dialogs without violations in the ${scheme} scheme`, async ({ page, request }) => {
+    // A dozen scans
+    test.setTimeout(90_000);
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     const found: string[] = [];
     if (GARMIN) await withTraining(request);
