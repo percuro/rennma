@@ -13,6 +13,8 @@ async function enterKey(page: Page, key: string, expires: string) {
 }
 
 test('from the first visit to the first activities', async ({ browser, request }) => {
+  // The first sync also reads four weeks of nights, at one request a second
+  test.setTimeout(60_000);
   const { context, page } = await joinByInvite(browser, request, 'Robin');
   await expect(page.getByRole('heading', { name: 'Verbinde deine Uhr' })).toBeVisible();
   await page.getByRole('link', { name: 'Garmin verbinden' }).click();
