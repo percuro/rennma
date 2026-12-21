@@ -229,7 +229,7 @@ function Choice({ label, children }: { label: string; children: React.ReactNode 
 function DayChip({ day, on, onClick }: { day: number; on: boolean; onClick: () => void }) {
   const f = useFormat();
   const iso = addDays(MONDAY, day);
-  return <button type="button" className="chip" aria-pressed={on} aria-label={f.long(iso).split(/[, ]/)[0]} onClick={onClick}>{f.weekday(iso)}</button>;
+  return <button type="button" className="chip" aria-pressed={on} onClick={onClick}>{f.weekday(iso)}<span className="sr-only">, {f.long(iso).split(/[, ]/)[0]}</span></button>;
 }
 
 /** The sports, the preferred one first; what is chosen can be limited to months and to a number a week. */
@@ -316,8 +316,8 @@ function Months({ entry, change }: { entry: Row; change: (months: number[]) => v
         const on = months.includes(month);
         const iso = `2026-${String(month).padStart(2, '0')}-01`;
         return (
-          <button key={month} type="button" className="chip" aria-pressed={on} aria-label={f.month(iso).split(' ')[0]} onClick={() => change(on ? months.filter((other) => other !== month) : [...months, month].sort((a, b) => a - b))}>
-            {f.monthShort(iso)}
+          <button key={month} type="button" className="chip" aria-pressed={on} onClick={() => change(on ? months.filter((other) => other !== month) : [...months, month].sort((a, b) => a - b))}>
+            {f.monthShort(iso)}<span className="sr-only">, {f.month(iso).split(' ')[0]}</span>
           </button>
         );
       })}

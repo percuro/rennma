@@ -107,8 +107,8 @@ function Actions({ session }: { session: SessionDetail }) {
           <p className="m-0 small">{s.moveTo}</p>
           <div className="chips">
             {Array.from({ length: 7 }, (_, index) => addDays(session.week_start, index)).map((day) => (
-              <button key={day} type="button" className="chip" aria-pressed={day === session.day} aria-label={f.long(day)} disabled={change.isPending} onClick={() => (day === session.day ? setMoving(false) : move(day))}>
-                {f.weekday(day)} {Number(day.slice(8))}
+              <button key={day} type="button" className="chip" aria-pressed={day === session.day} disabled={change.isPending} onClick={() => (day === session.day ? setMoving(false) : move(day))}>
+                {f.weekday(day)} {Number(day.slice(8))}<span className="sr-only">, {f.long(day)}</span>
               </button>
             ))}
           </div>

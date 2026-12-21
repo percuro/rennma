@@ -33,8 +33,9 @@ test('from the goal to the sessions of the week', async ({ browser, request }) =
   // Another day, by buttons
   await sessions(page).first().click();
   await page.getByRole('button', { name: 'Verschieben' }).click();
+  expect(await axeViolations(page, 'session while moving')).toEqual([]);
   const target = page.getByRole('group', { name: 'Auf welchen Tag?' }).getByRole('button', { pressed: false }).last();
-  const day = (await target.getAttribute('aria-label'))!;
+  const day = (await target.locator('.sr-only').textContent())!.replace(/^, /, '');
   await target.click();
   await expect(page.getByText(`${day} (verschoben)`)).toBeVisible();
   await expect(page.getByText('Warum diese Einheit?')).toBeVisible();
@@ -92,7 +93,7 @@ test('the feed for a calendar opens nothing else; a session is a file', async ({
 
 test('how one feels decides the readiness, not the plan', async ({ browser, request }) => {
   const { context, page } = await joinByInvite(browser, request, 'Jona');
-  await page.getByRole('link', { name: 'Bereitschaft: zur Erholung' }).click();
+  await page.getByRole('navigation', { name: 'Seiten' }).getByRole('link', { name: 'Erholung' }).click();
   await expect(page.getByText('Noch offen')).toBeVisible();
   const feel = page.getByRole('group', { name: 'Wie fühlst du dich?' });
   await feel.getByRole('button', { name: '2: eher schlecht' }).click();
