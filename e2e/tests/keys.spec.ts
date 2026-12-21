@@ -22,6 +22,7 @@ test('a key for another app reads the training days, and nothing after it is rev
   expect(Math.abs(Date.parse(today.date) - Date.parse(inDays(0)))).toBeLessThanOrEqual(86_400_000);
   expect(today.last_days).toHaveLength(28);
   expect(((await (await read('overview/days')).json()) as { days: unknown[] }).days).toHaveLength(7);
+  expect(((await (await read('overview/workouts')).json()) as { workouts: unknown[] }).workouts).toBeInstanceOf(Array);
   expect((await read('activities')).status()).toBe(403);
 
   await section.getByRole('button', { name: 'Schließen' }).click();

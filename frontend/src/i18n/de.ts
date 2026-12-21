@@ -359,7 +359,7 @@ export const de = {
     add: 'Neuen Schlüssel erstellen',
     label: 'Wofür?',
     labelHint: 'z. B. Startseite',
-    mayRead: 'Darf lesen: geplante Einheiten, Aktivitäten mit Dauer, Distanz und Belastung, dein Saisonziel und die Bereitschaft des Tages.',
+    mayRead: 'Darf lesen: geplante Einheiten, alle Aktivitäten mit Dauer, Distanz, Intensität und Belastung, dein Saisonziel und die Bereitschaft des Tages.',
     validity: 'Gültig',
     untilRevoked: 'bis zum Widerrufen',
     days: (n: number) => `${n} Tage`,

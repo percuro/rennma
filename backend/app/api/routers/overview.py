@@ -11,7 +11,7 @@ from app.api.routers.plan import get_service as get_plan
 from app.api.routers.recovery import get_service as get_recovery
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.overview import OverviewDays, OverviewToday
+from app.schemas.overview import OverviewDays, OverviewToday, OverviewWorkouts
 from app.services.overview_service import OverviewService, check_day, check_range
 from app.services.plan_service import PlanService
 from app.services.recovery_service import RecoveryService
@@ -48,3 +48,13 @@ def read_days(
     """What is planned and done on every day of a range of at most 62 days."""
     start, end = check_range(start, end, today)
     return service.days(start, end, today)
+
+
+@router.get("/workouts", response_model=OverviewWorkouts)
+def read_workouts(
+    since: date | None = Query(default=None, description="Only from this day on; everything by default"),
+    service: OverviewService = Depends(get_service),
+    today: date = Depends(get_today),
+):
+    """All activities in a few numbers each, the oldest first, in one answer."""
+    return service.workouts(since, today)

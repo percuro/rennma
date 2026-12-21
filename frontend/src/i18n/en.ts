@@ -353,7 +353,7 @@ export const en: Messages = {
     add: 'Create a new key',
     label: 'What for?',
     labelHint: 'e.g. start page',
-    mayRead: 'May read: planned sessions, activities with duration, distance and load, your season goal and how ready you are today.',
+    mayRead: 'May read: planned sessions, all activities with duration, distance, intensity and load, your season goal and how ready you are today.',
     validity: 'Valid',
     untilRevoked: 'until revoked',
     days: (n: number) => `${n} days`,

@@ -18,7 +18,7 @@ Dockerfile  single image: builds the frontend, serves it and the API (/api) with
 | `backend/app/services/plan_service.py`, `plan_weeks.py`, `plan_matching.py` | Goal, profile and stored weeks; the job of Sunday evening; which activity did which session (worked out when reading, never stored) |
 | `backend/app/services/garmin_days.py`, `recovery_service.py` | Nights and days from Garmin's answers; how ready the person is and the suggestion |
 | `watch/`, `spike/` | Groundwork for the watch and the probe that recorded Garmin's answers; the app uses neither |
-| `backend/app/services/overview_service.py`, `token_service.py`, `app/api/contract.py` | What other apps read with a key, the keys, and the check that this part of the API stays as it is (see [api.md](api.md)) |
+| `backend/app/services/overview_service.py`, `intensity.py`, `token_service.py`, `app/api/contract.py` | What other apps read with a key, the keys, and the check that this part of the API stays as it is (see [api.md](api.md)) |
 | `backend/app/errors.py` | `AppError`: every intended error has a stable `code` and `params` |
 | `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage`, `HistoryPage`, `ActivityPage`, `RecoveryPage`, `GarminSection` (in the profile) and the pages for accounts |
 | `frontend/src/components/Columns.tsx`, `series.ts` | The column charts and the fixed colour of each group |

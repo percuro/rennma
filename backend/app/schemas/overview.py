@@ -73,6 +73,25 @@ class OverviewToday(BaseModel):
     readiness: OverviewReadiness | None
 
 
+class Workout(BaseModel):
+    """An activity in a few numbers; null = not known."""
+
+    id: int
+    date: date
+    sport: SportGroup
+    minutes: int
+    km: float | None
+    # 0 easy to 4 very hard (services/intensity.py)
+    intensity: int | None = Field(ge=0, le=4)
+    load: int | None
+
+
+class OverviewWorkouts(BaseModel):
+    today: date
+    # The oldest first
+    workouts: list[Workout]
+
+
 class OverviewDay(BaseModel):
     date: date
     planned: list[PlannedSession]

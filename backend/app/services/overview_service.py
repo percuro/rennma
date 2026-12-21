@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import AppError
 from app.models.activity import Activity
+from app.models.garmin import GarminLink
 from app.models.user import User
 from app.schemas.overview import (
     DayTotal,
@@ -19,9 +20,12 @@ from app.schemas.overview import (
     OverviewReadiness,
     OverviewToday,
     OverviewWeek,
+    OverviewWorkouts,
     PlannedSession,
+    Workout,
 )
 from app.services.history_service import monday
+from app.services.intensity import intensity
 from app.services.plan_service import PlanService
 from app.services.recovery_service import RecoveryService
 
@@ -139,6 +143,41 @@ class OverviewService:
             goal=self._goal(day),
             readiness=self._readiness(day),
         )
+
+    def workouts(self, since: date | None, today: date) -> OverviewWorkouts:
+        """Every activity there is; only the columns it takes, since these can be thousands."""
+        floors = self.db.scalar(select(GarminLink.heart_zones).where(GarminLink.user_id == self.user.id))
+        query = select(
+            Activity.id,
+            Activity.day,
+            Activity.group,
+            Activity.seconds,
+            Activity.meters,
+            Activity.load,
+            Activity.heart_rate,
+            Activity.zone1,
+            Activity.zone2,
+            Activity.zone3,
+            Activity.zone4,
+            Activity.zone5,
+        ).where(Activity.user_id == self.user.id)
+        if since is not None:
+            query = query.where(Activity.day >= since)
+        found = []
+        rows = self.db.execute(query.order_by(Activity.started_local, Activity.id))
+        for number, day, group, seconds, meters, load, heart_rate, *zones in rows:
+            found.append(
+                Workout(
+                    id=number,
+                    date=day,
+                    sport=group,
+                    minutes=round(seconds / 60),
+                    km=round(meters / 1000, 2) if meters is not None else None,
+                    intensity=intensity(None if None in zones else zones, heart_rate, floors),
+                    load=round(load) if load is not None else None,
+                )
+            )
+        return OverviewWorkouts(today=today, workouts=found)
 
     def days(self, start: date, end: date, today: date) -> OverviewDays:
         activities, planned = self._activities(start, end), self._planned(start, end)

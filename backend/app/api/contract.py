@@ -22,6 +22,7 @@ STABLE_ROUTES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/health"),
         ("GET", "/v1/overview/today"),
         ("GET", "/v1/overview/days"),
+        ("GET", "/v1/overview/workouts"),
         ("GET", "/v1/plan/calendar.ics"),
     }
 )

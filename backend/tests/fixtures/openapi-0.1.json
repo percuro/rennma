@@ -326,6 +326,28 @@
         "title": "OverviewWeek",
         "type": "object"
       },
+      "OverviewWorkouts": {
+        "properties": {
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          },
+          "workouts": {
+            "items": {
+              "$ref": "#/components/schemas/Workout"
+            },
+            "title": "Workouts",
+            "type": "array"
+          }
+        },
+        "required": [
+          "today",
+          "workouts"
+        ],
+        "title": "OverviewWorkouts",
+        "type": "object"
+      },
       "PlannedSession": {
         "properties": {
           "done": {
@@ -411,6 +433,81 @@
           "type"
         ],
         "title": "ValidationError",
+        "type": "object"
+      },
+      "Workout": {
+        "description": "An activity in a few numbers; null = not known.",
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "intensity": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intensity"
+          },
+          "km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Km"
+          },
+          "load": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sport": {
+            "enum": [
+              "swim",
+              "bike",
+              "run",
+              "strength",
+              "other"
+            ],
+            "title": "Sport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "date",
+          "sport",
+          "minutes",
+          "km",
+          "intensity",
+          "load"
+        ],
+        "title": "Workout",
         "type": "object"
       }
     }
@@ -575,6 +672,70 @@
           }
         ],
         "summary": "Read Today",
+        "tags": [
+          "overview"
+        ],
+        "x-stability": "stable"
+      }
+    },
+    "/v1/overview/workouts": {
+      "get": {
+        "description": "All activities in a few numbers each, the oldest first, in one answer.\n\nKey for other apps: scope `read`.",
+        "operationId": "read_workouts_v1_overview_workouts_get",
+        "parameters": [
+          {
+            "description": "Only from this day on; everything by default",
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only from this day on; everything by default",
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewWorkouts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Read Workouts",
         "tags": [
           "overview"
         ],

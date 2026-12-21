@@ -4,7 +4,7 @@
 
 - **Look:** the shared design language v8: panes of glass in a light and a dark scheme, *Today* made of tiles that open their details. The appearance (like the device, light, dark) is chosen in the profile, for this device.
 - **From vorzimma and back:** an address with `?via=provider` starts the login at the provider at once and comes back to the same page; with `VORZIMMA_URL` set, a tab opened from vorzimma links back to it.
-- **Keys for other apps:** a key reads what is planned and done on a day or on several days, for a start page such as vorzimma; it can do nothing else. See [docs/api.md](docs/api.md).
+- **Keys for other apps:** a key reads what is planned and done on a day or on several days, for a start page such as vorzimma; it can do nothing else. All workouts in one answer too, each with its sport, length and how hard it was. See [docs/api.md](docs/api.md).
 
 - **Plan:** a goal with its date, the sports you train with (months, sessions a week), days and hours; from them the frame of the season and, every Sunday evening or on demand, the sessions of the next week. A session can be moved within its week, left out or ticked off; making a week anew never touches what is done, moved or left out. Activities are matched with the sessions by day and sport.
 - **A session:** its stretches with targets for heart rate, pace or watts, from your own thresholds or your zones at Garmin, and why it is there, with the sources. As a workout file too, **not tried on a device yet**.
