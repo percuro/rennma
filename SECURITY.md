@@ -16,7 +16,9 @@ Only the latest release receives security fixes. Updating is a `docker compose u
 - Login through an OpenID Connect provider accepts only asymmetrically signed ID tokens and links accounts by issuer and subject, never by e-mail address (see [docs/oidc.md](docs/oidc.md)).
 - Rate limits and the first-run setup token are kept in memory; run a single instance (see [docs/configuration.md](docs/configuration.md#limits)).
 - Logins, failed attempts, blocks and changes to accounts are kept in a security log for `SECURITY_LOG_DAYS` (default 180), with IP addresses only shortened and only for failed attempts and blocks (see [docs/self-hosting.md](docs/self-hosting.md#security-log)).
-- The keys for the other apps are stored encrypted with `SECRETS_KEY` (Fernet), never sent back to a browser and never written to a log; a person sees only the last four characters of their own (see [docs/sources.md](docs/sources.md)).
-- The overview fetches data only from the addresses an admin of the instance entered, with a short timeout, without following redirects and with a size limit on the answer. Admins can therefore make the server call addresses in its own network; give the admin role only to people you trust with that.
+- Garmin keys and their tokens are stored encrypted with `SECRETS_KEY` (Fernet), never sent back to a browser and never written to a log; a person sees only the last four characters of their own (see [docs/garmin.md](docs/garmin.md)).
+- Activities are stored in the clear on the `/data` volume and are part of every backup. They are health data: encrypt backups. Where an activity started and its title are not stored.
+- Everybody can read only their own activities; admins of the instance have no view of them in the app. Whoever has access to the server can read the database.
+- The server asks only Garmin's address, one request a second.
 - Settings are checked strictly at startup: an unknown value for a switch such as `CSRF_PROTECTION` stops the start instead of meaning "off".
 - There are no published images yet; build the image from this repository.

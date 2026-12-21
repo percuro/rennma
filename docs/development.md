@@ -1,0 +1,123 @@
+# Development
+
+```
+backend/    FastAPI, SQLAlchemy 2, Alembic, unittest   (Python 3.13)
+frontend/   React 19, TypeScript, Vite, TanStack Query, Vitest
+e2e/        Playwright end-to-end tests against a running instance
+Dockerfile  single image: builds the frontend, serves it and the API (/api) with uvicorn
+```
+
+| Where | What |
+|---|---|
+| `backend/app/services/garmin_client.py` | Asks Garmin: the key for a token of a day, the token for activities; one request a second |
+| `backend/app/services/garmin_sync.py` | When and what is fetched: the last 14 days every two hours, everything older once. Runs in a loop started by `app/web.py` |
+| `backend/app/services/garmin_activities.py`, `activity_groups.py` | One entry of Garmin's list into the columns of an activity; the group whose colour it wears |
+| `backend/app/services/garmin_service.py`, `secret_box.py` | Entering, checking and removing a key; encryption with `SECRETS_KEY` (see [garmin.md](garmin.md)) |
+| `backend/app/services/history_service.py` | The sums for *Today* and *History* |
+| `backend/app/services/planning/`, `backend/scripts/`, `watch/`, `spike/` | Groundwork for the training plan and the watch, used by nothing yet (see [groundwork.md](groundwork.md), German) |
+| `backend/app/errors.py` | `AppError`: every intended error has a stable `code` and `params` |
+| `frontend/src/pages/` | `TodayPage`, `HistoryPage`, `ActivityPage`, `GarminSection` (in the profile) and the pages for accounts |
+| `frontend/src/components/Columns.tsx`, `series.ts` | The column charts and the fixed colour of each group |
+| `e2e/stubs/garmin.py` | A stand-in for Garmin in the end-to-end tests (standard library only) |
+| `frontend/src/i18n/de.ts`, `en.ts` | All interface texts, including those for error codes |
+| `frontend/src/lib/format.ts` | Formatting by language |
+| `brand.json` | Product name, read by the interface, the server and the tests (see [renaming.md](renaming.md)) |
+| `frontend/src/styles/`, `frontend/src/components/Icons.tsx` | Styles in five layers and the icon set (see [design-language.md](design-language.md)) |
+| `frontend/src/app/icon.svg` | App icon; `node scripts/icons.mjs` in `frontend/` writes the files in `public/` (needs `rsvg-convert`) |
+
+Everybody sees only their own training; there are no groups and nothing is shared between accounts.
+
+## Backend
+
+```bash
+python3.13 -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt
+cd backend
+export DATABASE_URL=sqlite:///./app.db PUBLIC_URL=http://localhost:5173 DEFAULT_TIMEZONE=Europe/Vienna
+export SECRETS_KEY=$(openssl rand -base64 32 | tr '+/' '-_')   # keep it, or the keys entered are lost
+../.venv/bin/alembic upgrade head
+../.venv/bin/uvicorn app.web:application --reload --port 8000   # prints a setup token
+```
+
+Set `API_DOCS=true` to get the OpenAPI documentation at `http://localhost:8000/api/docs`. To try e-mail without a mail server, set `MAIL_FROM=App <noreply@example.org>` and `MAIL_DIR=/tmp/mail`: every mail lands there as an `.eml` file.
+
+Tests and checks:
+
+```bash
+scripts/test.sh                 # every test module at the same time, about ten seconds
+scripts/test.sh garmin_sync     # one of them: tests/test_garmin_sync.py
+../.venv/bin/ruff check . && ../.venv/bin/ruff format --check .
+```
+
+To see data without a Garmin key, start the stand-in (`python3 e2e/stubs/garmin.py 5601` from the top of the repository), start the backend with `GARMIN_URL=http://127.0.0.1:5601` and enter the key `e2e-full-1` in the profile: over a year of made-up training. **Real training never goes into this repository**, neither as test data nor as a picture; a database with it lies outside the folder.
+
+Database changes: edit the models in `app/models/`, then `../.venv/bin/alembic revision --autogenerate -m "…"` and review the generated file in `alembic/versions/`. `alembic check` must report that the migrations match the models.
+
+## Frontend
+
+```bash
+cd frontend
+npm ci
+npm run dev      # http://localhost:5173, proxies /api to the backend on :8000
+npm test         # Vitest
+npm run lint
+npm run build
+npm run check:bundle   # size budget of the app start (after the build)
+```
+
+`PUBLIC_URL` must be the address in the browser (`http://localhost:5173` with the Vite dev server), otherwise changes are rejected by the CSRF protection.
+
+## End-to-end tests
+
+Against the built image (`e2e/local.sh` below does all of this in one go):
+
+```bash
+docker build -t app:dev .
+docker run -d --name app-e2e -p 8000:8000 -e PUBLIC_URL=http://localhost:8000 \
+  -e SECRETS_KEY=$(openssl rand -base64 32 | tr '+/' '-_') app:dev
+export E2E_SETUP_TOKEN=$(docker logs app-e2e 2>&1 | grep -E '^    [A-Za-z0-9_-]{20,}$' | tail -1 | tr -d ' ')
+cd e2e && npm ci && npx playwright install chromium webkit
+E2E_BASE_URL=http://localhost:8000 npx playwright test
+```
+
+The mail tests need an instance that writes its mails to a directory the tests can read: start the container with `-e "MAIL_FROM=App <noreply@example.org>" -e MAIL_DIR=/mail -v /tmp/mail:/mail` (the directory writable for the container, e.g. `mkdir -m 777 /tmp/mail`) and set `E2E_MAIL_DIR=/tmp/mail`. Without it they are skipped.
+
+The tests of the import (`garmin.spec.ts`) need the stand-in for Garmin where the instance reaches it: `python3 e2e/stubs/garmin.py 5601` on the host network, the instance started with `GARMIN_URL=http://127.0.0.1:5601`, and `E2E_GARMIN=http://127.0.0.1:5601`. Without `E2E_GARMIN` they are skipped, and the design tests check the pages without activities.
+
+The tests of the login through a provider (`oidc.spec.ts`) need Dex next to the instance, both on the host network so browser and backend reach the issuer at the same address:
+
+```bash
+docker run -d --name dex --network host -v "$PWD/e2e/oidc/dex.yaml:/etc/dex/config.yaml:ro" \
+  ghcr.io/dexidp/dex:v2.46.1 dex serve /etc/dex/config.yaml
+docker run -d --name app-e2e --network host -e PUBLIC_URL=http://localhost:8000 -e REGISTRATION=open \
+  -e TERMS_URL=https://example.org/terms -e OIDC_ISSUER=http://localhost:5556/dex -e OIDC_CLIENT_ID=app \
+  -e OIDC_CLIENT_SECRET=app-e2e-secret -e OIDC_LABEL=Dex -e SECRETS_KEY=$(openssl rand -base64 32 | tr '+/' '-_') app:dev
+E2E_OIDC=1 E2E_BASE_URL=http://localhost:8000 npx playwright test
+```
+
+Without `E2E_OIDC=1` they are skipped. The backend unit tests use an in-process fake provider (`backend/tests/oidc_fake.py`).
+
+What the specs in `e2e/tests/` cover:
+
+| Spec | What |
+|---|---|
+| `garmin` | entering a key (a wrong one, too), the import, *Sync now*, Garmin down, a key that ends soon, removing it, the spans of the history, older pages, an old activity without zones, a second person who sees none of it |
+| `mail` | messages, against an instance that writes them to a directory (see above) |
+| `accounts`, `settings`, `oidc` | accounts and invitations, the language, the administration tabs, login through a provider |
+| `design`, `accessibility` | axe on every page and dialog in both schemes, 320 px, chart labels that would collide, focus and titles |
+
+Accessibility: `design.spec.ts` and `accessibility.spec.ts` scan pages and dialogs with axe (WCAG 2.2 AA); see [Accessibility](accessibility.md).
+
+## All of it locally
+
+`e2e/local.sh` builds the image and runs both browser projects against it: Chromium directly, WebKit inside the Playwright container (so it also works where WebKit cannot start on the host). Each runs in three parts at the same time, every part against an instance of its own; Dex and the stand-in for Garmin are shared. That takes about a minute and a half and six ports (8000 to 8050). It uses Podman, or Docker with `ENGINE=docker`. Run it before every commit that changes behaviour; there is no CI yet.
+
+Without Docker, run `uvicorn app.web:application` with `FRONTEND_DIST=../frontend/dist` (after `npm run build`) and a fresh database instead. The first run creates the account through the setup page; later runs log in (`E2E_USERNAME`/`E2E_PASSWORD`, defaults in `e2e/global-setup.ts`). Tests that need training enter a key of their own at the stand-in, so they do not depend on each other.
+
+## Conventions
+
+- English for code, comments, docs and commit messages.
+- Interface texts live in `frontend/src/i18n/de.ts` (the reference) and `en.ts`; TypeScript and `i18n.test.ts` report missing keys. No text in components.
+- Errors the API raises on purpose use `AppError(status, code, english_message, **params)`. Add a text for every new code to both language files.
+- Formatting goes through `useFormat()` (by language), never through hard-coded locales.
+- Garmin keys never leave the server: no schema that goes to a browser has a field for one, and `test_garmin_key.py` checks the answers and a database dump for them.
+- "Today" comes from `DEFAULT_TIMEZONE` through the `Clock` dependency (`app/api/dependencies/clock.py`), never from the server clock. Tests replace it with `FixedClock`.

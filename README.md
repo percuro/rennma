@@ -1,93 +1,55 @@
-# rennma (Sport-App): Vorarbeit
+# rennma
 
-Die App gibt es noch nicht. Theme, Icon und Vorschau liegen in `design-language` (`themes/rennma.css`, `icons/rennma.svg`, `specimen/os.html`), der Plan in `../SUITE.md` unter M17.
+> **rennma** (REN-mah): Austrian for "let's run".
 
-## R0: Was liefert Garmin?
+A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key and shows what you did: the running week, the weeks and months before it, and each session.
 
-`spike/garmin_probe.py` fragt Garmins persönlichen Zugang (Personal API) einmal je Endpunkt ab und schreibt auf, wie die Antworten aufgebaut sind: Feldnamen und Typen, keine Werte.
+> Status: **0.1.0-rc.1**, not released yet. This is the first of four steps: the import, the history and the activities.
 
-```sh
-python3 spike/garmin_probe.py --selftest   # ohne Netz
-python3 spike/garmin_probe.py              # etwa 20 Abfragen, eine je Sekunde
-```
+## What it does
 
-- Schlüssel: `~/.config/rennma/garmin.env`, Zeile `GARMIN_API_KEY=…`, Rechte 600. Nicht in diesem Ordner und in keinem Repository.
-- Bericht: `~/.cache/rennma/probe/report.md` (nur Aufbau). Die echten Antworten liegen daneben in `raw/` und können nach dem Lesen gelöscht werden.
+- **Today:** the training time of the running week, day by day and by sport; Garmin's training load over six weeks; the last session.
+- **History:** four weeks, twelve weeks or a year, with the time by sport, the distance and every activity there is.
+- **An activity:** duration, distance, pace or speed, climb, heart rate, load, power, sets, and the time in the five heart rate zones. What Garmin has no value for is said openly.
+- **From Garmin by itself:** everything there is on the first day, then every two hours what is new. See [docs/garmin.md](docs/garmin.md).
+- **Only what is needed:** where you started and the title of an activity (it usually names the place) are not stored.
+- **Your key stays on the server,** encrypted and never shown again. The app warns two weeks before it ends.
+- **Every person has their own login,** their own key and sees only their own training; admins invite others with a one-time link and see nobody's training.
+- **Login through your own provider** (optional): Authelia, Authentik, Pocket ID, Keycloak or any other OpenID Connect provider, next to passwords or instead of them. See [docs/oidc.md](docs/oidc.md).
+- **Your data stays yours:** download everything stored about your account, or delete it.
+- **German and English**, light and dark, installable on iPhone, Android and desktop.
+- **Small footprint:** one container, one SQLite file, no external service besides Garmin.
 
-## Was über den Zugang feststeht (Garmins Seiten und Garmins eigener Client, Stand 20.12.2026)
+## Roadmap
 
-- Der Schlüssel wird gegen ein Token getauscht (`POST https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token`, Kopfzeile `Authorization: ApiKey <Schlüssel>`); die Antwort ist das Token als Text. Es gilt 24 Stunden, ein Refresh-Token gibt es nicht. Der Schlüssel gilt je nach Wahl 30, 90, 180 oder 365 Tage; Garmin schreibt etwa eine Woche vor Ablauf eine Mail.
-- Abfragen mit `Authorization: Bearer <Token>` an dieselbe Adresse. Es gibt Endpunkte für Aktivitäten (Liste, Einzelheiten, Originaldatei als ZIP), Tageswerte, Schlaf, HRV, Body Battery, VO2max, Pulszonen, Puls des Tages, Stress, Schritte, Gewicht.
-- **Training Readiness kommt in Garmins Client nicht vor.** Die „Bereitschaft“ in rennma muss also ein eigener Wert aus Schlaf, HRV, Body Battery und dem eigenen Eindruck sein. Garmins FAQ nennt abgeleitete Werte aus den eigenen Daten ausdrücklich als vorgesehen.
-- Grenzen für Abfragen gibt es, Zahlen nennt Garmin nicht. Wie weit die Daten zurückreichen, steht nirgends; das Skript probiert ein, zwei und fünf Jahre.
-- Nur privat und nicht kommerziell, nur die eigenen Daten; für Schlüssel und Daten ist man selbst verantwortlich. Eine Pflicht zur Kennzeichnung nennt die FAQ nicht; die „Supplemental Terms for Personal API Access“ in Garmins Nutzungsbedingungen sind noch nicht gelesen.
+- **0.1** accounts and login, the import from Garmin, today, history, activities
+- **next** a goal and a training plan from fixed, documented rules, a rating after each session, the plan as a calendar and on the watch
+- **later** sleep, heart rate variability and a suggestion for the day
 
-Quellen: <https://developer.garmin.com/gc-developer-program/personal/personal-api>, <https://developer.garmin.com/gc-developer-program/personal/personal-faq/>, <https://github.com/garmin/connect-personal-api-python>
+The rules for planning (`backend/app/services/planning/`) and the watch app (`watch/`) are already here as groundwork; nothing in the app uses them yet. Notes on them, in German: [docs/groundwork.md](docs/groundwork.md).
 
-## Ergebnis des Versuchs (20.12.2026, Abend)
+## Documentation
 
-Alle 21 Abfragen kamen mit 200 zurück, in 200 bis 700 ms. Gelesen wurde nur der Aufbau (`report.md`), nicht die Werte.
+- [Self-hosting](docs/self-hosting.md): install, reverse proxy, updates, backup and restore
+- [Configuration](docs/configuration.md): all environment variables
+- [Garmin](docs/garmin.md): the key, what is read and stored
+- [Login through your own provider](docs/oidc.md)
+- [Development](docs/development.md): running and testing from source
+- [Design language](docs/design-language.md), [Accessibility](docs/accessibility.md)
+- [Manual checks](docs/manual-checks.md): what is tried by hand on an iPhone before a release
+- [Renaming](docs/renaming.md)
 
-| Frage | Befund |
-|---|---|
-| Aktivitäten | Liste mit Seiten (`start`, `limit`) und Datumsbereich. Je Aktivität schon in der Liste: Art (`activityType.typeKey`, mit Obergruppe `parentTypeId`), Dauer, Distanz, Höhenmeter, Puls, **Zeit in den fünf Pulszonen**, Training Effect aerob und anaerob, **Trainingsbelastung** (`activityTrainingLoad`), bei Leistungsmessung Leistung, TSS und Zonen, bei Kraft Sätze und Wiederholungen |
-| Originaldatei | ZIP mit einer `.fit`-Datei. Runden und Verläufe (Tabelle „Kilometer“ im Entwurf) stehen nur dort, nicht in der Liste |
-| Tageswerte | Ruhepuls, Stress, **Body Battery** (Tiefst-, Höchst-, letzter Wert, geladen, verbraucht), Schritte, Intensitätsminuten, Atmung, SpO2. 90 Tage in einer Abfrage (149 kB, 264 ms) |
-| Schlaf | Dauer, Phasen, Wachzeiten, **Schlafwert** (`sleepScores.overall.value`) mit Einordnung |
-| HRV | Nachtmittel, Höchstwert, Basisbereich, Status. Der Status kann „noch keine Basis“ heißen (`status: NONE`, Rückmeldung `ONBOARDING_…`), und es gibt nicht für jede Nacht einen Eintrag: Die Ansicht braucht den Zustand „Garmin lernt noch“ |
-| VO2max | allgemein und fürs Rad, je mit Datum |
-| Pulszonen | Grenzen der fünf Zonen, Ruhe- und Maximalpuls |
-| Training Readiness | **kein Endpunkt**. Die „Bereitschaft“ wird ein eigener Wert aus Schlafwert, HRV gegen die Basis, Body Battery, Ruhepuls, Belastung der letzten Tage und dem eigenen Eindruck |
-| Geplante Trainings | `…/workouts` zu einer Aktivität war leer; ein Endpunkt für den Trainingskalender ist nicht dokumentiert. Der Plan gehört rennma |
-| Wie weit zurück | Aktivitäten von vor einem, zwei und fünf Jahren kommen (8, 8 und 15 in je einem Monat); ältere haben weniger Felder (keine Zonen, keine Leistung). Schlaf von vor einem Jahr kommt |
-| Grenzen | keine Kopfzeilen dazu in den Antworten; bei einer Abfrage je Sekunde keine Ablehnung |
+## Sibling projects
 
-Folgen für den Entwurf:
+[kochma](https://github.com/percuro/kochma) (kitchen), [pomale](https://github.com/percuro/pomale) (habits), [fahrma](https://github.com/percuro/fahrma) (shared cars), machma (chores) and vorzimma (the household's overview) are by the same author: hosted the same way, under the same license, and built with the same design language in a different character. rennma started from the accounts of vorzimma.
 
-- **Sportarten:** In den letzten fünf Aktivitäten standen vier Arten (Bouldern, Rad indoor, Skating, Kraft), nicht Laufen, Rad und Kraft wie im Beispiel. Die Diagrammfarben stehen deshalb für **Gruppen**. Entscheidung des Nutzers (20.12.2026): **Rad**, **Laufen** (mit Langlauf und Trailrunning), **Schwimmen**, **Kraft**, alles Übrige **Sonstiges**. Garmins `activityType.typeKey` wird einer Gruppe zugeordnet (über `parentTypeId` fällt z. B. `indoor_cycling` unter Rad); das Icon bleibt das der einzelnen Art.
-- **Farben** (Designsprache `v7`): Schwimmen `--series-1` (Blau), Rad `--series-2` (Orange), Laufen `--series-3` (Grün), Kraft `--series-4` (Purpur); „Sonstiges“ ist schraffiert (`.other`) statt grau, weil Grau bei Rot-Grün-Schwäche wie das Grün aussieht. Eine fünfte Farbe gibt es nicht: Im dunklen Schema besteht keine die Prüfung gegen alle anderen.
-- **Belastung:** Garmins Trainingsbelastung je Aktivität taugt besser als Stunden; Stunden bleiben die zweite Zahl.
-- **Aktivität:** Zonen und Kennzahlen ohne FIT; die Tabelle der Runden erst, wenn die FIT-Datei gelesen wird.
-- **Abgleich:** ein Token je Tag, Aktivitäten der letzten Tage und die Tageswerte in wenigen Abfragen; der erste Import seitenweise rückwärts.
+rennma is not affiliated with or endorsed by Garmin.
 
-## Trainingsplanung (Vorarbeit zu R2, Stand 21.12.2026)
+## License
 
-Der Plan entsteht aus einem festen Regelwerk, nicht aus einem Modell. Noch ohne Datenbank, API und Oberfläche: eine Bibliothek aus reinen Funktionen, die später von R2 (Plan und Bewertung) und R3 (Vorschlag für heute) aufgerufen wird.
+Source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE) with an [addendum](LICENSE-ADDENDUM.md):
 
-- **Quellen:** [`docs/trainingsplanung-quellen.md`](docs/trainingsplanung-quellen.md). Was jede Arbeit sagt, wie weit sie gelesen ist, was nur Gewohnheit ist und wo die Literatur schweigt.
-- **Regelwerk:** `backend/app/services/planning/rules_v1.toml`. 29 Regeln mit Text, Evidenzstufe und Quellen, darunter alle Stellschrauben. Zum Durchsehen gedacht; eine Änderung an Zahlen oder Texten bekommt eine neue Version.
-- **Bibliothek:** `backend/app/services/planning/`. `build_frame` (Saison: Phasen, Wochenstunden, welche Sportart trägt was), `build_week` (Einheiten einer Woche aus dem Rahmen und dem, was zuletzt wirklich trainiert wurde), `suggest_today` (behalten, locker oder Pause).
-- **Zielwerte und Ablauf:** `build_workout` zerlegt eine Einheit in Einwärmen, Wiederholungen, Pausen und Ausklang, jeweils mit Zielspannen aus den Schwellen (`Thresholds`). Laufen: Puls und Tempo; Rad indoor: Watt und Puls, draußen Puls; Schwimmen: Tempo je 100 m, wenn die kritische Schwimmgeschwindigkeit eingetragen ist; Trail und Langlauf: Puls und Eindruck. Eigene Eingaben gehen vor (`with_own`), Tempo- und Watt-Schwellen älter als ein halbes Jahr werden nicht verwendet. Rad gilt von November bis März als indoor (`Profile.indoor_months`).
-- **Kalender:** `calendar` schreibt iCalendar mit ganztägigen Einträgen. Die Kennungen (`session_uids`) entstehen einmal mit der Woche und müssen gespeichert werden, damit Verschobenes derselbe Eintrag bleibt.
-- **Workout-Dateien:** `export_workout`, Hersteller in `MAKERS`. Garmin (FIT), Wahoo ACE/BOLT 3/ROAM 3 (FIT, nur Rad), Zwift (ZWO, nur Rad), sonstige (FIT). Coros, Polar und Suunto stehen mit Begründung ohne Datei darin: In ihren Hilfeseiten fand sich am 21.12.2026 kein Import dafür. **An einem echten Gerät ist noch nichts geprüft** (`tested` ist überall falsch).
-- **Ziel und Mittel sind getrennt:** Das Ziel hat eine Sportart (Triathlon, Laufen, Radfahren, Langlaufen, Trailrunning, Schwimmen). Womit trainiert wird, steht im Profil: je Sportart die Monate und eine Höchst- oder Mindestzahl an Einheiten. So kommt Langlaufen im Winter in einen Triathlon-Plan.
-- **Geplant wird in Stunden und drei Intensitätsbereichen.** Garmins Trainingsbelastung bleibt die Zahl für das, was war; eine begutachtete Prüfung dieser Zahl fand sich nicht.
-- **Uhr:** [`watch/`](watch/README.md). App (holt die Workouts selbst) und Watchface für die Fenix 6; im Simulator geprüft, noch nicht auf der Uhr. Den Abruf liefert `watch_feed` in `watch.py`, einen Ersatzserver für den Simulator `scripts/watch_dev_server.py`.
+- **Free** for personal use and for non-profit organisations, including clubs and associations, also when they host it for their members.
+- **Commercial use requires a license**: for example offering it as a paid hosted service or using it inside a company. See [COMMERCIAL.md](COMMERCIAL.md).
 
-Ansehen und prüfen, alles lokal (nur Standardbibliothek, Python 3.13 oder neuer):
-
-```sh
-cd backend
-python3 scripts/plan_preview.py                          # die sieben Beispielsaisons
-python3 scripts/plan_preview.py triathlon_winter 1 10 26  # eine davon, mit den Einheiten dieser Wochen
-python3 scripts/plan_preview.py triathlon_winter 10 --steps  # dazu Ablauf und Zielwerte (erfundene Schwellen)
-python3 scripts/sample_workouts.py                       # Probedateien nach ~/.cache/rennma/workouts/
-python3 -m unittest discover -s tests -t .               # 139 Tests, darunter 300 erzeugte Saisons
-ruff check . && ruff format --check .
-```
-
-Ändert eine Regel die Beispielpläne, schlägt `tests/test_planning_snapshots.py` an. Ist die Änderung gewollt: Pläne ansehen, dann `RENNMA_UPDATE_FIXTURES=1 python3 -m unittest tests.test_planning_snapshots`.
-
-Der FIT-Schreiber ist ein eigener, weil die Lizenz von Garmins SDK die Weitergabe einschränkt; im Projekt liegt nichts davon. Gegenprobe nach Änderungen daran, außerhalb des Projekts: `pip download garmin-fit-sdk`, dann `Decoder(...).check_integrity()` und `.read()` auf die Probedateien. Am 21.12.2026 las er 277 erzeugte Dateien ohne Fehler.
-
-Entscheidungen des Nutzers (21.12.2026):
-
-- Die Woche gilt, sobald sie erzeugt ist; kein Bestätigen, Verschieben bleibt möglich. Die Tagesform schlägt weiterhin nur vor.
-- Zielwerte je Einheit: Puls und Eindruck, dazu Tempo (Laufen) und Watt (Rad).
-- Kraft von Anfang an, schlicht: Termin und Dauer, kein Übungsplan.
-- Quellen: nur begutachtete Zeitschriften.
-- Einheiten kommen als Anzeige (rennma, vorzimma), als Kalender zum Abonnieren und als Workout-Datei für Garmin und andere Hersteller mit Auswahl.
-- Geräte: Garmin Fenix 6, kein Radcomputer (wenn, dann Garmin). Watt nur am Indoor-Rad, draußen Puls. Die neue Woche entsteht am Sonntagabend.
-- Abgleich mit der Uhr über eine eigene Connect-IQ-App, nicht über Intervals.icu. Dazu ein Watchface: digital, dunkel, dezent, mit Training, Puls, Schritten, Sonne und Wetter; Schrift Saira Condensed, Farben Türkis und Eisblau (`watch/entwurf/`, Entwurf I, 3C).
-
-Noch offen: Uhr-App und Watchface auf der Uhr testen, Test der Workout-Dateien auf der Fenix 6, die Adresse zum Abonnieren des Kalenders (mit der API), Soll und Ist, mehrere Ziele in einer Saison, Höhenmeter im Trail.
+Contributions are welcome under the [Contributor License Agreement](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).

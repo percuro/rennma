@@ -57,8 +57,8 @@ class CalendarTest(unittest.TestCase):
         self.assertTrue(all(re.fullmatch(r"[a-z0-9_@-]+", uid) for uid in uids))
 
     def test_special_characters_are_escaped(self) -> None:
-        lines = unfold(calendar([], name="Training; Florian, 2027\\x"))
-        self.assertIn("X-WR-CALNAME:Training\\; Florian\\, 2027\\\\x", lines)
+        lines = unfold(calendar([], name="Training; Alex, 2027\\x"))
+        self.assertIn("X-WR-CALNAME:Training\\; Alex\\, 2027\\\\x", lines)
 
     def test_folding_never_cuts_a_character(self) -> None:
         line = "SUMMARY:" + "ä" * 100
