@@ -1,4 +1,4 @@
-import type { Activity, ActivityRow, Bucket, Garmin, History, Today } from '../lib/types';
+import type { Activity, ActivityRow, Bucket, Garmin, History, Plan, PlannedSession, Recovery, SeasonWeek, SessionDetail, Today } from '../lib/types';
 
 /** Invented training of one week in December 2026; the 20th is a Sunday. */
 
@@ -68,4 +68,64 @@ export const HISTORY: History = {
     { group: 'run', count: 4, seconds: 14700, meters: 21000 },
     { group: 'other', count: 1, seconds: 4200, meters: 0 },
   ],
+};
+
+const session = (id: number, day: string, values: Partial<PlannedSession>): PlannedSession => ({
+  id, day, modality: 'run', group: 'run', kind: 'easy', minutes: 45, reps: 0, rep_minutes: 0,
+  indoor: false, tags: [], state: 'planned', moved: false, activity: null, ...values,
+});
+
+export const THRESHOLD = session(12, '2026-12-20', { kind: 'threshold', minutes: 50, reps: 2, rep_minutes: 11 });
+
+const seasonWeek = (start: string, values: Partial<SeasonWeek> = {}): SeasonWeek => ({
+  start, phase: 'general', recovery: false, minutes: 240, race: false, made: false, ...values,
+});
+
+export const PLAN: Plan = {
+  today: '2026-12-20',
+  goal: { sport: 'running', format: 'half', day: '2027-01-10', name: 'Musterlauf', days_left: 21 },
+  has_profile: true,
+  season: {
+    current: 1,
+    weeks: [
+      seasonWeek('2026-12-14', { made: true }), seasonWeek('2026-12-21', { recovery: true, minutes: 150 }),
+      seasonWeek('2026-12-28', { phase: 'taper' }), seasonWeek('2027-01-04', { phase: 'taper', race: true }),
+    ],
+  },
+  start: '2026-12-14',
+  end: '2026-12-20',
+  week: {
+    start: '2026-12-14', end: '2026-12-20', number: 1, phase: 'general', recovery: false, notes: ['scaled_to_history'],
+    sessions: [
+      session(10, '2026-12-17', { state: 'done', activity: RUN }),
+      session(11, '2026-12-18', { state: 'missed', modality: 'bike', group: 'bike', kind: 'long', minutes: 90 }),
+      THRESHOLD,
+    ],
+    minutes_planned: 185, minutes_done: 40, hard_in_a_row: false,
+  },
+  extra: [],
+  can_make: true,
+};
+
+export const NO_PLAN: Plan = { ...PLAN, goal: null, has_profile: false, season: null, week: null, can_make: false };
+
+export const DETAIL: SessionDetail = {
+  ...THRESHOLD, week_start: '2026-12-14', phase: 'general', recovery: false,
+  blocks: [
+    { repeat: 1, steps: [{ role: 'warmup', seconds: 900, zone: 'low', aims: ['Puls bis 153', 'ruhig'] }] },
+    { repeat: 2, steps: [{ role: 'work', seconds: 660, zone: 'mid', aims: ['Puls 160 bis 168'] }, { role: 'recovery', seconds: 120, zone: 'low', aims: ['locker'] }] },
+  ],
+  hints: [], why: [{ rule: 'distribution', text: 'Meist locker, wenig hart.', evidence: 'gut belegt', sources: [{ cite: 'Muster 2020', doi: '10.1000/1' }] }],
+  aims_from: 'garmin', devices: [{ key: 'garmin', label: 'Garmin', tested: false }],
+};
+
+export const RECOVERY: Recovery = {
+  today: '2026-12-20',
+  readiness: { level: 'easy', feeling: 2, based_on: ['feeling', 'hrv'] },
+  suggestion: { action: 'easier', session: THRESHOLD, minutes: 40, notes: ['feeling_low'] },
+  hrv: { week_mean: 57.6, low: 52.2, high: 63.8, nights: 27, needed: 14, learning: false },
+  days: TODAY.days.map(({ start }, index) => ({
+    day: start, sleep_seconds: 25200 + index * 300, sleep_score: 80, hrv: 55 + index, resting_heart_rate: 50 - (index % 3),
+    battery_low: 21, battery_high: 88, battery_last: 64,
+  })),
 };

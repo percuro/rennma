@@ -76,9 +76,9 @@ dl.stats { margin-top: 0; }
 .goal > .cover:focus-visible { outline-offset: -4px; }
 .goal-none { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
 .goal-none > * { margin: 0; }
-.plan-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.plan-head { display: flex; align-items: end; justify-content: space-between; gap: var(--space-3); }
 .plan-head p { margin: 0; }
-.plan-head .button-row { margin-top: 0; }
+.plan-head .button-row { flex: none; flex-wrap: nowrap; margin-top: 0; }
 .plan-week { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
 .plan-week > * { margin: 0; }
 .plan-week .button-row.between { justify-content: space-between; }
@@ -93,14 +93,14 @@ dl.stats { margin-top: 0; }
 .weekstrip .entry.skipped .name { text-decoration: line-through; }
 .weekstrip .entry .word { flex: none; color: var(--muted); }
 .weekstrip .entry.race { font-weight: 600; }
-.weekstrip.stacked > li > h3 { top: 0.875rem; }
+.weekstrip.stacked > li > h3 { top: 0; flex-direction: row; align-items: center; gap: var(--space-1); min-height: calc(var(--tap) + 2 * var(--space-1)); }
 .weekstrip.stacked > li { gap: 0; padding-block: var(--space-1); align-content: center; }
 .season { margin-bottom: var(--space-4); }
 .season .row { color: inherit; text-decoration: none; }
 .group a.row { text-decoration: none; }
 @media (min-width: 52.5rem) {
   .weekstrip.stacked > li { align-content: start; padding-block: var(--space-2); }
-  .weekstrip.stacked > li > h3 { top: auto; }
+  .weekstrip.stacked > li > h3 { min-height: 0; justify-content: space-between; }
   .weekstrip .entry { flex-wrap: wrap; padding-block: var(--space-1); }
   .weekstrip a.entry { align-items: flex-start; }
   .weekstrip .entry .what { flex-basis: 100%; order: 1; }
@@ -121,11 +121,13 @@ dl.stats { margin-top: 0; }
 .why p { margin: 0 0 var(--space-1); }
 .why a { overflow-wrap: anywhere; }
 /* The form for goal and training */
-fieldset.plain { min-width: 0; margin: 0; }
+fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
+@media (max-width: 22rem) { .plain .grid-2 { grid-template-columns: minmax(0, 1fr); } }
 .grid-2.bottom > .field { align-content: end; }
 .means > li { display: grid; gap: var(--space-2); padding-block: var(--space-1); }
 .means-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); }
 .means details { margin: 0 0 var(--space-3) 2rem; }
+.means summary { color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
 .means details > .form { margin-top: var(--space-2); }
 .calendar-feed { margin-top: var(--space-4); }
 

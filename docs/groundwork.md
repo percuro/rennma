@@ -90,4 +90,4 @@ Entscheidungen des Nutzers (21.12.2026):
 - Geräte: Garmin Fenix 6, kein Radcomputer (wenn, dann Garmin). Watt nur am Indoor-Rad, draußen Puls. Die neue Woche entsteht am Sonntagabend.
 - Abgleich mit der Uhr über eine eigene Connect-IQ-App, nicht über Intervals.icu. Dazu ein Watchface: digital, dunkel, dezent, mit Training, Puls, Schritten, Sonne und Wetter; Schrift Saira Condensed, Farben Türkis und Eisblau (`watch/entwurf/`, Entwurf I, 3C).
 
-Noch offen: Uhr-App und Watchface auf der Uhr testen, Test der Workout-Dateien auf der Fenix 6, die Adresse zum Abonnieren des Kalenders (mit der API), Soll und Ist, mehrere Ziele in einer Saison, Höhenmeter im Trail.
+Noch offen: Uhr-App und Watchface auf der Uhr testen, Test der Workout-Dateien auf der Fenix 6, der Weg vom Plan zur Uhr-App (`/api/watch/feed`), mehrere Ziele in einer Saison, Höhenmeter im Trail.

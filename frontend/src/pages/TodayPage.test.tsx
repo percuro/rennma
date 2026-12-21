@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { GARMIN_KEY } from '../hooks/useGarmin';
+import { PLAN_KEY } from '../hooks/usePlan';
+import { RECOVERY_KEY } from '../hooks/useRecovery';
 import { render, text } from '../test/render';
-import { GARMIN, NOT_CONNECTED, TODAY } from '../test/training';
-import type { Garmin, Today } from '../lib/types';
+import { GARMIN, NO_PLAN, NOT_CONNECTED, PLAN, RECOVERY, TODAY } from '../test/training';
+import type { Garmin, Plan, Today } from '../lib/types';
 import { TodayPage } from './TodayPage';
 
-const page = (garmin: Partial<Garmin> = {}, today: Partial<Today> = {}) =>
-  render(<TodayPage />, [[GARMIN_KEY, { ...GARMIN, ...garmin }], [['training', 'today'], { ...TODAY, ...today }]]);
+const page = (garmin: Partial<Garmin> = {}, today: Partial<Today> = {}, plan: Plan = NO_PLAN) =>
+  render(<TodayPage />, [
+    [GARMIN_KEY, { ...GARMIN, ...garmin }], [['training', 'today'], { ...TODAY, ...today }],
+    [[...PLAN_KEY, 'week', 'now'], plan], [RECOVERY_KEY, RECOVERY],
+  ]);
 
 describe('TodayPage', () => {
   it('shows the running week, the load and the last session', () => {
@@ -22,6 +27,15 @@ describe('TodayPage', () => {
   it('says when Garmin has no load for a week instead of calling it zero', () => {
     expect(text(page())).toContain('9.–15. November: keine Belastung bekannt');
     expect(text(page({}, { weeks: TODAY.weeks.map((week) => ({ ...week, load: null })) }))).toContain('hat Garmin keine Belastung');
+  });
+
+  it('puts the goal first, then today’s session, how ready one is, the volume and the load', () => {
+    const shown = text(page({}, {}, PLAN));
+    expect(shown).toMatch(/Saisonziel Musterlauf .* 21 Tage/);
+    expect(shown).toContain('Heute geplant');
+    expect(shown).toContain('Bereitschaft Besser locker');
+    expect(shown).toContain('von 3:05 geplanten');
+    expect(page({}, {}, PLAN).match(/class="tile[ "]/g)).toHaveLength(4);
   });
 
   it('names in the legend only what was done', () => {

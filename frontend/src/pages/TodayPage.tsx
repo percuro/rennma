@@ -61,6 +61,7 @@ function TodaysSession({ plan }: { plan: Plan }) {
   const sessions = plan.week!.sessions.filter((session) => session.state !== 'skipped');
   const here = sessions.filter((session) => session.day === plan.today);
   const now = here.find((session) => session.state !== 'done') ?? here[0];
+  const others = here.filter((session) => session !== now && session.state !== 'done').length;
   const next = sessions.find((session) => session.day > plan.today);
   const icon = <CalendarIcon />;
   if (!now) {
@@ -78,7 +79,7 @@ function TodaysSession({ plan }: { plan: Plan }) {
     <Tile order={0} className="broad" title={w.title} icon={icon} to={`/plan/sessions/${now.id}`} opens={w.opens(name)}>
       <div>
         <p className="txt">{name}</p>
-        <p className="sub">{[sessionKind(now, t), here.length > 1 && w.more(here.length - 1)].filter(Boolean).join(' · ')}</p>
+        <p className="sub">{[sessionKind(now, t), others > 0 && w.more(others), now.state !== 'done' && here.some((session) => session.state === 'done') && w.partly].filter(Boolean).join(' · ')}</p>
       </div>
       <div className="with-sport">
         <SportMark group={now.group} />

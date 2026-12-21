@@ -2,13 +2,16 @@
 
 > **rennma** (REN-mah): Austrian for "let's run".
 
-A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key and shows what you did: the running week, the weeks and months before it, and each session.
+A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key, plans your weeks towards a goal by fixed, documented rules, and shows what you did.
 
-> Status: **0.1.0-rc.1**, not released yet. This is the first of four steps: the import, the history and the activities.
+> Status: **0.1.0-rc.2**, not released yet.
 
 ## What it does
 
-- **Today:** the training time of the running week, day by day and by sport; Garmin's training load over six weeks; the last session.
+- **Today:** the goal and its countdown, today's session, how ready you are, the training time of the running week against the plan, Garmin's training load over six weeks.
+- **Plan:** a goal, the sports you train with, your days and hours. The next week is made every Sunday evening from what you really trained. Move a session, leave it out or tick it off; what you decided stays.
+- **A session:** its stretches with targets for heart rate, pace or watts, and why it is there, with the sources. As a workout file (not tried on a device yet) and, for the whole plan, as a calendar to subscribe to.
+- **Recovery:** sleep, HRV, resting heart rate and Body Battery, your own impression, and from impression and HRV a suggestion for the day. It never changes the plan by itself.
 - **History:** four weeks, twelve weeks or a year, with the time by sport, the distance and every activity there is.
 - **An activity:** duration, distance, pace or speed, climb, heart rate, load, power, sets, and the time in the five heart rate zones. What Garmin has no value for is said openly.
 - **From Garmin by itself:** everything there is on the first day, then every two hours what is new. See [docs/garmin.md](docs/garmin.md).
@@ -22,11 +25,10 @@ A small, self-hosted training log. It fetches your activities from Garmin Connec
 
 ## Roadmap
 
-- **0.1** accounts and login, the import from Garmin, today, history, activities
-- **next** a goal and a training plan from fixed, documented rules, a rating after each session, the plan as a calendar and on the watch
-- **later** sleep, heart rate variability and a suggestion for the day
+- **0.1** accounts and login, the import from Garmin, today, plan, history, recovery
+- **next** the plan on the watch (`watch/` is groundwork, nothing feeds it yet), a rating after each session, laps
 
-The rules for planning (`backend/app/services/planning/`) and the watch app (`watch/`) are already here as groundwork; nothing in the app uses them yet. Notes on them, in German: [docs/groundwork.md](docs/groundwork.md).
+Notes on the rules for planning and their sources, in German: [docs/groundwork.md](docs/groundwork.md) and [docs/trainingsplanung-quellen.md](docs/trainingsplanung-quellen.md).
 
 ## Documentation
 

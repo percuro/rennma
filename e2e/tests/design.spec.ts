@@ -1,18 +1,22 @@
 import { expect, test, type Page } from '@playwright/test';
-import { anonymousPage, APP_NAME, axeViolations, GARMIN, withTraining } from './helpers';
+import { anonymousPage, APP_NAME, axeViolations, GARMIN, withPlan, withTraining } from './helpers';
 
 /** The pages of the signed-in app; with the stand-in for Garmin a new and an old activity among them. */
 async function pagesOf(page: Page) {
   const pages = ['/', '/history', '/history?span=12w', '/history?span=year', '/profile', '/admin'];
   if (!GARMIN) return pages;
   await withTraining(page.request);
+  const session = await withPlan(page.request);
   const rows = async (before: string) =>
     ((await (await page.request.get(`/api/v1/activities?limit=100${before}`)).json()) as { activities: { id: number; type_key: string }[]; next_before: string | null });
   const first = await rows('');
   let last = first;
   while (last.next_before) last = await rows(`&before=${encodeURIComponent(last.next_before)}`);
   const ride = first.activities.find((entry) => entry.type_key === 'indoor_cycling')!;
-  return [...pages, `/activities/${ride.id}`, `/activities/${last.activities.at(-1)!.id}`];
+  return [
+    ...pages, `/activities/${ride.id}`, `/activities/${last.activities.at(-1)!.id}`,
+    '/plan', `/plan/sessions/${session}`, '/plan/setup', '/recovery',
+  ];
 }
 
 async function open(page: Page, path: string) {
@@ -23,7 +27,7 @@ async function open(page: Page, path: string) {
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`no accessibility violations in the ${scheme} scheme (WCAG 2.2 AA)`, async ({ page, browser }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     const found: string[] = [];
     for (const path of await pagesOf(page)) {
@@ -104,9 +108,9 @@ test('the window title follows the page, the navigation follows the width', asyn
 test('pictures', async ({ page }) => {
   const folder = process.env.E2E_SHOTS;
   test.skip(!folder || !GARMIN, 'E2E_SHOTS is not set');
-  test.setTimeout(120_000);
+  test.setTimeout(180_000);
   const pages = await pagesOf(page);
-  const names = ['today', 'history', 'history-12w', 'history-year', 'profile', 'admin', 'activity', 'activity-old'];
+  const names = ['today', 'history', 'history-12w', 'history-year', 'profile', 'admin', 'activity', 'activity-old', 'plan', 'session', 'setup', 'recovery'];
   for (const [name, width, scheme] of [['wide', 1100, 'light'], ['phone', 390, 'light'], ['phone-dark', 390, 'dark']] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });

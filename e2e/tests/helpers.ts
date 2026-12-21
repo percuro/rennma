@@ -171,3 +171,26 @@ export async function withTraining(request: APIRequestContext): Promise<void> {
     return busy || importing;
   }, { timeout: 30_000 }).toBe(false);
 }
+
+/** The e2e account with training, a goal and a plan for this and the next week; the id of a session to come. */
+export async function withPlan(request: APIRequestContext): Promise<number> {
+  if (GARMIN) await withTraining(request);
+  const send = async (method: 'put' | 'post', path: string, data: object) => {
+    const response = await request[method](`/api/v1/plan/${path}`, { data });
+    expect(response.ok(), await response.text()).toBe(true);
+    return (await response.json()) as { week: { sessions: { id: number }[] } | null };
+  };
+  const { goal } = (await (await request.get('/api/v1/plan/setup')).json()) as { goal: object | null };
+  if (!goal) {
+    await send('put', 'profile', {
+      hours_now: 5, hours_peak: 8, days: [0, 1, 2, 3, 4, 5, 6], long_day: 5, thresholds: {},
+      means: [{ modality: 'run' }, { modality: 'bike', max_sessions: 2 }, { modality: 'strength', max_sessions: 1 }],
+    });
+    await send('put', 'goal', { sport: 'running', format: 'half', day: inDays(112), name: 'Musterlauf' });
+  }
+  const { today } = (await (await request.get('/api/v1/plan')).json()) as { today: string };
+  const next = new Date(`${today}T12:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 7 - ((next.getUTCDay() + 6) % 7));
+  const { week } = await send('post', 'weeks', { start: next.toISOString().slice(0, 10) });
+  return week!.sessions[0].id;
+}

@@ -47,7 +47,7 @@ function Session({ session }: { session: SessionDetail }) {
         <div>
           <h1>{[sessionSport(session, t), kind].filter(Boolean).join(', ')}</h1>
           <p className="subtle">
-            {f.long(session.day)}{session.moved && ` (${s.moved})`} · {hours(session.minutes * 60)} h
+            {f.long(session.day)}{session.moved && ` (${s.moved})`} · {`${hours(session.minutes * 60)}\u00a0h`}
             {session.state !== 'planned' && <> · <span className="state">{t.plan.states[session.state]}</span></>}
           </p>
         </div>

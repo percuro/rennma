@@ -9,6 +9,7 @@ In the profile, under **Keys for other apps**: give it a name ("Start page") and
 | May | Allows |
 |---|---|
 | read | `GET /api/v1/overview/today`, `GET /api/v1/overview/days` |
+| calendar | `GET /api/v1/plan/calendar.ics` (created on the page *Goal and training*, see below) |
 
 A key belongs to its person and answers for them alone. When the person is deactivated or deletes the account, the key stops working. Revoking it in the profile takes effect at once. The profile lists when each key was used last; creating and revoking appear in the person's security log, and a wrong key appears among the failed attempts of the instance.
 
@@ -57,13 +58,23 @@ It answers for today in the instance's time zone (`DEFAULT_TIMEZONE`), or with `
 }
 ```
 
+## The plan as a calendar
+
+*Plan → Goal and training → Create calendar address* gives an address for a calendar app to subscribe to:
+
+```
+https://training.example.org/api/v1/plan/calendar.ics?key=ak_…&lang=en
+```
+
+Every session that is not left out is an all-day event with its stretches and targets; `lang` is `de` or `en`. This is the only address that takes a key in the address itself, because calendar apps cannot send a header, and such a key opens nothing but this feed. rennma leaves the key out of its own access log; a reverse proxy in front of it may still write it down. Whoever has the address can read the plan until the key is revoked in the profile.
+
 ## Pages to link to
 
 `/today`, `/plan` and `/activities/<id>` with the `id` of an entry in `done`. See [Opened from another app](oidc.md#opened-from-another-app-viaprovider) for `?via=provider`.
 
 ## Stability
 
-`GET /health`, `GET /v1/overview/today` and `GET /v1/overview/days` are stable: fields are only added, never removed or changed, and a test compares them with the first release on every change. Everything else under `/api/v1` serves the web app and may change in any release; a key cannot reach it anyway.
+`GET /health`, `GET /v1/overview/today`, `GET /v1/overview/days` and `GET /v1/plan/calendar.ics` are stable: fields are only added, never removed or changed, and a test compares them with the first release on every change. Everything else under `/api/v1` serves the web app and may change in any release; a key cannot reach it anyway.
 
 ## Errors
 

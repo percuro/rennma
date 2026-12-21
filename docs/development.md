@@ -14,10 +14,13 @@ Dockerfile  single image: builds the frontend, serves it and the API (/api) with
 | `backend/app/services/garmin_activities.py`, `activity_groups.py` | One entry of Garmin's list into the columns of an activity; the group whose colour it wears |
 | `backend/app/services/garmin_service.py`, `secret_box.py` | Entering, checking and removing a key; encryption with `SECRETS_KEY` (see [garmin.md](garmin.md)) |
 | `backend/app/services/history_service.py` | The sums for *Today* and *History* |
-| `backend/app/services/planning/`, `backend/scripts/`, `watch/`, `spike/` | Groundwork for the training plan and the watch, used by nothing yet (see [groundwork.md](groundwork.md), German) |
+| `backend/app/services/planning/` | The rule book for planning, a pure library: no database, no clock (see [groundwork.md](groundwork.md), German) |
+| `backend/app/services/plan_service.py`, `plan_weeks.py`, `plan_matching.py` | Goal, profile and stored weeks; the job of Sunday evening; which activity did which session (worked out when reading, never stored) |
+| `backend/app/services/garmin_days.py`, `recovery_service.py` | Nights and days from Garmin's answers; how ready the person is and the suggestion |
+| `watch/`, `spike/` | Groundwork for the watch and the probe that recorded Garmin's answers; the app uses neither |
 | `backend/app/services/overview_service.py`, `token_service.py`, `app/api/contract.py` | What other apps read with a key, the keys, and the check that this part of the API stays as it is (see [api.md](api.md)) |
 | `backend/app/errors.py` | `AppError`: every intended error has a stable `code` and `params` |
-| `frontend/src/pages/` | `TodayPage`, `HistoryPage`, `ActivityPage`, `GarminSection` (in the profile) and the pages for accounts |
+| `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage`, `HistoryPage`, `ActivityPage`, `RecoveryPage`, `GarminSection` (in the profile) and the pages for accounts |
 | `frontend/src/components/Columns.tsx`, `series.ts` | The column charts and the fixed colour of each group |
 | `e2e/stubs/garmin.py` | A stand-in for Garmin in the end-to-end tests (standard library only) |
 | `frontend/src/i18n/de.ts`, `en.ts` | All interface texts, including those for error codes |
@@ -103,6 +106,7 @@ What the specs in `e2e/tests/` cover:
 |---|---|
 | `garmin` | entering a key (a wrong one, too), the import, *Sync now*, Garmin down, a key that ends soon, removing it, the spans of the history, older pages, an old activity without zones, a second person who sees none of it |
 | `mail` | messages, against an instance that writes them to a directory (see above) |
+| `plan` | from the goal to a week, moving, leaving out, ticking off, making it anew, the feed for a calendar, a workout file; the readiness and the nights, also of a watch Garmin is still learning |
 | `keys` | a key for another app: what it reads, what it cannot, revoking |
 | `accounts`, `settings`, `oidc` | accounts and invitations, the language, the administration tabs, login through a provider |
 | `design`, `accessibility` | axe on every page and dialog in both schemes, 320 px, chart labels that would collide, focus and titles |

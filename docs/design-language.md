@@ -69,6 +69,10 @@ App frame (`.topbar`, `.brand`, `.appnav`, `.content`), button (`.button` with `
 
 **What comes from Garmin carries a line with the time of the last sync,** and every pane has a state without data. A value Garmin does not have is named as missing, never shown as 0.
 
+**The plan** is a strip of seven days, on a phone below each other. Its sessions are rows with the mark of their sport; the state stands as a word, or as a tick with a word for screen readers. Forms (goal and training) stay calm cards without instruments.
+
+**Recovery** starts with a sentence, never with a score: what the day is good for and what that rests on. The four tiles below it are for viewing and say so.
+
 **Charts:** columns from one baseline, 2 px of surface between the parts, the running day, week or month in bold. Numbers stand above the columns where there is room for them; otherwise in a table below. Weeks before the running one step back (`.quiet`) where only one series is shown. The heart rate zones are one hue from light to dark.
 
 ## Files

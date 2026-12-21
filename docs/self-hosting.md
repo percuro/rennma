@@ -31,6 +31,8 @@ Open that address, enter the token, your name, a username and a password (at lea
 docker compose exec app python -m app.cli.create_user alex --name "Alex"
 ```
 
+A calendar that subscribes to the plan sends its key in the address (`/api/v1/plan/calendar.ics?key=…`). The app leaves it out of its log; if your reverse proxy writes an access log, leave the query out there too.
+
 Then connect Garmin under *Profile → Garmin* (see [Garmin](garmin.md)). Invite others with a link (*Administration → Invitations*): everyone has their own login, their own Garmin key and sees only their own training; invitation links are valid for 7 days and can be used once.
 
 The server must be able to reach `personal.connectapi.garmin.com` (HTTPS). The container listens on `127.0.0.1:8000` only. Put one of the following reverse proxies in front.
@@ -154,7 +156,7 @@ Instance admins find a security log on the administration page (tab *Security*):
 
 ### Deleting accounts
 
-Deleting an account removes its login, devices, name, Garmin key and all its activities. Nothing changes at Garmin; delete the key there as well if it should stop working.
+Deleting an account removes its login, devices, name, Garmin key, all its activities, nights and the plan. Nothing changes at Garmin; delete the key there as well if it should stop working.
 
 ## Monitoring
 

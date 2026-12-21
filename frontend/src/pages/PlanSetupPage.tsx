@@ -267,7 +267,7 @@ function MeansCard({ rows, setRows }: { rows: Row[]; setRows: (rows: Row[]) => v
               </div>
               {entry.on && (
                 <details>
-                  <summary className="link-button">{s.limits}<span className="sr-only">, {name}</span>: {summary(entry, t)}</summary>
+                  <summary><span>{s.limits}<span className="sr-only">, {name}</span>: {summary(entry, t)}</span></summary>
                   <div className="form">
                     <label className="check">
                       <input type="checkbox" checked={entry.months !== null} onChange={(e) => change(entry.modality, { months: e.target.checked ? [] : null })} />
