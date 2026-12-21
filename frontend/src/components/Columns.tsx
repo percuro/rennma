@@ -7,6 +7,8 @@ export interface Column {
   key: string;
   /** Below the column: "Mo", "49" */
   axis: string;
+  /** The end of a longer word below it, left out where twelve do not fit side by side: "D" + "ez" */
+  axisRest?: string;
   /** Above it; left out where it would repeat what the text beside the chart says */
   value?: string;
   /** The running day, week or month */
@@ -42,7 +44,7 @@ export function Columns({ columns, plot = '6rem', label }: { columns: Column[]; 
                 />
               ))}
             </div>
-            <span className="axis" aria-hidden="true">{column.axis}</span>
+            <span className="axis" aria-hidden="true">{column.axis}{column.axisRest && <span className="rest">{column.axisRest}</span>}</span>
           </li>
         ))}
       </ol>

@@ -18,7 +18,7 @@ from app.services.garmin_client import GarminClient, GarminError, KeyRefused, ut
 from app.services.login_rate_limiter import LoginRateLimiter
 
 WARN_DAYS = 14
-REQUEST_PAUSE = timedelta(minutes=1)
+REQUEST_PAUSE = timedelta(seconds=10)
 # Garmin gives keys for a year at most; a later date is a slip of the pen
 MAX_KEY_DAYS = 366
 

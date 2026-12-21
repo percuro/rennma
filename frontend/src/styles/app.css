@@ -35,6 +35,7 @@ dl.stats { margin-top: 0; }
 /* The shared label is a heading above rows; inside a reading it is a plain word */
 .stat .label { display: block; margin: 0; font-size: var(--text-sm); font-weight: 400; letter-spacing: 0; text-transform: none; }
 .spans { margin-bottom: var(--space-4); }
+@media (max-width: 23rem) { .columns .rest { display: none; } }
 .page-head.with-mark { display: flex; align-items: center; gap: var(--space-3); }
 .page-head.with-mark > div { min-width: 0; }
 .page-head.with-mark p { margin: 0; }
@@ -69,12 +70,12 @@ dl.stats { margin-top: 0; }
 /* Wraps instead of scrolling sideways, so no tab is hidden behind the edge on a phone */
 .tabs-inline { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); padding: 3px; margin-inline: -3px; }
 /* Collapsible card (password, deleting): the heading is the toggle */
-details.card > summary { list-style: none; }
-details.card > summary::-webkit-details-marker { display: none; }
-details.card > summary::before { content: "▸"; color: var(--muted); }
-details.card[open] > summary::before { transform: rotate(90deg); }
+details.card > summary, details.numbers > summary { list-style: none; }
+details.card > summary::-webkit-details-marker, details.numbers > summary::-webkit-details-marker { display: none; }
+details.card > summary::before, details.numbers > summary::before { content: "▸"; color: var(--muted); }
+details.card[open] > summary::before, details.numbers[open] > summary::before { transform: rotate(90deg); }
 h2.inline { display: inline; margin: 0; font-size: var(--text-lg); }
-.danger-zone { border-color: var(--danger-text); }
+.danger-zone { margin-top: var(--space-4); border-color: var(--danger-text); }
 .danger-zone > summary h2 { color: var(--danger-text); }
 /* Security log: failed attempts and blocks get a mark at the start; the text itself says what happened */
 .security-log .row.warn { box-shadow: inset 3px 0 0 var(--warn-text); padding-left: var(--space-3); }
@@ -86,6 +87,6 @@ h2.inline { display: inline; margin: 0; font-size: var(--text-lg); }
 
 @media (prefers-reduced-motion: no-preference) {
   .sync .working svg { animation: turn 1.6s linear infinite; }
-  details.card > summary::before { transition: transform var(--dur-1) var(--ease); }
+  details.card > summary::before, details.numbers > summary::before { transition: transform var(--dur-1) var(--ease); }
 }
 @keyframes turn { to { transform: rotate(360deg); } }

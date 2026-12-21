@@ -12,7 +12,7 @@ export function useGarmin() {
     queryKey: GARMIN_KEY,
     queryFn: () => apiFetch<Garmin>('/v1/garmin'),
     staleTime: 30_000,
-    refetchInterval: (query) => (query.state.data?.busy ? 3_000 : 5 * 60_000),
+    refetchInterval: (query) => (query.state.data?.busy ? 2_000 : 5 * 60_000),
   });
 }
 

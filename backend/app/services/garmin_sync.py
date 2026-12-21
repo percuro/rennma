@@ -49,7 +49,7 @@ RETRY_AFTER = timedelta(minutes=10)
 # Asked too often and Garmin does not say for how long
 LIMITED_FOR = timedelta(minutes=30)
 # How often the loop looks whether something is due
-TICK_SECONDS = 5
+TICK_SECONDS = 2
 
 
 class Gone(Exception):

@@ -64,7 +64,8 @@ function Summary({ data }: { data: History }) {
             plot="7.5rem"
             columns={data.buckets.map((bucket) => ({
               key: bucket.start,
-              axis: month ? f.monthShort(bucket.start) : few ? t.chart.weekAxis(weekNumber(bucket.start)) : String(weekNumber(bucket.start)),
+              axis: month ? f.monthShort(bucket.start).slice(0, 1) : few ? t.chart.weekAxis(weekNumber(bucket.start)) : String(weekNumber(bucket.start)),
+              axisRest: month ? f.monthShort(bucket.start).slice(1) : undefined,
               // Twelve numbers do not fit side by side on a phone: they are in the table below
               value: few && bucket.seconds > 0 ? hours(bucket.seconds) : undefined,
               now: isNow(bucket),
@@ -74,7 +75,7 @@ function Summary({ data }: { data: History }) {
           />
           <Legend groups={data.groups.map((entry) => entry.group)} />
           {!few && (
-            <details>
+            <details className="numbers">
               <summary>{h.asTable}</summary>
               <div className="table-wrap">
                 <table>

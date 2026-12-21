@@ -107,7 +107,7 @@ function Load({ data }: { data: Today }) {
 function LastSession({ data }: { data: Today }) {
   const t = useT();
   return (
-    <section className="card pane">
+    <section className="card pane full">
       <PaneHead>{t.today.last}</PaneHead>
       {data.last ? <ul className="list"><ActivityLine activity={data.last} /></ul> : <p className="foot">{t.today.lastNone}</p>}
     </section>
