@@ -75,12 +75,14 @@ test('the window title follows the page, the navigation follows the width', asyn
   const places = page.getByRole('navigation', { name: 'Seiten' });
   const position = () => places.evaluate((element) => getComputedStyle(element).position);
   // Phone and tablet: at the bottom, within reach of the thumb; wide window: in the top bar
-  await page.setViewportSize({ width: 390, height: 800 });
+  await page.setViewportSize({ width: 390, height: 844 });
   await open(page, '/');
   expect(await position()).toBe('fixed');
+  // Fixed to the window, not to the top bar around it
   const bar = (await places.boundingBox())!;
-  expect(bar.y + bar.height).toBeGreaterThan(760);
-  await expect(places.getByRole('link')).toHaveText(['Heute', 'Verlauf']);
+  expect(bar.y).toBeGreaterThan(844 / 2);
+  expect(bar.y + bar.height).toBeGreaterThan(800);
+  await expect(places.getByRole('link')).toHaveText(['Heute', 'Plan', 'Verlauf', 'Erholung']);
   await expect(places.getByRole('link', { name: 'Heute' })).toHaveAttribute('aria-current', 'page');
   // Light or dark by choice, on this device: also after a reload
   const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);

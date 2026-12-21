@@ -229,3 +229,139 @@ export interface Garmin {
   activities: number;
   first_day: string | null;
 }
+
+/** What a session is done as; every one of them wears the colour of a group */
+export type Modality = 'run' | 'trail' | 'bike' | 'swim' | 'xc_classic' | 'xc_skate' | 'strength';
+export type SessionKind = 'easy' | 'long' | 'threshold' | 'intervals' | 'strength';
+export type Phase = 'general' | 'build' | 'specific' | 'taper';
+
+export interface Goal {
+  sport: string;
+  format: string;
+  day: string;
+  name: string;
+  days_left: number;
+}
+
+/** In the order of preference; months: null = all year, max_sessions: null = as many as fit */
+export interface Means {
+  modality: Modality;
+  months: number[] | null;
+  min_sessions: number;
+  max_sessions: number | null;
+}
+
+/** What the person knows about themself: beats a minute, seconds a kilometre, seconds per 100 m, watts */
+export interface Thresholds {
+  heart_rate: number | null;
+  run_pace: number | null;
+  swim_pace: number | null;
+  power: number | null;
+}
+
+export interface TrainingProfile {
+  hours_now: number;
+  hours_peak: number;
+  /** 0 = Monday */
+  days: number[];
+  long_day: number;
+  means: Means[];
+  thresholds: Thresholds;
+  /** Thresholds too old to be used */
+  stale: string[];
+}
+
+export interface PlanSetup {
+  goal: Goal | null;
+  profile: TrainingProfile | null;
+  /** What a goal can be: { triathlon: ['sprint', …] } */
+  sports: Record<string, string[]>;
+}
+
+export interface PlannedSession {
+  id: number;
+  day: string;
+  modality: Modality;
+  group: SportGroup;
+  kind: SessionKind;
+  minutes: number;
+  reps: number;
+  rep_minutes: number;
+  indoor: boolean;
+  tags: string[];
+  /** missed: the day is over and nothing was done */
+  state: 'planned' | 'done' | 'skipped' | 'missed';
+  moved: boolean;
+  activity: ActivityRow | null;
+}
+
+export interface SeasonWeek {
+  start: string;
+  phase: Phase;
+  recovery: boolean;
+  minutes: number;
+  race: boolean;
+  made: boolean;
+}
+
+export interface PlanWeek {
+  start: string;
+  end: string;
+  number: number | null;
+  phase: Phase;
+  recovery: boolean;
+  notes: string[];
+  sessions: PlannedSession[];
+  minutes_planned: number;
+  minutes_done: number;
+  hard_in_a_row: boolean;
+}
+
+export interface Plan {
+  today: string;
+  goal: Goal | null;
+  has_profile: boolean;
+  season: { current: number | null; weeks: SeasonWeek[] } | null;
+  start: string;
+  end: string;
+  week: PlanWeek | null;
+  /** Trained without being planned */
+  extra: ActivityRow[];
+  can_make: boolean;
+}
+
+export interface SessionDetail extends PlannedSession {
+  week_start: string;
+  phase: Phase;
+  recovery: boolean;
+  blocks: { repeat: number; steps: { role: 'warmup' | 'steady' | 'work' | 'recovery' | 'cooldown'; seconds: number; zone: 'low' | 'mid' | 'high'; aims: string[] }[] }[];
+  hints: string[];
+  why: { rule: string; text: string; evidence: string; sources: { cite: string; doi: string }[] }[];
+  aims_from: 'own' | 'garmin' | 'both' | null;
+  devices: { key: string; label: string; tested: boolean }[];
+}
+
+export type Level = 'good' | 'easy' | 'rest';
+
+/** What the watch measured on a day; null = Garmin has no value for it */
+export interface DayValues {
+  day: string;
+  sleep_seconds: number | null;
+  sleep_score: number | null;
+  hrv: number | null;
+  resting_heart_rate: number | null;
+  battery_low: number | null;
+  battery_high: number | null;
+  battery_last: number | null;
+}
+
+export interface Recovery {
+  today: string;
+  /** level: null = nothing to go by yet */
+  readiness: { level: Level | null; feeling: number | null; based_on: ('feeling' | 'hrv')[] };
+  suggestion: { action: 'keep' | 'easier' | 'rest'; session: PlannedSession; minutes: number | null; notes: string[] } | null;
+  /** low, high: the person's own normal range, null while there are fewer than `needed` nights */
+  hrv: { week_mean: number | null; low: number | null; high: number | null; nights: number; needed: number; learning: boolean };
+  /** Seven days, today last */
+  days: DayValues[];
+}

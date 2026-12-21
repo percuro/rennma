@@ -17,7 +17,7 @@ import { APP_NAME } from '../app/brand';
 import { useT } from '../i18n';
 import { Loading } from './Status';
 import { OfflineBanner } from './OfflineBanner';
-import { ChartIcon, ChevronLeftIcon, SunIcon, UserIcon } from './Icons';
+import { CalendarIcon, ChartIcon, ChevronLeftIcon, HeartIcon, SunIcon, UserIcon } from './Icons';
 import { BrandMark } from './BrandMark';
 import { GARMIN_KEY, useFreshTraining } from '../hooks/useGarmin';
 import { TRAINING_KEY } from '../hooks/useTraining';
@@ -116,7 +116,7 @@ function PassThrough({ notice }: { notice?: string }) {
 }
 
 // Made of panes: these pages take the room of a wide window
-const BROAD = ['/', '/history'];
+const BROAD = ['/', '/plan', '/history', '/recovery'];
 
 function SignedIn({ me }: { me: Me }) {
   const t = useT();
@@ -148,7 +148,8 @@ function SignedIn({ me }: { me: Me }) {
 }
 
 /**
- * The places of the training log: the running week, and everything before it.
+ * The places of the training log: today, the plan, everything done before, and
+ * how the person is.
  * At the bottom on a phone (where the thumb is), in the top bar in a wide window.
  */
 function Places() {
@@ -156,14 +157,16 @@ function Places() {
   return (
     <nav className="appnav" aria-label={t.nav.pages}>
       <Place to="/" icon={<SunIcon />}>{t.nav.today}</Place>
+      <Place to="/plan" icon={<CalendarIcon />}>{t.nav.plan}</Place>
       <Place to="/history" icon={<ChartIcon />}>{t.nav.history}</Place>
+      <Place to="/recovery" icon={<HeartIcon />}>{t.nav.recovery}</Place>
     </nav>
   );
 }
 
 function Place({ to, icon, children }: { to: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <NavLink to={to} end viewTransition>
+    <NavLink to={to} end={to === '/'} viewTransition>
       <span className="nav-icon">{icon}</span>
       <span className="nav-label">{children}</span>
     </NavLink>

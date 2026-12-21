@@ -1,0 +1,189 @@
+import { useState, type CSSProperties } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import type { SessionDetail } from '../lib/types';
+import { apiUrl, errorText } from '../lib/api';
+import { addDays, mondayOf } from '../lib/dates';
+import { sessionKind, sessionSport } from '../lib/plan';
+import { duration, hours } from '../lib/training';
+import { useFormat } from '../hooks/useFormat';
+import { useChangeSession, usePlannedSession } from '../hooks/usePlan';
+import { useSession } from '../hooks/useSession';
+import { useT } from '../i18n';
+import { useFeedback } from '../components/feedback-context';
+import { ChevronLeftIcon } from '../components/Icons';
+import { queryState } from '../components/queryState';
+import { ActivityLine, SportMark } from '../components/Sport';
+
+export function PlannedSessionPage() {
+  const id = Number(useParams().id);
+  if (!Number.isSafeInteger(id) || id <= 0) return <Navigate to="/plan" replace />;
+  return <Detail id={id} />;
+}
+
+function Detail({ id }: { id: number }) {
+  const t = useT();
+  const me = useSession();
+  const session = usePlannedSession(id);
+  const week = session.data?.week_start;
+  const back = week && week !== mondayOf(me.today) ? `/plan?week=${week}` : '/plan';
+  return (
+    <>
+      <Link className="back" to={back} viewTransition><ChevronLeftIcon />{t.plan.session.back}</Link>
+      {queryState([session], !!session.data)}
+      {session.data && <Session session={session.data} />}
+    </>
+  );
+}
+
+function Session({ session }: { session: SessionDetail }) {
+  const t = useT();
+  const f = useFormat();
+  const s = t.plan.session;
+  const kind = sessionKind(session, t);
+  return (
+    <>
+      <div className="page-head with-mark">
+        <SportMark group={session.group} />
+        <div>
+          <h1>{[sessionSport(session, t), kind].filter(Boolean).join(', ')}</h1>
+          <p className="subtle">
+            {f.long(session.day)}{session.moved && ` (${s.moved})`} · {hours(session.minutes * 60)} h
+            {session.state !== 'planned' && <> · <span className="state">{t.plan.states[session.state]}</span></>}
+          </p>
+        </div>
+      </div>
+      <Actions session={session} />
+      {session.activity && (
+        <>
+          <h2 className="label">{s.done}</h2>
+          <ul className="group"><ActivityLine activity={session.activity} /></ul>
+        </>
+      )}
+      <Steps session={session} />
+      <Why session={session} />
+      {session.devices.length > 0 && (
+        <section className="card pane">
+          <h2 className="m-0">{s.files}</h2>
+          <p className="subtle">{s.filesHint}</p>
+          <div className="button-row">
+            {session.devices.map((device) => (
+              <a key={device.key} className="button" href={apiUrl(`/v1/plan/sessions/${session.id}/workout?device=${device.key}`)} download>{s.file(device.label)}</a>
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** What the person does with it. The day is chosen from the seven of its week. */
+function Actions({ session }: { session: SessionDetail }) {
+  const t = useT();
+  const f = useFormat();
+  const s = t.plan.session;
+  const { toast } = useFeedback();
+  const change = useChangeSession(session.id);
+  const [moving, setMoving] = useState(false);
+  const { state } = session;
+  const set = (value: 'planned' | 'skipped' | 'done', message?: string) =>
+    change.mutate({ state: value }, { onSuccess: () => message && toast(message) });
+  const move = (day: string) =>
+    change.mutate({ day }, { onSuccess: () => { setMoving(false); toast(s.movedTo(f.long(day))); } });
+  // Done with an activity: there is nothing left to decide
+  if (session.activity) return null;
+  const open = state === 'planned' || state === 'missed';
+  return (
+    <div className="session-actions">
+      {state === 'done' && <p className="subtle m-0">{s.doneByHand}</p>}
+      <div className="button-row mt-0">
+        {open && <button type="button" className="button primary" disabled={change.isPending} onClick={() => set('done', s.ticked)}>{s.tick}</button>}
+        {open && <button type="button" className="button" aria-expanded={moving} onClick={() => setMoving(!moving)}>{s.move}</button>}
+        {open && <button type="button" className="button" disabled={change.isPending} onClick={() => set('skipped', s.skipped)}>{s.skip}</button>}
+        {state === 'done' && <button type="button" className="button" disabled={change.isPending} onClick={() => set('planned')}>{s.untick}</button>}
+        {state === 'skipped' && <button type="button" className="button primary" disabled={change.isPending} onClick={() => set('planned')}>{s.unskip}</button>}
+      </div>
+      {open && moving && (
+        <div role="group" aria-label={s.moveTo} className="move">
+          <p className="m-0 small">{s.moveTo}</p>
+          <div className="chips">
+            {Array.from({ length: 7 }, (_, index) => addDays(session.week_start, index)).map((day) => (
+              <button key={day} type="button" className="chip" aria-pressed={day === session.day} aria-label={f.long(day)} disabled={change.isPending} onClick={() => (day === session.day ? setMoving(false) : move(day))}>
+                {f.weekday(day)} {Number(day.slice(8))}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {change.isError && <p className="error" role="alert">{errorText(change.error)}</p>}
+    </div>
+  );
+}
+
+/** How strong the colour of a stretch is: the harder, the stronger, like the heart rate zones */
+const TONE = { low: 34, mid: 68, high: 100 };
+
+function Steps({ session }: { session: SessionDetail }) {
+  const t = useT();
+  const s = t.plan.session;
+  const drawn = session.blocks.flatMap((block) => Array.from({ length: block.repeat }, () => block.steps).flat());
+  return (
+    <section className="card pane">
+      <h2 className="m-0">{s.steps}</h2>
+      {session.blocks.length === 0 && <p className="subtle">{s.free}</p>}
+      {drawn.length > 1 && (
+        <div className="zones" aria-hidden="true">
+          {drawn.map((step, index) => <i key={index} style={{ '--v': step.seconds, '--tone': `${TONE[step.zone]}%` } as CSSProperties} />)}
+        </div>
+      )}
+      {session.blocks.length > 0 && (
+        <ol className="steps-list">
+          {session.blocks.map((block, index) => (
+            <li key={index} className={block.repeat > 1 ? 'repeated' : undefined}>
+              {block.repeat > 1 && <p className="times">{s.repeat(block.repeat)}</p>}
+              {block.steps.map((step, number) => (
+                <div key={number} className="step">
+                  <p><strong>{s.roles[step.role]}</strong> <span className="subtle">{s.zones[step.zone]}</span><span className="tail">{duration(step.seconds)}</span></p>
+                  <p>{step.aims[0]}</p>
+                  {step.aims.length > 1 && <p className="subtle small">{step.aims.slice(1).join(' · ')}</p>}
+                </div>
+              ))}
+            </li>
+          ))}
+        </ol>
+      )}
+      {session.hints.map((hint) => <p key={hint}>{hint}</p>)}
+      {session.blocks.length > 0 && (
+        <p className="subtle small">
+          {{ own: s.ownAims, garmin: s.garminAims, both: s.bothAims, none: s.noAims }[session.aims_from ?? 'none']}
+          {!session.aims_from && <> <Link to="/plan/setup">{s.enterAims}</Link></>}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function Why({ session }: { session: SessionDetail }) {
+  const s = useT().plan.session;
+  if (session.why.length === 0) return null;
+  return (
+    <details className="card">
+      <summary><h2 className="inline">{s.why}</h2></summary>
+      <ul className="list why">
+        {session.why.map((rule) => (
+          <li key={rule.rule}>
+            <p>{rule.text}</p>
+            <p className="subtle small">{s.evidence(rule.evidence)}</p>
+            {rule.sources.length > 0 && (
+              <details>
+                <summary className="link-button">{s.sources} ({rule.sources.length})</summary>
+                <ul className="small">
+                  {rule.sources.map((source) => <li key={source.doi || source.cite}>{source.doi ? <a href={`https://doi.org/${source.doi}`} target="_blank" rel="noreferrer">{source.cite}</a> : source.cite}</li>)}
+                </ul>
+              </details>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}

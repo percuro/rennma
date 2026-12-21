@@ -13,6 +13,7 @@ import { OidcButton } from '../components/OidcButton';
 import { useOidcLabel } from '../hooks/useOidcLabel';
 import { startOidc } from '../lib/oidc';
 import { useT } from '../i18n';
+import { API_KEYS_KEY } from '../hooks/useApiKeys';
 
 /** The server wants a fresh login at the provider before this change (accounts without a password). */
 function needsReauth(error: unknown): boolean {
@@ -250,8 +251,6 @@ export function Devices() {
   );
 }
 
-const KEYS = ['apiKeys'] as const;
-
 /** Keys for other apps (a start page, a shortcut): read the training days, nothing else. */
 export function ApiKeys() {
   const t = useT();
@@ -259,7 +258,7 @@ export function ApiKeys() {
   const f = useFormat();
   const { confirm } = useFeedback();
   const queryClient = useQueryClient();
-  const keys = useQuery({ queryKey: KEYS, queryFn: () => apiFetch<ApiKey[]>('/v1/account/tokens') });
+  const keys = useQuery({ queryKey: API_KEYS_KEY, queryFn: () => apiFetch<ApiKey[]>('/v1/account/tokens') });
   const [label, setLabel] = useState('');
   const [expiry, setExpiry] = useState('');
   const [created, setCreated] = useState<ApiKeyCreated | null>(null);
@@ -274,12 +273,12 @@ export function ApiKeys() {
       setCreated(key);
       setCopied(false);
       setLabel('');
-      void queryClient.invalidateQueries({ queryKey: KEYS });
+      void queryClient.invalidateQueries({ queryKey: API_KEYS_KEY });
     },
   });
   const revoke = useMutation({
     mutationFn: (id: number) => apiFetch<void>(`/v1/account/tokens/${id}`, { method: 'DELETE' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: KEYS }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: API_KEYS_KEY }),
   });
   const submit = (event: FormEvent) => {
     event.preventDefault();
