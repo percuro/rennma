@@ -31,7 +31,7 @@ test('from the first visit to the first activities', async ({ browser, request }
 
   // Today and the list fill without a reload
   await page.getByRole('link', { name: 'Heute' }).click();
-  await expect(page.getByText('Stunden seit Montag')).toBeVisible();
+  await expect(page.getByText('seit Montag', { exact: true })).toBeVisible();
   await expect(page.getByText('Laufen 0:40 h').first()).toBeAttached();
   await page.getByRole('link', { name: 'Verlauf', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Nach Sportart' })).toBeVisible();
@@ -90,7 +90,7 @@ test('a key that ends soon is announced; removing it keeps the activities', asyn
   await expect(garminCard(page).getByLabel('Schlüssel von Garmin')).toBeVisible();
   await page.goto('/');
   await expect(page.getByText('Garmin ist nicht verbunden.')).toBeVisible();
-  await expect(page.getByText('Stunden seit Montag')).toBeVisible();
+  await expect(page.getByText('seit Montag', { exact: true })).toBeVisible();
   await context.close();
 });
 
