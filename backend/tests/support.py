@@ -23,6 +23,7 @@ from app.services.invitation_service import invitation_rate_limiter, reset_accou
 from app.services.login_rate_limiter import login_rate_limiter
 from app.services.mail import account_mail_limiter
 from app.services.oidc_service import oidc_rate_limiter
+from app.services.token_service import token_rate_limiter
 from tests.garmin_fake import GarminFake
 
 PASSWORD = "sicheres-passwort-123"
@@ -80,6 +81,7 @@ class ApiTestEnvironment:
             oidc_rate_limiter,
             setup_rate_limiter,
             key_rate_limiter,
+            token_rate_limiter,
         ):
             limiter.reset()
 

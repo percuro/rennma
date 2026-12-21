@@ -1,0 +1,132 @@
+"""What other apps show of a person's training: one day with its week, or several days."""
+
+from collections import defaultdict
+from datetime import date, timedelta
+
+from fastapi import status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.errors import AppError
+from app.models.activity import Activity
+from app.models.user import User
+from app.schemas.overview import (
+    DayTotal,
+    DoneActivity,
+    OverviewDay,
+    OverviewDays,
+    OverviewToday,
+    OverviewWeek,
+    PlannedSession,
+)
+from app.services.history_service import monday
+
+MAX_RANGE_DAYS = 62
+LAST_DAYS = 28
+
+
+def check_day(day: date | None, today: date) -> date:
+    day = day or today
+    if day not in (today, today + timedelta(days=1)):
+        raise AppError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT,
+            "date_out_of_range",
+            "Only today or tomorrow",
+            today=today.isoformat(),
+        )
+    return day
+
+
+def check_range(start: date | None, end: date | None, today: date) -> tuple[date, date]:
+    """The asked days (both included): this week, Monday to Sunday, unless told otherwise."""
+    start = start or monday(today)
+    end = end or start + timedelta(days=6)
+    if end < start:
+        raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_range", "The range ends before it starts")
+    if (end - start).days >= MAX_RANGE_DAYS:
+        raise AppError(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "range_too_long", "Range too long", max_days=MAX_RANGE_DAYS
+        )
+    return start, end
+
+
+def _minutes(activities: list[Activity]) -> int:
+    return round(sum(activity.seconds for activity in activities) / 60)
+
+
+def _load(activities: list[Activity]) -> int | None:
+    """Garmin's load added up: 0 for nothing done, null when it was done and Garmin has no value."""
+    known = [activity.load for activity in activities if activity.load is not None]
+    return round(sum(known)) if known or not activities else None
+
+
+class OverviewService:
+    def __init__(self, db: Session, user: User):
+        self.db = db
+        self.user = user
+
+    def _activities(self, start: date, end: date) -> dict[date, list[Activity]]:
+        found = self.db.scalars(
+            select(Activity)
+            .where(Activity.user_id == self.user.id, Activity.day >= start, Activity.day <= end)
+            .order_by(Activity.started_local, Activity.id)
+        )
+        days: dict[date, list[Activity]] = defaultdict(list)
+        for activity in found:
+            days[activity.day].append(activity)
+        return days
+
+    def _planned(self, start: date, end: date) -> dict[date, list[PlannedSession]]:
+        return {}
+
+    @staticmethod
+    def _done(activities: list[Activity]) -> list[DoneActivity]:
+        return [
+            DoneActivity(
+                id=activity.id,
+                sport=activity.group,
+                minutes=_minutes([activity]),
+                meters=activity.meters,
+                load=_load([activity]),
+                started_at=activity.started_local,
+            )
+            for activity in activities
+        ]
+
+    def day(self, day: date) -> OverviewToday:
+        week = monday(day), monday(day) + timedelta(days=6)
+        first = day - timedelta(days=LAST_DAYS - 1)
+        activities = self._activities(min(first, week[0]), week[1])
+        in_week = [activity for on, found in activities.items() if week[0] <= on <= week[1] for activity in found]
+        last_days = [first + timedelta(days=n) for n in range(LAST_DAYS)]
+        return OverviewToday(
+            date=day,
+            planned=self._planned(day, day).get(day, []),
+            done=self._done(activities.get(day, [])),
+            week=OverviewWeek(
+                start=week[0],
+                end=week[1],
+                minutes_done=_minutes(in_week),
+                minutes_planned=None,
+                load=_load(in_week),
+            ),
+            last_days=[
+                DayTotal(date=on, minutes=_minutes(activities.get(on, [])), load=_load(activities.get(on, [])))
+                for on in last_days
+            ],
+            goal=None,
+            readiness=None,
+        )
+
+    def days(self, start: date, end: date, today: date) -> OverviewDays:
+        activities, planned = self._activities(start, end), self._planned(start, end)
+        every = [start + timedelta(days=n) for n in range((end - start).days + 1)]
+        return OverviewDays(
+            today=today,
+            start=start,
+            end=end,
+            days=[
+                OverviewDay(date=on, planned=planned.get(on, []), done=self._done(activities.get(on, [])))
+                for on in every
+            ],
+        )

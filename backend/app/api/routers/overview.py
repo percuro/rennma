@@ -1,0 +1,41 @@
+"""The person's training for other apps, with a key or a session. Stable: see app/api/contract.py."""
+
+from datetime import date
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.api.dependencies.auth import require_user
+from app.api.dependencies.clock import get_today
+from app.db.database import get_db
+from app.models.user import User
+from app.schemas.overview import OverviewDays, OverviewToday
+from app.services.overview_service import OverviewService, check_day, check_range
+
+router = APIRouter()
+
+
+def get_service(user: User = Depends(require_user), db: Session = Depends(get_db)) -> OverviewService:
+    return OverviewService(db, user)
+
+
+@router.get("/today", response_model=OverviewToday)
+def read_today(
+    day: date | None = Query(default=None, alias="date", description="Today by default; tomorrow at the latest"),
+    service: OverviewService = Depends(get_service),
+    today: date = Depends(get_today),
+):
+    """What is planned and done on a day, its week, the 28 days up to it, the goal and the form of the day."""
+    return service.day(check_day(day, today))
+
+
+@router.get("/days", response_model=OverviewDays)
+def read_days(
+    start: date | None = Query(default=None, alias="from", description="Monday of this week by default"),
+    end: date | None = Query(default=None, alias="to", description="Included; six days after `from` by default"),
+    service: OverviewService = Depends(get_service),
+    today: date = Depends(get_today),
+):
+    """What is planned and done on every day of a range of at most 62 days."""
+    start, end = check_range(start, end, today)
+    return service.days(start, end, today)

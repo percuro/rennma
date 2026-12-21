@@ -75,6 +75,11 @@ dl.stats { margin-top: 0; }
 .garmin .top h2 { margin: 0; }
 .garmin .soon { color: var(--warn-text); font-weight: 600; }
 
+/* ---------- Profile: a key for another app, shown once ---------- */
+.key-box { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-2); background: var(--ok-bg); color: var(--ok-text); }
+.key-box > p, .key-box > div { flex: 0 0 auto; }
+.key-box input { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--text-sm); }
+
 /* ---------- The frame for accounts and administration ---------- */
 .mt-1 { margin-top: var(--space-4); }
 .version { margin-top: var(--space-6); font-size: var(--text-sm); }

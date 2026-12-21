@@ -29,6 +29,7 @@ FAILURE_EVENTS = (
     "auth.confirm_failed",
     "auth.oidc_failed",
     "auth.rate_limited",
+    "auth.token_failed",
     "setup.failed",
 )
 

@@ -11,7 +11,8 @@ from app.errors import AppError
 from app.models.user import User
 from app.schemas.auth import EmailChange, PasswordChange, PasswordConfirmation, SessionRead
 from app.schemas.security_log import OwnSecurityEventPage, OwnSecurityEventRead
-from app.services import security_log
+from app.schemas.token import TokenCreate, TokenCreated, TokenRead
+from app.services import security_log, token_service
 from app.services.account_service import AccountService
 from app.services.auth_service import clear_session_cookie
 from app.services.invitation_service import InvitationService
@@ -138,3 +139,20 @@ def own_security_log(
         events=[OwnSecurityEventRead.model_validate(security_log.own_view(event, user.id)) for event in events],
         next_before_id=events[-1].id if more else None,
     )
+
+
+@router.get("/tokens", response_model=list[TokenRead])
+def list_tokens(user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """The account's keys for other apps, the newest first, revoked ones included."""
+    return token_service.list_tokens(db, user)
+
+
+@router.post("/tokens", response_model=TokenCreated, status_code=status.HTTP_201_CREATED)
+def create_token(data: TokenCreate, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    """A new key; ``token`` is in this answer only."""
+    return token_service.create(db, user, data.label, data.scopes, data.expires_in_days)
+
+
+@router.delete("/tokens/{token_id}", status_code=status.HTTP_204_NO_CONTENT)
+def revoke_token(token_id: int, user: User = Depends(require_user), db: Session = Depends(get_db)):
+    token_service.revoke(db, user, token_id)

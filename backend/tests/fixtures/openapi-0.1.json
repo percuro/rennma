@@ -1,0 +1,585 @@
+{
+  "components": {
+    "schemas": {
+      "DayTotal": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "load": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "minutes",
+          "load"
+        ],
+        "title": "DayTotal",
+        "type": "object"
+      },
+      "DoneActivity": {
+        "description": "An activity; null = Garmin has no value for it.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "load": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load"
+          },
+          "meters": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meters"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sport": {
+            "enum": [
+              "swim",
+              "bike",
+              "run",
+              "strength",
+              "other"
+            ],
+            "title": "Sport",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sport",
+          "minutes",
+          "meters",
+          "load",
+          "started_at"
+        ],
+        "title": "DoneActivity",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "OverviewDay": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "done": {
+            "items": {
+              "$ref": "#/components/schemas/DoneActivity"
+            },
+            "title": "Done",
+            "type": "array"
+          },
+          "planned": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedSession"
+            },
+            "title": "Planned",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "planned",
+          "done"
+        ],
+        "title": "OverviewDay",
+        "type": "object"
+      },
+      "OverviewDays": {
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/OverviewDay"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "today": {
+            "format": "date",
+            "title": "Today",
+            "type": "string"
+          }
+        },
+        "required": [
+          "today",
+          "start",
+          "end",
+          "days"
+        ],
+        "title": "OverviewDays",
+        "type": "object"
+      },
+      "OverviewGoal": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "days_left": {
+            "title": "Days Left",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "date",
+          "days_left"
+        ],
+        "title": "OverviewGoal",
+        "type": "object"
+      },
+      "OverviewReadiness": {
+        "properties": {
+          "level": {
+            "enum": [
+              "good",
+              "easy",
+              "rest"
+            ],
+            "title": "Level",
+            "type": "string"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "OverviewReadiness",
+        "type": "object"
+      },
+      "OverviewToday": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "done": {
+            "items": {
+              "$ref": "#/components/schemas/DoneActivity"
+            },
+            "title": "Done",
+            "type": "array"
+          },
+          "goal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewGoal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_days": {
+            "items": {
+              "$ref": "#/components/schemas/DayTotal"
+            },
+            "title": "Last Days",
+            "type": "array"
+          },
+          "planned": {
+            "items": {
+              "$ref": "#/components/schemas/PlannedSession"
+            },
+            "title": "Planned",
+            "type": "array"
+          },
+          "readiness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewReadiness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "week": {
+            "$ref": "#/components/schemas/OverviewWeek"
+          }
+        },
+        "required": [
+          "date",
+          "planned",
+          "done",
+          "week",
+          "last_days",
+          "goal",
+          "readiness"
+        ],
+        "title": "OverviewToday",
+        "type": "object"
+      },
+      "OverviewWeek": {
+        "description": "The week of the asked day, Monday to Sunday.",
+        "properties": {
+          "from": {
+            "format": "date",
+            "title": "From",
+            "type": "string"
+          },
+          "load": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Load"
+          },
+          "minutes_done": {
+            "title": "Minutes Done",
+            "type": "integer"
+          },
+          "minutes_planned": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes Planned"
+          },
+          "to": {
+            "format": "date",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "minutes_done",
+          "minutes_planned",
+          "load"
+        ],
+        "title": "OverviewWeek",
+        "type": "object"
+      },
+      "PlannedSession": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "easy",
+              "long",
+              "threshold",
+              "intervals",
+              "strength"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "sport": {
+            "enum": [
+              "swim",
+              "bike",
+              "run",
+              "strength",
+              "other"
+            ],
+            "title": "Sport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sport",
+          "kind",
+          "minutes",
+          "done"
+        ],
+        "title": "PlannedSession",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "x-stability": "stable"
+      }
+    },
+    "/v1/overview/days": {
+      "get": {
+        "description": "What is planned and done on every day of a range of at most 62 days.\n\nKey for other apps: scope `read`.",
+        "operationId": "read_days_v1_overview_days_get",
+        "parameters": [
+          {
+            "description": "Monday of this week by default",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Monday of this week by default",
+              "title": "From"
+            }
+          },
+          {
+            "description": "Included; six days after `from` by default",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Included; six days after `from` by default",
+              "title": "To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewDays"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Read Days",
+        "tags": [
+          "overview"
+        ],
+        "x-stability": "stable"
+      }
+    },
+    "/v1/overview/today": {
+      "get": {
+        "description": "What is planned and done on a day, its week, the 28 days up to it, the goal and the form of the day.\n\nKey for other apps: scope `read`.",
+        "operationId": "read_today_v1_overview_today_get",
+        "parameters": [
+          {
+            "description": "Today by default; tomorrow at the latest",
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Today by default; tomorrow at the latest",
+              "title": "Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewToday"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "read"
+            ]
+          }
+        ],
+        "summary": "Read Today",
+        "tags": [
+          "overview"
+        ],
+        "x-stability": "stable"
+      }
+    }
+  }
+}

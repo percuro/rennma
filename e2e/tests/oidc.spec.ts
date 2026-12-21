@@ -93,6 +93,15 @@ test.describe('login through OIDC (Dex)', () => {
     await expect(page.getByRole('heading', { name: 'Verlauf' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Zurück zu vorzimma' })).toHaveAttribute('href', 'https://home.example.org');
     await context.close();
+
+    // vorzimma opens the start as /today: the redirect to "/" does not lose the mark
+    const start = await anonymousPage(browser);
+    await start.page.goto('/today?via=provider');
+    await atDex(start.page);
+    await dexLogin(start.page, 'anna@example.org');
+    await expect(start.page).toHaveURL(/:\d+\/$/);
+    await expect(start.page.getByRole('navigation', { name: 'Seiten' })).toBeVisible();
+    await start.context.close();
   });
 
   test('opened from vorzimma while signed in: a link leads back, in this tab only', async ({ browser, request }) => {

@@ -1,0 +1,80 @@
+# Keys for other apps
+
+Other apps can read a person's training days with a key: a start page for the household such as vorzimma, Home Assistant or a shortcut shows what is planned today, what was done and how the week goes. A key can do nothing else. It cannot log in, change the plan, read the Garmin key or the account, or create other keys.
+
+## Creating a key
+
+In the profile, under **Keys for other apps**: give it a name ("Start page") and choose how long it is valid (30, 90 or 365 days, or until revoked). The key is shown once; copy it into the other app. The server keeps only a hash of it.
+
+| May | Allows |
+|---|---|
+| read | `GET /api/v1/overview/today`, `GET /api/v1/overview/days` |
+
+A key belongs to its person and answers for them alone. When the person is deactivated or deletes the account, the key stops working. Revoking it in the profile takes effect at once. The profile lists when each key was used last; creating and revoking appear in the person's security log, and a wrong key appears among the failed attempts of the instance.
+
+Each person can have up to 20 keys.
+
+## A day
+
+Send the key as a bearer token, without a cookie:
+
+```sh
+curl -H "Authorization: Bearer ak_…" https://training.example.org/api/v1/overview/today
+curl -H "Authorization: Bearer ak_…" "https://training.example.org/api/v1/overview/today?date=2026-12-22"
+```
+
+It answers for today in the instance's time zone (`DEFAULT_TIMEZONE`), or with `?date=` for tomorrow; any other day is refused.
+
+```json
+{
+  "date": "2026-12-21",
+  "planned": [{ "id": 12, "sport": "run", "kind": "easy", "minutes": 50, "done": false }],
+  "done": [{ "id": 345, "sport": "bike", "minutes": 75, "meters": 31000.0, "load": 88, "started_at": "2026-12-21T17:05:00" }],
+  "week": { "from": "2026-12-21", "to": "2026-12-27", "minutes_done": 75, "minutes_planned": 360, "load": 88 },
+  "last_days": [{ "date": "2026-11-24", "minutes": 50, "load": 60 }],
+  "goal": { "name": "Halbmarathon", "date": "2027-04-11", "days_left": 111 },
+  "readiness": { "level": "good" }
+}
+```
+
+- `sport` is one of `swim`, `bike`, `run` (with trail running and cross-country skiing), `strength`, `other`; `kind` one of `easy`, `long`, `threshold`, `intervals`, `strength`.
+- `planned`: the sessions of the plan on that day. `done` is true once an activity of the same sport on that day was matched with it, or the person ticked it off. Skipped sessions are left out.
+- `done`: the activities of that day. `started_at` is the time on the clock of the place, without a zone.
+- `week`: Monday to Sunday of the asked day. `minutes_planned` is `null` without a plan for that week.
+- `last_days`: always 28 entries, the oldest first, the asked day last.
+- `load` is Garmin's training load, rounded. It is `null` where something was trained and Garmin has no load for it, and 0 where nothing was trained. `meters` is `null` when there is no distance.
+- `goal` is `null` without a goal that still lies ahead.
+- `readiness` is a suggestion for today (`good`, `easy`, `rest`), `null` when there is nothing to base one on, and for tomorrow.
+
+## Several days at once
+
+`GET /api/v1/overview/days?from=2026-12-21&to=2026-12-27` answers for a week or a month. `from` and `to` are both included, at most 62 days at once, past days too; without them it is this week, Monday to Sunday, and with `from` alone the seven days from it. `today` is the instance's today; every day of the range is there, with entries as above.
+
+```json
+{
+  "today": "2026-12-21", "start": "2026-12-21", "end": "2026-12-27",
+  "days": [{ "date": "2026-12-21", "planned": [], "done": [] }]
+}
+```
+
+## Pages to link to
+
+`/today`, `/plan` and `/activities/<id>` with the `id` of an entry in `done`. See [Opened from another app](oidc.md#opened-from-another-app-viaprovider) for `?via=provider`.
+
+## Stability
+
+`GET /health`, `GET /v1/overview/today` and `GET /v1/overview/days` are stable: fields are only added, never removed or changed, and a test compares them with the first release on every change. Everything else under `/api/v1` serves the web app and may change in any release; a key cannot reach it anyway.
+
+## Errors
+
+Errors come as `{"detail": {"code": "…", "params": {…}, "message": "…"}}`.
+
+| Status | Code | Meaning |
+|---|---|---|
+| 401 | `token_invalid` | Unknown, revoked or expired key, or the account is deactivated |
+| 403 | `token_not_allowed` | A key cannot use this address |
+| 403 | `token_missing_scope` | The key may not do this (`params.scope`) |
+| 422 | `date_out_of_range` | `date` is neither today nor tomorrow (`params.today`) |
+| 422 | `invalid_range` | `to` is before `from` |
+| 422 | `range_too_long` | More than 62 days at once |
+| 429 | `too_many_attempts` | Too many wrong keys from this address; wait a quarter of an hour |

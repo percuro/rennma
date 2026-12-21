@@ -33,6 +33,7 @@ The rules for planning (`backend/app/services/planning/`) and the watch app (`wa
 - [Self-hosting](docs/self-hosting.md): install, reverse proxy, updates, backup and restore
 - [Configuration](docs/configuration.md): all environment variables
 - [Garmin](docs/garmin.md): the key, what is read and stored
+- [Keys for other apps](docs/api.md): what another app can read of your training
 - [Login through your own provider](docs/oidc.md)
 - [Development](docs/development.md): running and testing from source
 - [Design language](docs/design-language.md), [Accessibility](docs/accessibility.md)

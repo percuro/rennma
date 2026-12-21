@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.config import get_oidc_settings
 from app.errors import AppError
 from app.models.activity import Activity
+from app.models.api_token import ApiToken
 from app.models.garmin import GarminLink
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
@@ -169,6 +170,7 @@ class AccountService:
         # The connection first: a sync that is running claims it before it stores anything
         self.db.execute(delete(GarminLink).where(GarminLink.user_id == user.id))
         self.db.execute(delete(Activity).where(Activity.user_id == user.id))
+        self.db.execute(delete(ApiToken).where(ApiToken.user_id == user.id))
         self.repository.delete_sessions(user.id, commit=False)
         # The provider's subject could otherwise still log in to the empty account
         self.db.execute(delete(OidcIdentity).where(OidcIdentity.user_id == user.id))
@@ -212,6 +214,17 @@ class AccountService:
                     "auth_method": session.auth_method,
                 }
                 for session in self.repository.list_sessions(uid, utcnow())
+            ],
+            "keys": [
+                {
+                    "label": token.label,
+                    "scopes": token.scopes,
+                    "created_at": token.created_at.isoformat(),
+                    "last_used_at": token.last_used_at.isoformat() if token.last_used_at else None,
+                    "expires_at": token.expires_at.isoformat() if token.expires_at else None,
+                    "revoked_at": token.revoked_at.isoformat() if token.revoked_at else None,
+                }
+                for token in self.db.scalars(select(ApiToken).where(ApiToken.user_id == uid).order_by(ApiToken.id))
             ],
             "garmin": _garmin_export(self.db.scalar(select(GarminLink).where(GarminLink.user_id == uid))),
             "activities": [

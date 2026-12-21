@@ -1,6 +1,8 @@
 from fastapi import Depends, FastAPI
+from fastapi.openapi.utils import get_openapi
 
 from app import __version__
+from app.api.contract import INTERNAL_NOTE, STABILITY_KEY, is_stable
 from app.api.dependencies.auth import require_admin, require_user
 from app.api.routers.account import router as account_router
 from app.api.routers.activities import router as activities_router
@@ -11,10 +13,13 @@ from app.api.routers.health import router as health_router
 from app.api.routers.invitations import router as invitations_router
 from app.api.routers.meta import router as meta_router
 from app.api.routers.oidc import router as oidc_router
+from app.api.routers.overview import router as overview_router
 from app.api.routers.setup import router as setup_router
 from app.config import APP_NAME, api_docs_enabled
 from app.middleware.body_limit import limit_body
 from app.middleware.csrf import enforce_csrf
+from app.services.auth_service import SESSION_COOKIE_NAME
+from app.services.token_service import TOKEN_ROUTES
 
 # API docs only on request (API_DOCS=true); not public in production
 _docs = api_docs_enabled()
@@ -41,3 +46,34 @@ app.include_router(account_router, prefix="/v1/account", tags=["account"], depen
 app.include_router(garmin_router, prefix="/v1/garmin", tags=["garmin"], dependencies=protected)
 app.include_router(admin_router, prefix="/v1/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 app.include_router(activities_router, prefix="/v1", tags=["activities"], dependencies=protected)
+app.include_router(overview_router, prefix="/v1/overview", tags=["overview"], dependencies=protected)
+
+
+def build_openapi() -> dict:
+    """The OpenAPI document, with every operation marked stable or internal (app/api/contract.py)
+    and the operations a key for other apps reaches marked with its scope."""
+    if app.openapi_schema is not None:
+        return app.openapi_schema
+    schema = get_openapi(title=app.title, version=app.version, description=app.description, routes=app.routes)
+    schema["servers"] = [{"url": "/api"}]
+    schema.setdefault("components", {})["securitySchemes"] = {
+        "session": {"type": "apiKey", "in": "cookie", "name": SESSION_COOKIE_NAME},
+        "apiKey": {"type": "http", "scheme": "bearer", "description": "Key for other apps (ak_…)"},
+    }
+    for path, operations in schema["paths"].items():
+        for method, operation in operations.items():
+            stable = is_stable(method, path)
+            operation[STABILITY_KEY] = "stable" if stable else "internal"
+            if not stable:
+                operation["description"] = f"{operation.get('description', '').strip()}\n\n{INTERNAL_NOTE}".strip()
+            scope = TOKEN_ROUTES.get((method.upper(), path))
+            if scope is None:
+                continue
+            operation["security"] = [{"session": []}, {"apiKey": [scope]}]
+            note = f"Key for other apps: scope `{scope}`."
+            operation["description"] = f"{operation.get('description', '').strip()}\n\n{note}".strip()
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = build_openapi

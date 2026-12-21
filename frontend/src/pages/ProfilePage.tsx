@@ -10,7 +10,7 @@ import { AppearanceChoice } from '../components/AppearanceChoice';
 import { useFeedback } from '../components/feedback-context';
 import { useT } from '../i18n';
 import { GarminSection } from './GarminSection';
-import { ChangePassword, DeleteAccount, Devices, EmailAddress, MyData, SignInSection } from './AccountSections';
+import { ApiKeys, ChangePassword, DeleteAccount, Devices, EmailAddress, MyData, SignInSection } from './AccountSections';
 import { useCallbackParams } from '../hooks/useCallbackParams';
 import { useOidcLabel } from '../hooks/useOidcLabel';
 import { callbackErrorText } from '../lib/oidc';
@@ -47,6 +47,7 @@ export function ProfilePage() {
       <SignInSection returned={!!(callback.oidc || callback.reauth || callback.error)} />
       <ChangePassword />
       <Devices />
+      <ApiKeys />
       <OwnSecurityLog />
       <MyData />
       <Logout />
