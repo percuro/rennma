@@ -234,11 +234,13 @@ class GarminSync:
             db.commit()
 
 
-async def sync_loop(sync: GarminSync, runs: ThreadRuns) -> None:
-    """Runs until it is cancelled (app.web); a run that fails must not end the loop."""
+async def sync_loop(runs: ThreadRuns, *works: Callable[[], object]) -> None:
+    """Runs one work after the other until it is cancelled (app.web): the Garmin sync, then what
+    builds on it. A run that fails must not end the loop."""
     while True:
-        try:
-            await runs.run(sync.run_due)
-        except Exception:
-            logger.exception("The Garmin sync failed")
+        for work in works:
+            try:
+                await runs.run(work)
+            except Exception:
+                logger.exception("A background run failed")
         await asyncio.sleep(TICK_SECONDS)

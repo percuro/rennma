@@ -13,10 +13,11 @@ from app.models.api_token import ApiToken
 from app.models.garmin import GarminLink
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
+from app.models.plan import PlanSession, PlanWeek, SeasonGoal, TrainingProfile
 from app.models.user import AUTH_OIDC, NO_PASSWORD, ROLE_USER, OidcIdentity, User
 from app.repositories.auth_repository import AuthRepository
 from app.schemas.auth import SessionRead
-from app.services import security_log
+from app.services import plan_service, security_log
 from app.services.auth_service import AccountError, AuthService, clear_session_cookie, require_password_login, utcnow
 from app.services.client_address import client_ip
 from app.services.devices import describe_user_agent
@@ -155,7 +156,7 @@ class AccountService:
         clear_session_cookie(response)
 
     def delete(self, user: User, *, actor: User | None = None, by: str = "self") -> None:
-        """Delete an account: login, sessions, the Garmin key, every activity, username, display
+        """Delete an account: login, sessions, the Garmin key, every activity, the plan, username, display
         name and language are removed. The row stays as an anonymous account for the security log."""
         self.ensure_not_last_admin(user)
         # Before the username is removed: the entry keeps it (for SECURITY_LOG_DAYS)
@@ -170,6 +171,7 @@ class AccountService:
         # The connection first: a sync that is running claims it before it stores anything
         self.db.execute(delete(GarminLink).where(GarminLink.user_id == user.id))
         self.db.execute(delete(Activity).where(Activity.user_id == user.id))
+        plan_service.delete_all(self.db, user.id)
         self.db.execute(delete(ApiToken).where(ApiToken.user_id == user.id))
         self.repository.delete_sessions(user.id, commit=False)
         # The provider's subject could otherwise still log in to the empty account
@@ -228,11 +230,12 @@ class AccountService:
             ],
             "garmin": _garmin_export(self.db.scalar(select(GarminLink).where(GarminLink.user_id == uid))),
             "activities": [
-                _activity_export(activity)
+                _row_export(activity)
                 for activity in self.db.scalars(
                     select(Activity).where(Activity.user_id == uid).order_by(Activity.started_local, Activity.id)
                 )
             ],
+            "plan": _plan_export(self.db, uid),
             "security_log": security_log.export_rows(self.db, user),
         }
 
@@ -249,13 +252,25 @@ def _garmin_export(link: GarminLink | None) -> dict | None:
 
 
 # Every column but the ones that only matter here
-_INTERNAL_COLUMNS = {"id", "user_id", "missing_since"}
+_INTERNAL_COLUMNS = {"id", "user_id", "week_id", "uid", "missing_since"}
 
 
-def _activity_export(activity: Activity) -> dict:
+def _plan_export(db: Session, user_id: int) -> dict:
+    def rows(model, order) -> list[dict]:
+        return [_row_export(row) for row in db.scalars(select(model).where(model.user_id == user_id).order_by(order))]
+
+    return {
+        "goal": next(iter(rows(SeasonGoal, SeasonGoal.id)), None),
+        "profile": next(iter(rows(TrainingProfile, TrainingProfile.id)), None),
+        "weeks": rows(PlanWeek, PlanWeek.start),
+        "sessions": rows(PlanSession, PlanSession.day),
+    }
+
+
+def _row_export(row: object) -> dict:
     values = {
-        attribute.key: getattr(activity, attribute.key)
-        for attribute in inspect(Activity).column_attrs
+        attribute.key: getattr(row, attribute.key)
+        for attribute in inspect(type(row)).column_attrs
         if attribute.key not in _INTERNAL_COLUMNS
     }
     return {key: value.isoformat() if isinstance(value, date) else value for key, value in values.items()}

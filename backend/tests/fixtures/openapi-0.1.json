@@ -580,6 +580,61 @@
         ],
         "x-stability": "stable"
       }
+    },
+    "/v1/plan/calendar.ics": {
+      "get": {
+        "description": "The sessions as all-day entries, to subscribe to. With a key of the scope \"calendar\", which a\ncalendar app may also send as ?key=.\n\nKey for other apps: scope `calendar`.",
+        "operationId": "read_calendar_v1_plan_calendar_ics_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "de",
+              "enum": [
+                "de",
+                "en"
+              ],
+              "title": "Lang",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/calendar": {}
+            },
+            "description": "The plan as an iCalendar feed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiKey": [
+              "calendar"
+            ]
+          }
+        ],
+        "summary": "Read Calendar",
+        "tags": [
+          "plan"
+        ],
+        "x-stability": "stable"
+      }
     }
   }
 }

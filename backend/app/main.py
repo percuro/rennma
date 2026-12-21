@@ -14,6 +14,7 @@ from app.api.routers.invitations import router as invitations_router
 from app.api.routers.meta import router as meta_router
 from app.api.routers.oidc import router as oidc_router
 from app.api.routers.overview import router as overview_router
+from app.api.routers.plan import router as plan_router
 from app.api.routers.setup import router as setup_router
 from app.config import APP_NAME, api_docs_enabled
 from app.middleware.body_limit import limit_body
@@ -46,6 +47,7 @@ app.include_router(account_router, prefix="/v1/account", tags=["account"], depen
 app.include_router(garmin_router, prefix="/v1/garmin", tags=["garmin"], dependencies=protected)
 app.include_router(admin_router, prefix="/v1/admin", tags=["admin"], dependencies=[Depends(require_admin)])
 app.include_router(activities_router, prefix="/v1", tags=["activities"], dependencies=protected)
+app.include_router(plan_router, prefix="/v1/plan", tags=["plan"], dependencies=protected)
 app.include_router(overview_router, prefix="/v1/overview", tags=["overview"], dependencies=protected)
 
 

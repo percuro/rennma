@@ -3,6 +3,7 @@ from app.models.api_token import ApiToken
 from app.models.garmin import GarminLink
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
+from app.models.plan import PlanSession, PlanWeek, SeasonGoal, TrainingProfile
 from app.models.security_event import SecurityEvent
 from app.models.user import OidcIdentity, User, UserSession
 
@@ -13,7 +14,11 @@ __all__ = [
     "Invitation",
     "OidcIdentity",
     "OidcLoginState",
+    "PlanSession",
+    "PlanWeek",
+    "SeasonGoal",
     "SecurityEvent",
+    "TrainingProfile",
     "User",
     "UserSession",
 ]

@@ -1,4 +1,7 @@
-"""Sessions and targets in words, for the calendar and the workout files (German, like the rest of the app)."""
+"""Sessions and targets in words, for the page of a session, the calendar and the workout files.
+
+German unless told otherwise (lang="en").
+"""
 
 from __future__ import annotations
 
@@ -28,15 +31,38 @@ TAGS = {
     "brick": "Koppeleinheit: direkt nach dem Rad laufen.",
     "downhill": "Bewusst mit Bergab-Anteil.",
 }
+_EN_MODALITIES = {
+    Modality.RUN: "Run",
+    Modality.TRAIL: "Trail run",
+    Modality.BIKE: "Ride",
+    Modality.SWIM: "Swim",
+    Modality.XC_CLASSIC: "Classic skiing",
+    Modality.XC_SKATE: "Skate skiing",
+    Modality.STRENGTH: "Strength",
+    Modality.OTHER: "Other",
+}
+_EN_KINDS = {Kind.EASY: "easy", Kind.LONG: "long", Kind.THRESHOLD: "threshold", Kind.INTERVALS: "intervals"}
+_EN_ROLES = {
+    Role.WARMUP: "Warm-up",
+    Role.STEADY: "Easy",
+    Role.WORK: "Work",
+    Role.RECOVERY: "Recovery",
+    Role.COOLDOWN: "Cool-down",
+}
+_EN_TAGS = {
+    "brick": "Brick: run straight after the ride.",
+    "downhill": "With downhill parts on purpose.",
+}
 
 
-def title(session: Session) -> str:
+def title(session: Session, lang: str = "de") -> str:
     """For example "Rad indoor: Intervalle 5 × 4 min"."""
-    name = MODALITIES[session.modality] + (" indoor" if session.indoor else "")
-    if session.kind not in KINDS:
+    names, kinds = (_EN_MODALITIES, _EN_KINDS) if lang == "en" else (MODALITIES, KINDS)
+    name = names[session.modality] + (" indoor" if session.indoor else "")
+    if session.kind not in kinds:
         return name
     reps = f" {session.reps} × {session.rep_minutes} min" if session.reps else ""
-    return f"{name}: {KINDS[session.kind]}{reps}"
+    return f"{name}: {kinds[session.kind]}{reps}"
 
 
 def duration(seconds: int) -> str:
@@ -47,8 +73,14 @@ def duration(seconds: int) -> str:
     return f"{minutes // 60}:{minutes % 60:02d} h" if minutes >= 60 else f"{minutes} min"
 
 
-def target_text(target: Target, modality: Modality) -> str:
+def target_text(target: Target, modality: Modality, lang: str = "de") -> str:
     """The main target first: "4:45–5:10 min/km, Puls 150–166, Anstrengung 5–6 von 10"."""
+    return ", ".join(target_parts(target, modality, lang))
+
+
+def target_parts(target: Target, modality: Modality, lang: str = "de") -> list[str]:
+    en = lang == "en"
+    heart_rate = "Heart rate" if en else "Puls"
     parts: dict[Measure, str] = {}
     if target.power:
         parts[Measure.POWER] = f"{_span(target.power, 5)} W"
@@ -58,14 +90,16 @@ def target_text(target: Target, modality: Modality) -> str:
         parts[Measure.PACE] = f"{fast}–{slow} {unit}"
     if target.heart_rate:
         if target.zone.value == "low":
-            parts[Measure.HEART_RATE] = f"Puls bis {target.heart_rate.high:.0f}"
+            parts[Measure.HEART_RATE] = f"{heart_rate} {'up to' if en else 'bis'} {target.heart_rate.high:.0f}"
         elif target.heart_rate_lags:
-            parts[Measure.HEART_RATE] = f"Puls gegen Ende über {target.heart_rate.low:.0f}"
+            late = "above {} towards the end" if en else "gegen Ende über {}"
+            parts[Measure.HEART_RATE] = f"{heart_rate} {late.format(round(target.heart_rate.low))}"
         else:
-            parts[Measure.HEART_RATE] = f"Puls {_span(target.heart_rate, 1)}"
-    parts[Measure.EFFORT] = f"Anstrengung {_span(target.effort, 1)} von 10"
+            parts[Measure.HEART_RATE] = f"{heart_rate} {_span(target.heart_rate, 1)}"
+    effort = _span(target.effort, 1)
+    parts[Measure.EFFORT] = f"Effort {effort} of 10" if en else f"Anstrengung {effort} von 10"
     first = parts.pop(target.main)
-    return ", ".join([first, *parts.values()])
+    return [first, *parts.values()]
 
 
 def pace(speed: float, metres: int) -> str:
@@ -75,24 +109,32 @@ def pace(speed: float, metres: int) -> str:
     return f"{seconds // 60}:{seconds % 60:02d}"
 
 
-def step_name(step: Step, modality: Modality) -> str:
+def step_name(step: Step, modality: Modality, lang: str = "de") -> str:
+    if lang == "en":
+        return _EN_ROLES[step.role]
     if step.role is Role.COOLDOWN and modality not in (Modality.RUN, Modality.TRAIL):
         return "Ausklang"
     return ROLES[step.role]
 
 
-def lines(workout: Workout) -> list[str]:
+def lines(workout: Workout, lang: str = "de") -> list[str]:
     """The workout line by line, then what is special about it."""
     session = workout.session
     if not workout.blocks:
-        return [f"{duration(session.minutes * 60)}, Inhalt frei"]
+        free = "what you do is up to you" if lang == "en" else "Inhalt frei"
+        return [f"{duration(session.minutes * 60)}, {free}"]
     out = []
     for block in workout.blocks:
         for step in block.steps:
             times = f"{block.repeat} × " if block.repeat > 1 else ""
-            what = f"{times}{duration(step.seconds)} {step_name(step, session.modality)}"
-            out.append(f"{what}: {target_text(step.target, session.modality)}")
-    return out + [TAGS[tag] for tag in session.tags if tag in TAGS]
+            what = f"{times}{duration(step.seconds)} {step_name(step, session.modality, lang)}"
+            out.append(f"{what}: {target_text(step.target, session.modality, lang)}")
+    return out + tag_lines(session, lang)
+
+
+def tag_lines(session: Session, lang: str = "de") -> list[str]:
+    tags = _EN_TAGS if lang == "en" else TAGS
+    return [tags[tag] for tag in session.tags if tag in tags]
 
 
 def _span(values: Range, grid: int) -> str:

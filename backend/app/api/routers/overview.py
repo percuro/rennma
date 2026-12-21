@@ -7,16 +7,20 @@ from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import require_user
 from app.api.dependencies.clock import get_today
+from app.api.routers.plan import get_service as get_plan
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.overview import OverviewDays, OverviewToday
 from app.services.overview_service import OverviewService, check_day, check_range
+from app.services.plan_service import PlanService
 
 router = APIRouter()
 
 
-def get_service(user: User = Depends(require_user), db: Session = Depends(get_db)) -> OverviewService:
-    return OverviewService(db, user)
+def get_service(
+    user: User = Depends(require_user), db: Session = Depends(get_db), plan: PlanService = Depends(get_plan)
+) -> OverviewService:
+    return OverviewService(db, user, plan)
 
 
 @router.get("/today", response_model=OverviewToday)

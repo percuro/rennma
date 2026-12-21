@@ -35,7 +35,7 @@ def session_uids(plan: WeekPlan, plan_id: str) -> list[str]:
     return out
 
 
-def calendar(entries: Iterable[Entry], name: str = "Training") -> str:
+def calendar(entries: Iterable[Entry], name: str = "Training", lang: str = "de") -> str:
     out = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -60,8 +60,8 @@ def calendar(entries: Iterable[Entry], name: str = "Training") -> str:
             f"LAST-MODIFIED:{stamp}",
             f"DTSTART;VALUE=DATE:{session.day:%Y%m%d}",
             f"DTEND;VALUE=DATE:{session.day + timedelta(days=1):%Y%m%d}",
-            f"SUMMARY:{_escape(f'{text.title(session)} ({text.duration(session.minutes * 60)})')}",
-            f"DESCRIPTION:{_escape(chr(10).join(text.lines(entry.workout)))}",
+            f"SUMMARY:{_escape(f'{text.title(session, lang)} ({text.duration(session.minutes * 60)})')}",
+            f"DESCRIPTION:{_escape(chr(10).join(text.lines(entry.workout, lang)))}",
             "TRANSP:TRANSPARENT",
             "END:VEVENT",
         ]

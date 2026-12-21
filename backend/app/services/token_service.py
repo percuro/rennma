@@ -15,7 +15,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.models.api_token import SCOPE_READ, SCOPES, ApiToken
+from app.models.api_token import SCOPE_CALENDAR, SCOPE_READ, SCOPES, ApiToken
 from app.models.user import User
 from app.services import security_log
 from app.services.auth_service import utcnow
@@ -32,9 +32,12 @@ LAST_USED_INTERVAL = timedelta(minutes=5)
 TOKEN_ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/v1/overview/today"): SCOPE_READ,
     ("GET", "/v1/overview/days"): SCOPE_READ,
+    ("GET", "/v1/plan/calendar.ics"): SCOPE_CALENDAR,
 }
-# Where the key may come in the address (?key=), for apps that cannot send a header
-QUERY_KEY_ROUTES: frozenset[tuple[str, str]] = frozenset()
+# A calendar app subscribes to an address and cannot send a header: here, and only here, the key
+# may come as ?key=. Such an address ends up in the calendar app and in the logs of proxies, which
+# is why its key opens nothing else.
+QUERY_KEY_ROUTES: frozenset[tuple[str, str]] = frozenset({("GET", "/v1/plan/calendar.ics")})
 
 # Wrong keys per address; a key has 256 random bits, so this mainly keeps the log quiet
 token_rate_limiter = LoginRateLimiter(name="token", account_limit=20, ip_limit=20)

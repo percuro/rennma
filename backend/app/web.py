@@ -7,6 +7,7 @@ import asyncio
 import logging
 import mimetypes
 import os
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from app.services import setup_service
 from app.services.background import ThreadRuns
 from app.services.garmin_client import utcnow
 from app.services.garmin_sync import GarminSync, sync_loop
+from app.services.plan_weeks import PlanWeeks
 
 if not logging.getLogger().handlers:
     logging.basicConfig(
@@ -35,6 +37,21 @@ if not logging.getLogger().handlers:
 for name in ("httpx", "httpcore"):
     logging.getLogger(name).setLevel(logging.WARNING)
 logger = logging.getLogger("app")
+
+
+class HideSecrets(logging.Filter):
+    """What opens something stays out of the access log: a key in an address (the calendar
+    feed's ?key=) and the one-time code a login provider sends the browser back with."""
+
+    _SECRET = re.compile(r"([?&](?:key|code|state)=)[^&\s]+")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if isinstance(record.args, tuple):
+            record.args = tuple(self._SECRET.sub(r"\1…", arg) if isinstance(arg, str) else arg for arg in record.args)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(HideSecrets())
 
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 
@@ -80,8 +97,15 @@ async def lifespan(_app: FastAPI):
         raise
     announce_setup_token()
     # Exactly one instance runs (SQLite), so there is no second loop to coordinate with
-    runs = ThreadRuns("Garmin")
-    syncing = asyncio.create_task(sync_loop(GarminSync(SessionLocal, utcnow, Clock().today), runs))
+    runs = ThreadRuns("background")
+    clock = Clock()
+    syncing = asyncio.create_task(
+        sync_loop(
+            runs,
+            GarminSync(SessionLocal, utcnow, clock.today).run_due,
+            PlanWeeks(SessionLocal, clock).run_due,
+        )
+    )
     try:
         yield
     finally:

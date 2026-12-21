@@ -15,11 +15,13 @@ from app.schemas.overview import (
     DoneActivity,
     OverviewDay,
     OverviewDays,
+    OverviewGoal,
     OverviewToday,
     OverviewWeek,
     PlannedSession,
 )
 from app.services.history_service import monday
+from app.services.plan_service import PlanService
 
 MAX_RANGE_DAYS = 62
 LAST_DAYS = 28
@@ -61,9 +63,10 @@ def _load(activities: list[Activity]) -> int | None:
 
 
 class OverviewService:
-    def __init__(self, db: Session, user: User):
+    def __init__(self, db: Session, user: User, plan: PlanService):
         self.db = db
         self.user = user
+        self.plan = plan
 
     def _activities(self, start: date, end: date) -> dict[date, list[Activity]]:
         found = self.db.scalars(
@@ -77,7 +80,16 @@ class OverviewService:
         return days
 
     def _planned(self, start: date, end: date) -> dict[date, list[PlannedSession]]:
-        return {}
+        days: dict[date, list[PlannedSession]] = defaultdict(list)
+        for row, done in self.plan.sessions(start, end):
+            days[row.day].append(
+                PlannedSession(id=row.id, sport=row.group, kind=row.kind, minutes=row.minutes, done=done)
+            )
+        return days
+
+    def _goal(self, day: date) -> OverviewGoal | None:
+        goal = self.plan.goal_read(day)
+        return OverviewGoal(name=goal.name, date=goal.day, days_left=goal.days_left) if goal is not None else None
 
     @staticmethod
     def _done(activities: list[Activity]) -> list[DoneActivity]:
@@ -99,22 +111,24 @@ class OverviewService:
         activities = self._activities(min(first, week[0]), week[1])
         in_week = [activity for on, found in activities.items() if week[0] <= on <= week[1] for activity in found]
         last_days = [first + timedelta(days=n) for n in range(LAST_DAYS)]
+        planned = self._planned(*week)
+        in_plan = self.plan.has_week(week[0])
         return OverviewToday(
             date=day,
-            planned=self._planned(day, day).get(day, []),
+            planned=planned.get(day, []),
             done=self._done(activities.get(day, [])),
             week=OverviewWeek(
                 start=week[0],
                 end=week[1],
                 minutes_done=_minutes(in_week),
-                minutes_planned=None,
+                minutes_planned=sum(s.minutes for found in planned.values() for s in found) if in_plan else None,
                 load=_load(in_week),
             ),
             last_days=[
                 DayTotal(date=on, minutes=_minutes(activities.get(on, [])), load=_load(activities.get(on, [])))
                 for on in last_days
             ],
-            goal=None,
+            goal=self._goal(day),
             readiness=None,
         )
 

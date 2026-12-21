@@ -7,12 +7,14 @@ from app.db.database import Base
 from app.models.user import User
 
 SCOPE_READ = "read"
-SCOPES = (SCOPE_READ,)
+# The plan as a calendar feed, for a calendar app that keeps its key in the address
+SCOPE_CALENDAR = "calendar"
+SCOPES = (SCOPE_READ, SCOPE_CALENDAR)
 
 
 class ApiToken(Base):
-    """A key for another app (the household's overview, a shortcut): reads its owner's training days,
-    nothing else (see token_service). Only its hash is stored."""
+    """A key for another app (the household's overview, a shortcut): reads its owner's training days
+    or, of the other kind, only the plan as a calendar (see token_service). Only its hash is stored."""
 
     __tablename__ = "api_tokens"
 
