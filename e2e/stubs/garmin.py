@@ -7,6 +7,9 @@ not disturb each other: "e2e-full-…" has trained for over a year (four pages o
 "e2e-few-…" only this week. Any other key is refused. PUT /_e2e {"key": …, "down": true} lets
 Garmin fail for a key, {"add": true} adds an activity of today.
 
+The nights: "e2e-full-…" has four weeks of them, "e2e-few-…" three, for which Garmin is still
+learning, and no Body Battery.
+
 It answers as the real one did in December 2026 (docs/garmin.md). Only the standard library.
 """
 
@@ -69,6 +72,57 @@ def activities_of(key: str) -> list[dict]:
     return sorted(entries, key=lambda entry: entry["startTimeLocal"], reverse=True)
 
 
+def days_of(key: str, first: str, last: str) -> list[tuple[str, int]]:
+    """The days of a range with values, each with a number that wanders a little."""
+    today, count = date.today(), 60 if key.startswith("e2e-full-") else 3
+    days = [today - timedelta(days=back) for back in reversed(range(count))]
+    return [(f"{day}", (day.toordinal() * 7) % 11 - 5) for day in days if first <= f"{day}" <= last]
+
+
+def summary(key: str, day: str, turn: int) -> dict:
+    battery = {"minValue": 24 + turn, "maxValue": 86 + turn, "latestValue": 61 + turn} if key.startswith("e2e-full-") else {}
+    return {"calendarDate": day, "heartRate": {"minValue": 44, "maxValue": 162, "restingValue": 49 + turn // 3}, "bodyBattery": battery}
+
+
+def night(day: str, turn: int) -> dict:
+    return {
+        "calendarDate": day,
+        "sleepTimeSeconds": 26_100 + turn * 700,
+        "sleepScores": {"overall": {"value": 78 + turn, "qualifierKey": "GOOD"}},
+    }
+
+
+def hrv(key: str, day: str, turn: int) -> dict:
+    learning = not key.startswith("e2e-full-")
+    return {
+        "calendarDate": day,
+        "lastNightAvg": 58 + turn,
+        "status": "NONE" if learning else "BALANCED",
+        "feedbackPhrase": "ONBOARDING_2" if learning else "HRV_BALANCED_1",
+    }
+
+
+ZONES = {
+    "sport": "DEFAULT", "maxHeartRateUsed": 188, "lactateThresholdHeartRateUsed": 168,
+    "zone1Floor": 94, "zone2Floor": 113, "zone3Floor": 132, "zone4Floor": 150, "zone5Floor": 169,
+}  # fmt: skip
+
+
+def wellness(key: str, path: str, params: dict[str, str]) -> object | None:
+    """The answers about nights and days; None for a path there is nothing at."""
+    first, last = params.get("startDate", ""), params.get("endDate", "")
+    if path == "/usersummary-service/v2/dailysummaries":
+        return {"data": [summary(key, day, turn) for day, turn in days_of(key, first, last)]}
+    if path == "/sleep-service/sleep/dailySleepSummariesByDate":
+        return [night(day, turn) for day, turn in days_of(key, first, last)]
+    if path.startswith("/hrv-service/hrv/daily/"):
+        first, last = path.split("/")[-2:]
+        return {"hrvSummaries": [hrv(key, day, turn) for day, turn in days_of(key, first, last)], "userProfilePk": 1}
+    if path == "/biometric-service/heartRateZones/v2":
+        return [ZONES]
+    return None
+
+
 class People(dict):
     def __missing__(self, key: str) -> dict:
         self[key] = {"activities": activities_of(key), "down": False}
@@ -118,8 +172,6 @@ class Garmin(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         url = urlsplit(self.path)
-        if url.path != "/activitylist-service/activities/search/activities":
-            return self.reply(404)
         key = key_of(self.secret("Bearer"))
         if not key:
             return self.reply(401)
@@ -127,6 +179,9 @@ class Garmin(BaseHTTPRequestHandler):
         if person["down"]:
             return self.reply(503)
         params = {name: values[0] for name, values in parse_qs(url.query).items()}
+        if url.path != "/activitylist-service/activities/search/activities":
+            answer = wellness(key, url.path, params)
+            return self.reply(404) if answer is None else self.reply(200, answer)
         first, last = params.get("startDate", ""), params.get("endDate", "9999")
         found = [entry for entry in person["activities"] if first <= entry["startTimeLocal"][:10] <= last]
         start = int(params.get("start", 0))

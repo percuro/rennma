@@ -7,7 +7,7 @@ as a hint that tells two keys apart.
 
 from datetime import date, datetime
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -33,6 +33,11 @@ class GarminLink(Base):
     # The import of everything older, newest first: all activities after this day are here
     backfill_before: Mapped[date | None] = mapped_column(Date, nullable=True)
     backfill_done: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0")
+
+    # Sleep, HRV and the other values of the days are here up to and with this day
+    days_until: Mapped[date | None] = mapped_column(Date, nullable=True)
+    # The person's heart rate zones (garmin_days.ZONE_FIELDS), for the targets of the plan
+    heart_zones: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
 
     # "Sync now" was pressed
     requested_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

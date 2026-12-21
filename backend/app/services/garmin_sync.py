@@ -1,4 +1,4 @@
-"""Brings the activities from Garmin here, in the background.
+"""Brings the activities and the values of the days from Garmin here, in the background.
 
 Every sync reads the last RECENT_DAYS days as a whole: what is new or changed is taken over, and
 what Garmin no longer names is removed once a second sync misses it too (one odd answer must not
@@ -24,9 +24,10 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models.activity import Activity
+from app.models.daily import DailyValues
 from app.models.garmin import GarminLink
 from app.models.user import User
-from app.services import garmin_activities, secret_box
+from app.services import garmin_activities, garmin_days, secret_box
 from app.services.background import ThreadRuns
 from app.services.garmin_client import (
     GarminClient,
@@ -34,6 +35,7 @@ from app.services.garmin_client import (
     KeyRefused,
     KeyUnreadable,
     Limited,
+    Unavailable,
     UnexpectedAnswer,
 )
 
@@ -42,6 +44,10 @@ logger = logging.getLogger(__name__)
 INTERVAL = timedelta(hours=2)
 RECENT_DAYS = 14
 PAGE = 100
+# Sleep, HRV and the rest: what the person's own normal range is made from. Nights are asked for in
+# pieces of a week, the longest range that was tried (docs/garmin.md)
+DAYS_BACK = 28
+DAYS_PIECE = 7
 # So that one person's first import does not keep everyone else waiting
 PAGES_PER_RUN = 20
 # Garmin not reachable, or an answer nobody can read
@@ -128,6 +134,7 @@ class GarminSync:
             key = secret_box.unseal(link.secret)
             token = secret_box.unseal(link.token) if link.token else None
             expires, before, done = link.token_expires_at, link.backfill_before, link.backfill_done
+            days_until = link.days_until
             self._claim(db, job, last_attempt_at=self._now(), last_error=None)
             db.commit()
         if key is None:
@@ -137,6 +144,7 @@ class GarminSync:
                 first = self._recent(job, client)
                 if not done:
                     self._older(job, client, before or first)
+                self._days(job, client, days_until)
             finally:
                 self._keep_token(job, client, token)
         with self._session_factory() as db:
@@ -170,6 +178,55 @@ class GarminSync:
                     db.delete(activity)
             db.commit()
         return first
+
+    def _days(self, job: Job, client: GarminClient, until: date | None) -> None:
+        """How the nights and days were: four weeks at first, then the last week again each time,
+        because a watch may send its night late. An endpoint that does not answer as expected
+        is left out: Garmin just gave the activities, so the way there and the key are fine."""
+        today = self._today()
+        oldest = today - timedelta(days=DAYS_BACK)
+        first = oldest if until is None else max(oldest, min(until, today) - timedelta(days=DAYS_PIECE))
+        found: dict[date, dict] = {}
+        complete = True
+        for ask, read, piece in (
+            (client.summaries, garmin_days.summaries, DAYS_BACK),
+            (client.sleep, garmin_days.sleep, DAYS_PIECE),
+            (client.hrv, garmin_days.hrv, DAYS_PIECE),
+        ):
+            try:
+                start = first
+                while start <= today:
+                    end = min(start + timedelta(days=piece), today)
+                    for day, values in read(ask(start, end)).items():
+                        found.setdefault(day, {}).update(values)
+                    start = end + timedelta(days=1)
+            except (UnexpectedAnswer, Unavailable) as exc:
+                complete = False
+                logger.warning("Garmin connection %s: no %s (%s)", job.link_id, ask.__name__, exc)
+        zones = {}
+        if until != today:
+            try:
+                zones = {"heart_zones": garmin_days.heart_zones(client.heart_zones())}
+            except (UnexpectedAnswer, Unavailable) as exc:
+                logger.warning("Garmin connection %s: no heart rate zones (%s)", job.link_id, exc)
+        with self._session_factory() as db:
+            self._claim(db, job, **({"days_until": today} if complete else {}), **zones)
+            here = {
+                row.day: row
+                for row in db.scalars(
+                    select(DailyValues).where(DailyValues.user_id == job.user_id, DailyValues.day >= first)
+                )
+            }
+            for day, values in found.items():
+                row = here.get(day)
+                if row is None:
+                    if day < first or not any(values.values()):
+                        continue
+                    row = DailyValues(user_id=job.user_id, day=day)
+                    db.add(row)
+                for column, value in values.items():
+                    setattr(row, column, value)
+            db.commit()
 
     def _older(self, job: Job, client: GarminClient, before: date) -> None:
         """Everything up to the day `before`, at most PAGES_PER_RUN pages of it."""

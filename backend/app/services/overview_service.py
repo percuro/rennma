@@ -16,12 +16,14 @@ from app.schemas.overview import (
     OverviewDay,
     OverviewDays,
     OverviewGoal,
+    OverviewReadiness,
     OverviewToday,
     OverviewWeek,
     PlannedSession,
 )
 from app.services.history_service import monday
 from app.services.plan_service import PlanService
+from app.services.recovery_service import RecoveryService
 
 MAX_RANGE_DAYS = 62
 LAST_DAYS = 28
@@ -63,10 +65,11 @@ def _load(activities: list[Activity]) -> int | None:
 
 
 class OverviewService:
-    def __init__(self, db: Session, user: User, plan: PlanService):
+    def __init__(self, db: Session, user: User, plan: PlanService, recovery: RecoveryService):
         self.db = db
         self.user = user
         self.plan = plan
+        self.recovery = recovery
 
     def _activities(self, start: date, end: date) -> dict[date, list[Activity]]:
         found = self.db.scalars(
@@ -86,6 +89,11 @@ class OverviewService:
                 PlannedSession(id=row.id, sport=row.group, kind=row.kind, minutes=row.minutes, done=done)
             )
         return days
+
+    def _readiness(self, day: date) -> OverviewReadiness | None:
+        """Only for today: nobody knows how they are tomorrow."""
+        level = self.recovery.level() if day == self.recovery.today else None
+        return OverviewReadiness(level=level) if level is not None else None
 
     def _goal(self, day: date) -> OverviewGoal | None:
         goal = self.plan.goal_read(day)
@@ -129,7 +137,7 @@ class OverviewService:
                 for on in last_days
             ],
             goal=self._goal(day),
-            readiness=None,
+            readiness=self._readiness(day),
         )
 
     def days(self, start: date, end: date, today: date) -> OverviewDays:

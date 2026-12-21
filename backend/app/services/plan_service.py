@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import AppError
 from app.models.activity import Activity
+from app.models.garmin import GarminLink
 from app.models.plan import STATE_DONE, STATE_SKIPPED, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
 from app.models.user import User
 from app.schemas.activities import ActivityRow
@@ -485,13 +486,13 @@ class PlanService:
             phase=week.phase,
             recovery=week.recovery,
             notes=week.notes,
-            sessions=[self._session_row(row, matched) for row in rows],
+            sessions=[self.session_row(row, matched) for row in rows],
             minutes_planned=sum(row.minutes for row in counted),
             minutes_done=round(sum(activity.seconds for activity in activities) / 60) + by_hand,
             hard_in_a_row=any((b - a).days == 1 for a, b in zip(hard, hard[1:], strict=False)),
         )
 
-    def _session_row(self, row: PlanSession, matched: dict[int, Activity]) -> SessionRow:
+    def session_row(self, row: PlanSession, matched: dict[int, Activity]) -> SessionRow:
         activity = matched.get(row.id)
         return SessionRow(
             id=row.id,
@@ -521,6 +522,12 @@ class PlanService:
         matched = match(rows, self.activities(start, end))
         return [(row, is_done(row, matched)) for row in rows if row.state != STATE_SKIPPED]
 
+    def day_sessions(self) -> tuple[list[PlanSession], dict[int, Activity]]:
+        """Today's sessions, and what each was done with."""
+        query = select(PlanSession).where(PlanSession.user_id == self.user_id, PlanSession.day == self.today)
+        rows = list(self.db.scalars(query.order_by(PlanSession.id)))
+        return rows, match(rows, self.activities(self.today, self.today))
+
     def has_week(self, start: date) -> bool:
         return self._week(start) is not None
 
@@ -530,11 +537,12 @@ class PlanService:
         row = self.db.get(PlanSession, session_id)
         # Somebody else's is as unknown as one that does not exist
         if row is None or row.user_id != self.user_id:
-            raise AppError(status.HTTP_404_NOT_FOUND, "session_not_found", "Session not found")
+            raise AppError(status.HTTP_404_NOT_FOUND, "planned_session_not_found", "Session not found")
         return row
 
-    def thresholds(self) -> tuple[planning.Thresholds, str | None]:
-        """What the targets are made from, and whose values they are."""
+    def thresholds(self) -> tuple[planning.Thresholds, bool]:
+        """What the targets are made from: the person's own values first, then Garmin's heart rate
+        zones. True if the heart rates are Garmin's."""
         profile = self.profile()
         known = profile.thresholds if profile is not None else {}
 
@@ -550,13 +558,24 @@ class PlanService:
             swim_speed=threshold("swim_pace", lambda seconds: 100 / seconds),
             power=threshold("power"),
         )
-        return own, "own" if known else None
+        zones = self.db.scalar(select(GarminLink.heart_zones).where(GarminLink.user_id == self.user_id))
+        if not zones or own.heart_rate is not None:
+            return own, False
+        try:
+            return planning.thresholds_from_garmin(zones, None, None).with_own(own), True
+        except ValueError:
+            logger.warning("Garmin's heart rate zones of account %s make no sense", self.user_id)
+            return own, False
 
     def workout(self, row: PlanSession) -> tuple[planning.Workout, str | None]:
-        thresholds, source = self.thresholds()
+        thresholds, garmin = self.thresholds()
         workout = planning.build_workout(to_session(row), thresholds, rules())
-        measured = any(target.heart_rate or target.speed or target.power for target in workout.targets())
-        return workout, source if measured else None
+        targets = workout.targets()
+        heart_rate = any(target.heart_rate for target in targets)
+        own = any(target.speed or target.power for target in targets) or (heart_rate and not garmin)
+        if heart_rate and garmin:
+            return workout, "both" if own else "garmin"
+        return workout, "own" if own else None
 
     def session(self, session_id: int, lang: str) -> SessionRead:
         row = self._session(session_id)
@@ -565,7 +584,7 @@ class PlanService:
         book, modality = rules(), planning.Modality(row.modality)
         reasons = [*row.why, *(rule for target in workout.targets() for rule in target.why)]
         return SessionRead(
-            **self._session_row(row, matched).model_dump(),
+            **self.session_row(row, matched).model_dump(),
             week_start=row.week.start,
             phase=row.week.phase,
             recovery=row.week.recovery,

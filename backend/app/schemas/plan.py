@@ -217,7 +217,8 @@ class SessionRead(SessionRow):
     blocks: list[BlockRead]
     hints: list[str]
     why: list[RuleRead]
-    # Where the numbers come from: "own", "garmin" or null when only the impression counts
-    aims_from: Literal["own", "garmin"] | None
+    # Where the numbers come from: own thresholds, Garmin's heart rate zones, or null when only the
+    # impression counts
+    aims_from: Literal["own", "garmin", "both"] | None
     # Makers that take a file for this session
     devices: list[DeviceRead]

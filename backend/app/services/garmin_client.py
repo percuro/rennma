@@ -19,6 +19,10 @@ from app.config import get_garmin_url
 
 TOKEN_PATH = "/personalapitoken-service/personal-api/personal-api-key/token"
 ACTIVITIES_PATH = "/activitylist-service/activities/search/activities"
+SUMMARIES_PATH = "/usersummary-service/v2/dailysummaries"
+SLEEP_PATH = "/sleep-service/sleep/dailySleepSummariesByDate"
+HRV_PATH = "/hrv-service/hrv/daily"
+ZONES_PATH = "/biometric-service/heartRateZones/v2"
 TIMEOUT_SECONDS = 30
 PAUSE_SECONDS = 1.0
 # A token is replaced this long before it ends, so it does not end in the middle of an import
@@ -57,6 +61,10 @@ class Limited(GarminError):
     def __init__(self, retry_after: int | None):
         super().__init__("asked too often")
         self.retry_after = retry_after
+
+
+def _days(first: date, last: date) -> dict[str, str | int]:
+    return {"startDate": first.isoformat(), "endDate": last.isoformat()}
 
 
 def utcnow() -> datetime:
@@ -122,7 +130,21 @@ class GarminClient:
             raise UnexpectedAnswer("activities are not a list")
         return answer
 
-    def _get(self, path: str, params: dict[str, str | int]) -> object:
+    def summaries(self, first: date, last: date) -> object:
+        """Resting heart rate, Body Battery and more for each day; both days are included."""
+        return self._get(SUMMARIES_PATH, _days(first, last), extra=True)
+
+    def sleep(self, first: date, last: date) -> object:
+        return self._get(SLEEP_PATH, _days(first, last), extra=True)
+
+    def hrv(self, first: date, last: date) -> object:
+        return self._get(f"{HRV_PATH}/{first}/{last}", {}, extra=True)
+
+    def heart_zones(self) -> object:
+        return self._get(ZONES_PATH, {}, extra=True)
+
+    def _get(self, path: str, params: dict[str, str | int], *, extra: bool = False) -> object:
+        """extra: the app goes on without it, so a refusal here says nothing about the key."""
         fresh = False
         if self.token is None or self.token_expires_at is None or self.token_expires_at - TOKEN_MARGIN <= utcnow():
             self.renew_token()
@@ -132,7 +154,7 @@ class GarminClient:
             # The token ended early, or its key was deleted: the key itself decides
             self.renew_token()
             response = self._send("GET", path, self._bearer(), params)
-        if response.status_code in (401, 403):
+        if response.status_code in (401, 403) and not extra:
             raise KeyRefused("the token was refused")
         self._check(response)
         try:

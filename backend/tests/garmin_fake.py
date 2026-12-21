@@ -63,6 +63,14 @@ class GarminFake:
         self.asked: list[dict[str, str]] = []
         # Answers given instead of the real one, first come first served; None lets one pass
         self.instead: list[httpx.Response | Exception | None] = []
+        # The values of the days: path (without a range in it) → answer; asked_days: every such request
+        self.days: dict[str, object] = {
+            "/usersummary-service/v2/dailysummaries": {"data": []},
+            "/sleep-service/sleep/dailySleepSummariesByDate": [],
+            "/hrv-service/hrv/daily": {"hrvSummaries": [], "userProfilePk": 1},
+            "/biometric-service/heartRateZones/v2": [],
+        }
+        self.asked_days: list[tuple[str, str, str]] = []
         # Called before each answer with activities: something happens while Garmin is asked
         self.meanwhile = lambda: None
         self.transport = httpx.MockTransport(self.answer)
@@ -76,6 +84,15 @@ class GarminFake:
             token = jwt(datetime.now(UTC) + timedelta(hours=self.token_hours), self.tokens_given)
             self.tokens.add(token)
             return httpx.Response(200, text=token)
+        if (path := next((path for path in self.days if request.url.path.startswith(path)), None)) is not None:
+            if scheme != "Bearer" or secret not in self.tokens:
+                return httpx.Response(401)
+            rest = request.url.path.removeprefix(path).strip("/").split("/")
+            params = request.url.params
+            first, last = rest if len(rest) == 2 else (params.get("startDate", ""), params.get("endDate", ""))
+            self.asked_days.append((path, first, last))
+            answer = self.days[path]
+            return answer if isinstance(answer, httpx.Response) else httpx.Response(200, json=answer)
         assert request.url.path == "/activitylist-service/activities/search/activities", request.url.path
         if scheme != "Bearer" or secret not in self.tokens:
             return httpx.Response(401)

@@ -120,7 +120,7 @@ class ImportTests(SyncTestCase):
         self.assertEqual((state["first_day"], state["error"]), (str(TODAY - timedelta(days=249)), None))
         self.assertEqual(state["last_sync_at"], "2026-11-24T12:00:00")
         # One request a second: a pause before every one but the first
-        self.assertEqual(self.slept, [1.0] * (len(self.garmin.asked) - 1))
+        self.assertEqual(self.slept, [1.0] * (len(self.garmin.asked) + len(self.garmin.asked_days) - 1))
 
     def test_nothing_at_garmin(self):
         self.connect()

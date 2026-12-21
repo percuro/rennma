@@ -10,6 +10,7 @@ from app.config import get_oidc_settings
 from app.errors import AppError
 from app.models.activity import Activity
 from app.models.api_token import ApiToken
+from app.models.daily import DailyValues
 from app.models.garmin import GarminLink
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
@@ -156,7 +157,7 @@ class AccountService:
         clear_session_cookie(response)
 
     def delete(self, user: User, *, actor: User | None = None, by: str = "self") -> None:
-        """Delete an account: login, sessions, the Garmin key, every activity, the plan, username, display
+        """Delete an account: login, sessions, the Garmin key, every activity and night, the plan, username, display
         name and language are removed. The row stays as an anonymous account for the security log."""
         self.ensure_not_last_admin(user)
         # Before the username is removed: the entry keeps it (for SECURITY_LOG_DAYS)
@@ -172,6 +173,7 @@ class AccountService:
         self.db.execute(delete(GarminLink).where(GarminLink.user_id == user.id))
         self.db.execute(delete(Activity).where(Activity.user_id == user.id))
         plan_service.delete_all(self.db, user.id)
+        self.db.execute(delete(DailyValues).where(DailyValues.user_id == user.id))
         self.db.execute(delete(ApiToken).where(ApiToken.user_id == user.id))
         self.repository.delete_sessions(user.id, commit=False)
         # The provider's subject could otherwise still log in to the empty account
@@ -235,6 +237,12 @@ class AccountService:
                     select(Activity).where(Activity.user_id == uid).order_by(Activity.started_local, Activity.id)
                 )
             ],
+            "days": [
+                _row_export(row)
+                for row in self.db.scalars(
+                    select(DailyValues).where(DailyValues.user_id == uid).order_by(DailyValues.day)
+                )
+            ],
             "plan": _plan_export(self.db, uid),
             "security_log": security_log.export_rows(self.db, user),
         }
@@ -248,6 +256,7 @@ def _garmin_export(link: GarminLink | None) -> dict | None:
         "key_expires_on": link.expires_on.isoformat(),
         "connected_at": link.created_at.isoformat(),
         "last_sync_at": link.last_sync_at.isoformat() if link.last_sync_at else None,
+        "heart_zones": link.heart_zones,
     }
 
 
