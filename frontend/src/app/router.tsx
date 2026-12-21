@@ -3,6 +3,7 @@ import { AppLayout } from '../components/AppLayout';
 import { Loading, PageFailed } from '../components/Status';
 import { TodayPage } from '../pages/TodayPage';
 import { lazyPage } from './lazy';
+import { takeEntryMarks } from '../lib/entry';
 
 // Today is what people open, so it is in the main chunk. Every other page is its own chunk,
 // loaded on first use; the service worker precaches all of them.
@@ -18,6 +19,9 @@ const page = {
 
 // Pages without the app's frame: one-time links (token in the fragment) and registration
 const standalone = { HydrateFallback: Loading, errorElement: <PageFailed /> };
+
+// Before the router reads the address
+takeEntryMarks();
 
 export const router = createBrowserRouter([
   { path: '/invite', lazy: page.invite, ...standalone },

@@ -1,20 +1,29 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Me } from '../lib/types';
 import { ME_KEY, useMe } from '../hooks/useMe';
 import { SessionContext } from '../hooks/useSession';
 import { useSetupStatus } from '../hooks/useSetupStatus';
+import { useMeta } from '../hooks/useMeta';
+import { useOidcLabel } from '../hooks/useOidcLabel';
+import { useViaProvider } from '../hooks/useViaProvider';
+import { errorText } from '../lib/api';
+import { openedFromHome } from '../lib/entry';
+import { loginReturnPath, startOidc } from '../lib/oidc';
 import { LoginPage } from '../pages/LoginPage';
-import { SetupPage } from '../pages/SetupPage';
+import { loadChunk } from '../app/lazy';
 import { APP_NAME } from '../app/brand';
 import { useT } from '../i18n';
 import { Loading } from './Status';
 import { OfflineBanner } from './OfflineBanner';
-import { ChartIcon, SunIcon, UserIcon } from './Icons';
+import { ChartIcon, ChevronLeftIcon, SunIcon, UserIcon } from './Icons';
 import { BrandMark } from './BrandMark';
 import { GARMIN_KEY, useFreshTraining } from '../hooks/useGarmin';
 import { TRAINING_KEY } from '../hooks/useTraining';
+
+// Shown once in the life of an instance, before its first account: its own chunk
+const SetupPage = lazy(() => loadChunk(() => import('../pages/SetupPage')).then((m) => ({ default: m.SetupPage })));
 
 export function AppLayout() {
   const me = useMe();
@@ -23,6 +32,9 @@ export function AppLayout() {
   // The last signed-in state: if the session expires, the page stays (with its input) behind the login dialog
   const [lastMe, setLastMe] = useState<Me | null>(null);
   if (me.data && me.data !== lastMe) setLastMe(me.data);
+  const [via, viaDone] = useViaProvider();
+  // Signed in for real (not only the account this device kept): nothing left to pass through
+  if (via && me.data && me.isFetchedAfterMount) viaDone();
 
   useEffect(() => {
     const onUnauthorized = () => queryClient.setQueryData(ME_KEY, null);
@@ -55,19 +67,52 @@ export function AppLayout() {
       <>
         <SignedIn me={lastMe} />
         <div className="overlay">
-          <LoginPage notice={t.app.sessionExpired} />
+          {via ? <PassThrough notice={t.app.sessionExpired} /> : <LoginPage notice={t.app.sessionExpired} />}
         </div>
       </>
     );
   }
-  return <SignedOut />;
+  return <SignedOut via={via} />;
 }
 
 /** Login, or the first-run setup while the instance has no account yet. */
-function SignedOut() {
+function SignedOut({ via }: { via: boolean }) {
   const setup = useSetupStatus();
   if (setup.isPending) return <main className="center"><Loading /></main>;
-  return setup.data?.needed ? <SetupPage /> : <LoginPage />;
+  if (setup.data?.needed) {
+    return (
+      <Suspense fallback={<Loading />}>
+        <SetupPage />
+      </Suspense>
+    );
+  }
+  return via ? <PassThrough /> : <LoginPage />;
+}
+
+/**
+ * Opened from another app with ?via=provider and no session: the login at the provider starts at
+ * once and comes back to this page. Without a provider, or when it cannot start, the login page
+ * shows why; a failed login comes back to /login#error=…, without the parameter, so never twice.
+ */
+function PassThrough({ notice }: { notice?: string }) {
+  const t = useT();
+  const meta = useMeta();
+  const provider = useOidcLabel();
+  const { pathname } = useLocation();
+  const oidc = !!meta.data?.oidc;
+  const { mutate, isError, error } = useMutation({
+    mutationFn: (returnTo: string) => startOidc('/v1/auth/oidc/start', { purpose: 'login', return_to: returnTo }),
+  });
+  const started = useRef(false);
+  useEffect(() => {
+    if (!oidc || started.current) return;
+    started.current = true;
+    mutate(loginReturnPath(pathname));
+  }, [oidc, mutate, pathname]);
+
+  if (meta.isPending) return <main className="center"><Loading /></main>;
+  if (!oidc || isError) return <LoginPage notice={notice} error={isError ? errorText(error) : undefined} />;
+  return <main className="center"><p role="status">{t.oidc.redirecting(provider)}</p></main>;
 }
 
 // Made of panes: these pages take the room of a wide window
@@ -83,6 +128,7 @@ function SignedIn({ me }: { me: Me }) {
     <SessionContext.Provider value={me}>
       <a className="skip-link" href="#content">{t.nav.skip}</a>
       <header className="topbar">
+        <HomeLink />
         <NavLink to="/" className="brand" viewTransition><BrandMark />{APP_NAME}</NavLink>
         <Places />
         <span className="spacer" />
@@ -181,6 +227,22 @@ function usePageChange() {
       document.title = APP_NAME;
     };
   }, []);
+}
+
+/**
+ * The way back to the household's overview: only in a tab opened from there (lib/entry.ts), and
+ * only to the address the operator configured (VORZIMMA_URL), never one from the request.
+ */
+function HomeLink() {
+  const t = useT();
+  const url = useMeta().data?.vorzimma_url;
+  if (!url || !openedFromHome()) return null;
+  return (
+    <a className="home-link" href={url} aria-label={t.nav.backHome('vorzimma')}>
+      <ChevronLeftIcon />
+      vorzimma
+    </a>
+  );
 }
 
 /** Offers a reload when the service worker has a new version (see main.tsx). */

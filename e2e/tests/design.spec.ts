@@ -78,8 +78,22 @@ test('the window title follows the page, the navigation follows the width', asyn
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, '/');
   expect(await position()).toBe('fixed');
+  const bar = (await places.boundingBox())!;
+  expect(bar.y + bar.height).toBeGreaterThan(760);
   await expect(places.getByRole('link')).toHaveText(['Heute', 'Verlauf']);
   await expect(places.getByRole('link', { name: 'Heute' })).toHaveAttribute('aria-current', 'page');
+  // Light or dark by choice, on this device: also after a reload
+  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  await page.emulateMedia({ colorScheme: 'light' });
+  const light = await background();
+  await open(page, '/profile');
+  await page.getByRole('group', { name: 'Darstellung' }).getByRole('button', { name: 'Dunkel' }).click();
+  expect(await background()).not.toBe(light);
+  await open(page, '/profile');
+  expect(await background()).not.toBe(light);
+  await page.getByRole('group', { name: 'Darstellung' }).getByRole('button', { name: 'Wie das Gerät' }).click();
+  expect(await background()).toBe(light);
+  await open(page, '/');
   await page.setViewportSize({ width: 1000, height: 800 });
   expect(await position()).toBe('static');
 });

@@ -1,6 +1,6 @@
 /*
- * Shared components of fahrma and pomale: same anatomy in both apps, the look
- * comes from each project's theme.css. This file is identical in both projects.
+ * Shared components: same anatomy in every app. The look comes from glass.css and from each
+ * project's theme.css. This file is identical in every app.
  * See docs/design-language.md.
  */
 

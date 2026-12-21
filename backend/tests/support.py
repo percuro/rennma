@@ -54,6 +54,7 @@ TEST_ENV = {
     "OIDC_AUTO_CREATE": "",
     "PASSWORD_LOGIN": "",
     "TERMS_URL": "",
+    "VORZIMMA_URL": "",
     "REGISTRATION": "",
     "SECURITY_LOG_DAYS": "",
 }

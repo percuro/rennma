@@ -6,6 +6,12 @@ const OIDC = process.env.E2E_OIDC === '1';
 const ADMIN_PASSWORD = process.env.E2E_PASSWORD ?? 'e2e-password-123';
 const DEX_PASSWORD = 'password';
 
+/** Dex's login page is on screen (the app sent the browser there). */
+async function atDex(page: Page) {
+  await expect(page).toHaveURL(/localhost:5556\/dex\//);
+  await page.locator('#submit-login').waitFor();
+}
+
 /** Log in on Dex's own page; the browser then returns to the app. */
 async function dexLogin(page: Page, email: string) {
   await page.locator('#login').fill(email);
@@ -66,6 +72,58 @@ test.describe('login through OIDC (Dex)', () => {
     await page.getByRole('button', { name: 'Anmelden mit Dex' }).click();
     await dexLogin(page, 'anna@example.org');
     await expect(page.getByRole('link', { name: 'Profil', exact: true })).toBeVisible();
+    await context.close();
+  });
+
+  test('opened from another app with ?via=provider, it logs in at the provider at once', async ({ browser, request }) => {
+    const joined = await joinWithDex(browser, request, 'anna@example.org');
+    // Signed in already: the parameter just leaves the address
+    await joined.page.goto('/history?via=provider');
+    await expect(joined.page).toHaveURL(/\/history$/);
+    await expect(joined.page.getByRole('heading', { name: 'Verlauf' })).toBeVisible();
+    await joined.context.close();
+
+    // A new device without a session: straight to the provider, then back to the same page; the
+    // way back to vorzimma survives the trip to the provider
+    const { context, page } = await anonymousPage(browser);
+    await page.goto('/history?via=provider&from=home');
+    await atDex(page);
+    await dexLogin(page, 'anna@example.org');
+    await expect(page).toHaveURL(/\/history$/);
+    await expect(page.getByRole('heading', { name: 'Verlauf' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Zurück zu vorzimma' })).toHaveAttribute('href', 'https://home.example.org');
+    await context.close();
+  });
+
+  test('opened from vorzimma while signed in: a link leads back, in this tab only', async ({ browser, request }) => {
+    const { context, page } = await joinWithDex(browser, request, 'anna@example.org');
+    await page.goto('/?via=provider&from=home');
+    await expect(page).toHaveURL(/:\d+\/$/);
+    const back = page.getByRole('link', { name: 'Zurück zu vorzimma' });
+    await expect(back).toHaveAttribute('href', 'https://home.example.org');
+    // It stays while the tab stays in the app
+    await page.getByRole('navigation', { name: 'Seiten' }).getByRole('link', { name: 'Verlauf' }).click();
+    await expect(page).toHaveURL(/\/history$/);
+    await expect(back).toBeVisible();
+
+    // Opened on its own, in another tab: no way back
+    const alone = await context.newPage();
+    await alone.goto('/');
+    await expect(alone.getByRole('navigation', { name: 'Seiten' })).toBeVisible();
+    await expect(alone.getByRole('link', { name: 'Zurück zu vorzimma' })).toHaveCount(0);
+    await context.close();
+  });
+
+  test('?via=provider without an account here ends on the login page, once', async ({ browser }) => {
+    const { context, page } = await anonymousPage(browser);
+    await page.goto('/?via=provider');
+    await atDex(page);
+    await dexLogin(page, 'carla@example.org');
+    await expect(page.getByRole('alert')).toContainText('gibt es hier noch keinen Zugang');
+    // The way back carries no ?via=provider: the login page stays, no second trip to the provider
+    await expect(page.getByRole('button', { name: 'Anmelden mit Dex' })).toBeVisible();
+    expect(new URL(page.url()).search).toBe('');
+    expect(new URL(page.url()).host).not.toContain('5556');
     await context.close();
   });
 

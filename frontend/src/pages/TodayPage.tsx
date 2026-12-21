@@ -1,8 +1,6 @@
-import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
 import type { Today } from '../lib/types';
 import { weekNumber } from '../lib/dates';
-import { hours } from '../lib/training';
+import { distance, duration, hours, kindName } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useGarmin } from '../hooks/useGarmin';
 import { useSession } from '../hooks/useSession';
@@ -10,9 +8,10 @@ import { useToday } from '../hooks/useTraining';
 import { useT } from '../i18n';
 import { Columns, Legend } from '../components/Columns';
 import { GarminNotice, SyncLine } from '../components/GarminState';
-import { ChevronRightIcon } from '../components/Icons';
+import { ChartIcon, ClockIcon, PulseIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';
-import { ActivityLine } from '../components/Sport';
+import { SportMark } from '../components/Sport';
+import { Tile } from '../components/Tile';
 import { partsInWords } from '../components/chart-words';
 
 /** The running week: how much was trained, how it compares with the weeks before, the last session. */
@@ -37,7 +36,7 @@ export function TodayPage() {
           <SyncLine />
           {queryState([today], !!today.data)}
           {today.data && (
-            <div className="mosaic">
+            <div className="tiles">
               <Volume data={today.data} />
               <Load data={today.data} />
               <LastSession data={today.data} />
@@ -49,17 +48,15 @@ export function TodayPage() {
   );
 }
 
-function PaneHead({ children }: { children: ReactNode }) {
-  return <Link className="pane-head" to="/history" viewTransition><h2>{children}</h2><ChevronRightIcon /></Link>;
-}
-
 function Volume({ data }: { data: Today }) {
   const t = useT();
   const f = useFormat();
   return (
-    <section className="card pane wide">
-      <PaneHead>{t.today.volume}</PaneHead>
-      <p className="reading"><b className="figure">{hours(data.seconds)}</b><span>{data.seconds > 0 ? t.today.volumeReading : t.today.volumeNone}</span></p>
+    <Tile order={0} className="full" title={t.today.volume} icon={<ChartIcon />} to="/history" opens={t.today.toHistory(t.today.volume)}>
+      <div className="headline">
+        <p className="fig"><b>{hours(data.seconds)}</b> <small>{t.today.hoursUnit}</small></p>
+        <p className="sub">{data.seconds > 0 ? t.today.volumeReading : t.today.volumeNone}</p>
+      </div>
       <Columns
         label={t.today.volume}
         columns={data.days.map((day) => ({
@@ -72,7 +69,7 @@ function Volume({ data }: { data: Today }) {
         }))}
       />
       <Legend groups={data.days.flatMap((day) => day.parts.map((part) => part.group))} />
-    </section>
+    </Tile>
   );
 }
 
@@ -80,36 +77,51 @@ function Load({ data }: { data: Today }) {
   const t = useT();
   const f = useFormat();
   const now = data.weeks[data.weeks.length - 1];
-  if (data.weeks.every((week) => week.load === null)) {
-    return <section className="card pane"><PaneHead>{t.today.load}</PaneHead><p className="foot">{t.today.loadNone}</p></section>;
-  }
+  const known = data.weeks.some((week) => week.load !== null);
   return (
-    <section className="card pane">
-      <PaneHead>{t.today.load}</PaneHead>
-      <p className="reading"><b className="figure">{f.number(now.load ?? 0)}</b><span>{t.today.loadReading}</span></p>
-      <Columns
-        label={t.today.load}
-        plot="4.5rem"
-        columns={data.weeks.map((week) => ({
-          key: week.start,
-          axis: String(weekNumber(week.start)),
-          now: week === now,
-          value: week === now || week.load === null ? undefined : f.number(week.load),
-          words: `${t.chart.week(f.range(week.start, week.end))}: ${week.load === null ? t.chart.noLoad : t.chart.load(f.number(week.load))}`,
-          parts: [{ value: week.load ?? 0, quiet: week !== now }],
-        }))}
-      />
-      <p className="foot">{t.today.loadHint}</p>
-    </section>
+    <Tile order={1} className="broad" title={t.today.load} icon={<PulseIcon />} to="/history?span=12w" opens={t.today.toHistory(t.today.load)}>
+      {known ? (
+        <>
+          <div>
+            <p className="fig"><b>{f.number(now.load ?? 0)}</b> <small>{t.today.loadReading}</small></p>
+            <p className="sub">{t.today.loadHint}</p>
+          </div>
+          <Columns
+            label={t.today.load}
+            plot="4.5rem"
+            columns={data.weeks.map((week) => ({
+              key: week.start,
+              axis: String(weekNumber(week.start)),
+              now: week === now,
+              value: week === now || week.load === null ? undefined : f.number(week.load),
+              words: `${t.chart.week(f.range(week.start, week.end))}: ${week.load === null ? t.chart.noLoad : t.chart.load(f.number(week.load))}`,
+              parts: [{ value: week.load ?? 0, quiet: week !== now }],
+            }))}
+          />
+        </>
+      ) : <p className="sub">{t.today.loadNone}</p>}
+    </Tile>
   );
 }
 
 function LastSession({ data }: { data: Today }) {
   const t = useT();
+  const f = useFormat();
+  const { last } = data;
   return (
-    <section className="card pane full">
-      <PaneHead>{t.today.last}</PaneHead>
-      {data.last ? <ul className="list"><ActivityLine activity={data.last} /></ul> : <p className="foot">{t.today.lastNone}</p>}
-    </section>
+    <Tile order={2} className="broad" title={t.today.last} icon={<ClockIcon />} to={last ? `/activities/${last.id}` : undefined} opens={last ? t.today.toActivity(kindName(last, t)) : undefined}>
+      {last ? (
+        <>
+          <div>
+            <p className="txt">{kindName(last, t)}</p>
+            <p className="sub">{f.day(last.started_local)} · {f.clock(last.started_local)}</p>
+          </div>
+          <div className="with-sport">
+            <SportMark group={last.group} />
+            <p className="fig second"><b>{duration(last.seconds)}</b>{last.meters !== null && <small>{distance(last.meters, last.group, f)}</small>}</p>
+          </div>
+        </>
+      ) : <p className="txt">{t.today.lastNone}</p>}
+    </Tile>
   );
 }

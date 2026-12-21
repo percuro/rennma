@@ -12,6 +12,8 @@ rennma aims at [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA: usable with a
 - **Text size:** on iPhone and iPad the text follows the system text size, because an installed web app has no browser zoom; elsewhere the browser's zoom and font size work without sideways scrolling down to 320 px.
 - **Touch targets** are at least 44 px high.
 - **Motion:** animations and transitions only run when the system does not ask for reduced motion.
+- **Light or dark:** as the device says, or as chosen in the profile for this device.
+- **Tiles:** each is a region with its title; the number or the sentence is text, the drawing beside it is hidden from screen readers or read as a sentence. One link per tile opens the details.
 - **Colour:** text and controls meet the WCAG contrast minimum in the light and the dark scheme.
 
 The rules behind this are part of the [design language](design-language.md).

@@ -193,6 +193,22 @@ class OidcLoginTest(OidcTestCase):
         url = self.start(alex, purpose="reauth", return_to="https://evil.example/")
         self.assertEqual(self.finish(alex, url, "sub-anna", auth_time=None), "/profile#reauth=ok")
 
+    def test_login_returns_to_the_page_it_started_from(self):
+        # Opened from another app with ?via=provider: back to the page that was asked for
+        self.link("alex", "sub-anna")
+        self.assertEqual(self.sign_in(self.guest(), "sub-anna", purpose="login", return_to="/plan"), "/plan")
+
+    def test_login_returns_only_to_a_path_of_this_app(self):
+        self.link("alex", "sub-anna")
+        for target in ("//evil.example", "https://evil.example/", "/\\evil.example", "/a?b=c", ""):
+            with self.subTest(target=target):
+                self.assertEqual(self.sign_in(self.guest(), "sub-anna", purpose="login", return_to=target), "/")
+
+    def test_failed_login_goes_to_the_login_page_not_back(self):
+        # No ?via=provider on the way back: the login page shows why, and nothing starts again
+        location = self.sign_in(self.guest(), "sub-anna", purpose="login", return_to="/plan")
+        self.assertEqual(location, "/login#error=oidc_no_account")
+
     def test_unlink_needs_a_password_left(self):
         self.link("alex", "sub-anna")
         alex = self.env.client("alex")

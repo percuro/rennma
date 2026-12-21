@@ -3,6 +3,14 @@
  * components.css, colours in theme.css. See docs/design-language.md.
  */
 
+/* ---------- The frame ---------- */
+/* The blur on a layer of its own: on the bar itself it would hold the fixed navigation inside the bar */
+.topbar { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.topbar::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: color-mix(in srgb, var(--chrome) 80%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+}
+
 /* ---------- Text and small helpers ---------- */
 /* The content gets the focus after a change of page (like after a page load): no ring around all of it */
 main#content:focus { outline: none; }
@@ -10,6 +18,7 @@ main#content:focus { outline: none; }
 a.button { display: inline-flex; }
 .badge svg { width: 0.875rem; height: 0.875rem; }
 .field > .hint { font-weight: 400; }
+.card > .hint { margin: var(--space-2) 0 0; }
 /* A small label above a group of rows */
 .label {
   display: flex; align-items: baseline; gap: var(--space-2);
@@ -20,7 +29,7 @@ a.button { display: inline-flex; }
 .back svg { width: 1.125rem; height: 1.125rem; }
 
 /* ---------- Signed out ---------- */
-.card.login { width: 100%; max-width: 24rem; display: grid; gap: var(--space-4); box-shadow: var(--shadow); }
+.card.login { width: 100%; max-width: 24rem; display: grid; gap: var(--space-4); box-shadow: var(--float); }
 .card.login h1 { margin: 0; }
 .card.login .brand { color: var(--accent-fill); }
 .card.login .button { width: 100%; justify-content: center; }
@@ -28,6 +37,14 @@ a.button { display: inline-flex; }
 .divider { margin: 0; text-align: center; color: var(--muted); font-size: var(--text-sm); }
 
 /* ---------- Training ---------- */
+/* Full width on a phone, half of a wide window: two rows of two tiles */
+.tile.broad { grid-column: 1 / -1; min-height: 0; }
+@media (min-width: 52.5rem) { .tile.broad { grid-column: auto; } }
+.with-sport { display: flex; align-items: center; gap: var(--space-3); }
+.fig.second { font-size: 1.75rem; }
+.fig.second small { margin-left: 0.5em; }
+.tile .columns { margin-top: auto; }
+.columns .stack { border-bottom-color: var(--hair); }
 /* A sentence at the end of a pane, or instead of its content */
 .pane .foot { color: var(--muted); font-size: var(--text-sm); }
 dl.stats { margin-top: 0; }
@@ -64,6 +81,7 @@ dl.stats { margin-top: 0; }
 .button-row { margin-top: var(--space-4); }
 .dialog .button-row, .garmin .button-row { margin-top: 0; }
 .row .meta { overflow: hidden; text-overflow: ellipsis; }
+.group .row > svg:last-child { flex: none; width: 1.125rem; height: 1.125rem; color: var(--muted); }
 /* Operator links (imprint, privacy, terms) */
 .legal-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font-size: var(--text-sm); }
 .legal-links a { color: var(--muted); min-height: var(--tap); display: inline-flex; align-items: center; }

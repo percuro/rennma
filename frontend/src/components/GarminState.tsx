@@ -74,7 +74,7 @@ export function SyncLine() {
       )}
       {sync.isError && <p className="error" role="alert">{errorText(sync.error)}</p>}
       {garmin.state === 'ok' && (
-        <button type="button" className="button small" onClick={() => sync.mutate()} disabled={working || sync.isPending}>{g.syncNow}</button>
+        <button type="button" className="button small quiet" onClick={() => sync.mutate()} disabled={working || sync.isPending}>{g.syncNow}</button>
       )}
     </div>
   );

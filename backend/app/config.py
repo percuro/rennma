@@ -199,6 +199,14 @@ def get_operator_links() -> dict[str, str | None]:
     }
 
 
+def get_vorzimma_url() -> str | None:
+    """The household's overview (vorzimma): opened from there, the app shows a link back to it."""
+    value = _optional_url("VORZIMMA_URL")
+    if value and not urlsplit(value).netloc:
+        raise ConfigError(f"VORZIMMA_URL needs a host, e.g. https://home.example.org (got {value!r})")
+    return value
+
+
 @dataclass(frozen=True)
 class OidcSettings:
     issuer: str
@@ -374,6 +382,7 @@ def validate() -> None:
     get_garmin_url()
     get_registration_mode()
     get_operator_links()
+    get_vorzimma_url()
     get_mail_settings()
     get_secrets_key()
     _validate_oidc()

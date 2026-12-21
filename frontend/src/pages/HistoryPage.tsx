@@ -126,7 +126,7 @@ function Activities() {
       <h2 className="label">{t.history.activities}</h2>
       {list.isFetchNextPageError ? null : queryState([list], !!list.data)}
       {list.data && rows.length === 0 && <p className="subtle">{t.history.noActivities}</p>}
-      {rows.length > 0 && <ul className="list card">{rows.map((activity) => <ActivityLine key={activity.id} activity={activity} />)}</ul>}
+      {rows.length > 0 && <ul className="group">{rows.map((activity) => <ActivityLine key={activity.id} activity={activity} />)}</ul>}
       {list.isFetchNextPageError && <p className="error" role="alert">{errorText(list.error)}</p>}
       {list.hasNextPage && (
         <div className="button-row">

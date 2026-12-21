@@ -6,6 +6,7 @@ import type { Me } from '../lib/types';
 import { ME_KEY } from '../hooks/useMe';
 import { useSession } from '../hooks/useSession';
 import { APP_NAME } from '../app/brand';
+import { AppearanceChoice } from '../components/AppearanceChoice';
 import { useFeedback } from '../components/feedback-context';
 import { useT } from '../i18n';
 import { GarminSection } from './GarminSection';
@@ -37,6 +38,7 @@ export function ProfilePage() {
         <p className="error" role="alert">{callbackErrorText(callback.error)}</p>
       )}
       <ProfileForm me={me} />
+      <AppearanceChoice title={t.profile.appearance} hint={t.profile.appearanceHint} options={t.profile.appearances} />
       <GarminSection />
       {me.role === 'admin' && (
         <p><Link className="button" to="/admin">{t.nav.admin}</Link></p>

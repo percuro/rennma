@@ -34,13 +34,13 @@ describe('TodayPage', () => {
     const html = page(NOT_CONNECTED, { last: null });
     expect(text(html)).toContain('Verbinde deine Uhr');
     expect(html).toContain('href="/profile#garmin"');
-    expect(html).not.toContain('class="mosaic"');
+    expect(html).not.toContain('class="tiles"');
   });
 
   it('keeps showing what is here without a key', () => {
     const html = page({ ...NOT_CONNECTED, activities: 26 });
     expect(text(html)).toContain('26 Aktivitäten sind noch hier');
-    expect(html).toContain('class="mosaic"');
+    expect(html).toContain('class="tiles"');
   });
 
   it('warns before the key ends, and says when it has', () => {

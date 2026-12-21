@@ -29,3 +29,8 @@ export function clearHashParams(): void {
 export function callbackErrorText(code: string | undefined): string {
   return code ? describeError({ code, params: {}, message: code }) : '';
 }
+
+/** Where a login at the provider comes back to: this page, when the server takes it (a plain path). */
+export function loginReturnPath(pathname: string): string {
+  return /^\/(?![/\\])[A-Za-z0-9._~/-]{0,63}$/.test(pathname) ? pathname : '/';
+}

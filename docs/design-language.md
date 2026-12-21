@@ -9,7 +9,7 @@ The apps follow the ergonomic rules of iOS and Android (target sizes, navigation
 1. **Entered in seconds.** The most frequent action is the largest area within reach of the thumb. One primary button per view.
 2. **Calm and honest.** Colour stands for meaning (a state, the primary action). A state is always a word or a symbol; colour only supports it.
 3. **Numbers are exact.** Digits of equal width, right-aligned in lists, and one large figure per view (`.figure`, `.stat.hero`).
-4. **Content before frame.** Flat surfaces with hairlines. A shadow is reserved for what lies on top of the page: dialog, toast.
+4. **Content before frame.** Panes of glass with an edge of light and a soft shadow (since v8); inside them, hairlines. A strong shadow is reserved for what lies on top of the page: the navigation, a sheet, a dialog, a toast.
 5. **At home everywhere.** One layout for the tab, the home-screen app and a desktop window, driven by the window's width and the safe areas.
 6. **One system, two characters.** The same anatomy, a different colour world, shape and signature.
 
@@ -41,6 +41,15 @@ Every colour in the interface is a role. Both apps define the same roles in thei
 
 `styles/tokens.test.ts` checks 40 pairs of these roles against the contrast minimum in both schemes, and that the theme defines exactly this set.
 
+### Glass, light and dark (since v8)
+
+`styles/glass.css` dresses the shared components as warm panes of glass and adds tiles, instruments, grouped rows, ticks and sheets. Its colours are roles of the theme as well: `--lit-1/2` (the primary button, what is chosen), `--mark-1/2` (lines of instruments), `--glass-1/2` (the panes), `--sun` (the light on them). `styles/glass.test.ts` checks text and marks on every surface made from them, in both schemes.
+
+- A tile starts with its number or its sentence; the instrument stands beside it, never instead. At most four tiles in a view, and one primary button.
+- The light and the dark scheme are equals. Which one shows follows the device, or the choice in the profile (*Darstellung*), which is kept in this browser only (`lib/appearance.ts`).
+- Movement answers a finger and is never needed to understand anything; with reduced motion nothing moves.
+- The sky that changes with the hour belongs to vorzimma alone.
+
 ### Components
 
 App frame (`.topbar`, `.brand`, `.appnav`, `.content`), button (`.button` with `.primary`, `.quiet`, `.danger`, `.small`, `.icon`), `.icon-button`, `.link-button`, field (`.field`, `.hint`, `.error`), `.chips` / `.chip`, `.stepper`, `.card` (and `.card.feature`), `.list` / `.row`, `.badge`, `.stats` / `.stat`, `.notice`, `.dialog` (a sheet from the bottom on a phone), `.toast`, `.banner`, tables.
@@ -51,9 +60,9 @@ App frame (`.topbar`, `.brand`, `.appnav`, `.content`), button (`.button` with `
 |---|---|
 | Idea | A training log on chalk-white paper, kept in blue ink |
 | Colour world | Cobalt on a cool chalk white; in the dark scheme ice blue on slate blue |
-| Frame | A light top bar with the name in cobalt; two places so far, *Today* and *History* |
+| Frame | A light top bar with the name in cobalt; on a phone a bar of glass with the places at the bottom |
 | Headings | The system font, bold |
-| Featured card | Deep cobalt with ice: the first step with Garmin now, the season's goal later |
+| Featured card | Deep cobalt with ice, in both schemes the only dark card: the season's goal with its countdown; before there is one, the first step with Garmin |
 | App icon | A cobalt tile with a running track |
 
 **The sports carry the colours of the charts,** never those of the theme, and always the same ones: swimming `--series-1`, cycling `--series-2`, running (with cross-country skiing and trail) `--series-3`, strength `--series-4`. Everything else is *Other* and hatched. An icon and the name always stand with them (`components/series.ts`).
@@ -70,8 +79,11 @@ frontend/src/styles/tokens.css       spacing, type, sizes, motion     shared
 frontend/src/styles/base.css         element defaults                 shared
 frontend/src/styles/components.css   components                       shared
 frontend/src/styles/utilities.css    helper classes, topmost layer    shared
+frontend/src/styles/glass.css        the look since v8               shared
 frontend/src/styles/tokens.test.ts   contrast test of the theme       shared
 frontend/src/components/Icons.tsx    the icon set                     shared
+frontend/src/hooks/useSheet.ts       a sheet a finger pulls down     shared
+frontend/src/lib/appearance.ts       light or dark by choice         shared
 frontend/scripts/design-pull.sh      takes the shared files in        shared
 frontend/design-language.lock        the version they come from
 frontend/src/styles/theme.css        colour roles, radii of rennma

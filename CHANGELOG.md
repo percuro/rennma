@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-rc.2 (not released)
+
+- **Look:** the shared design language v8: panes of glass in a light and a dark scheme, *Today* made of tiles that open their details. The appearance (like the device, light, dark) is chosen in the profile, for this device.
+- **From vorzimma and back:** an address with `?via=provider` starts the login at the provider at once and comes back to the same page; with `VORZIMMA_URL` set, a tab opened from vorzimma links back to it.
+
 ## 0.1.0-rc.1 (not released)
 
 - **Accounts:** first-run setup, invitations, passwords or your own OpenID Connect provider, devices, security log, download and deletion of your data; taken over from vorzimma.
