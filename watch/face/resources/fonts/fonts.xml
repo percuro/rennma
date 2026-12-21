@@ -1,0 +1,6 @@
+<fonts>
+    <font id="Hour" filename="hour.fnt" antialias="true"/>
+    <font id="Minute" filename="minute.fnt" antialias="true"/>
+    <font id="Text" filename="text.fnt" antialias="true"/>
+    <font id="Small" filename="small.fnt" antialias="true"/>
+</fonts>

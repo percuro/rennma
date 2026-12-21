@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- rennma Zeit: the watch app and the watch face are two programs to Connect IQ, each with its own id -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="062fe034c78445feaf399a35925ab645" type="watchface" name="@Strings.AppName" entry="FaceApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0" version="0.1.0">
+        <iq:products>
+            <iq:product id="fenix6pro"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="Background"/>
+            <iq:uses-permission id="Communications"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>deu</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>

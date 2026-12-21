@@ -1,0 +1,654 @@
+{
+ "title": "Marathon am 26.09.2027, mit Rad als zweitem Mittel",
+ "rules": "1.1",
+ "weeks": [
+  {
+   "start": "2027-03-01",
+   "phase": "general",
+   "minutes": 300,
+   "recovery": false,
+   "means": {
+    "bike": 90,
+    "run": 210
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:5"
+   ],
+   "sessions": [
+    "Mon run intervals 50 4x4",
+    "Wed bike easy 90 indoor",
+    "Fri run threshold 75 4x10",
+    "Sun run long 85"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "general",
+   "minutes": 308,
+   "recovery": false,
+   "means": {
+    "bike": 92,
+    "run": 216
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:6"
+   ],
+   "sessions": [
+    "Mon run intervals 50 4x4",
+    "Wed bike easy 90 indoor",
+    "Fri run threshold 75 4x10",
+    "Sun run long 90"
+   ]
+  },
+  {
+   "start": "2027-03-15",
+   "phase": "general",
+   "minutes": 316,
+   "recovery": false,
+   "means": {
+    "bike": 95,
+    "run": 221
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:7"
+   ],
+   "sessions": [
+    "Mon run intervals 50 4x4",
+    "Wed bike easy 95 indoor",
+    "Fri run threshold 75 4x10",
+    "Sun run long 95"
+   ]
+  },
+  {
+   "start": "2027-03-22",
+   "phase": "general",
+   "minutes": 237,
+   "recovery": true,
+   "means": {
+    "bike": 71,
+    "run": 166
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 45 3x4",
+    "Wed bike easy 70 indoor",
+    "Fri run threshold 70 4x9",
+    "Sun run long 50"
+   ]
+  },
+  {
+   "start": "2027-03-29",
+   "phase": "general",
+   "minutes": 333,
+   "recovery": false,
+   "means": {
+    "bike": 100,
+    "run": 233
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:10"
+   ],
+   "sessions": [
+    "Mon run intervals 55 4x4",
+    "Wed bike easy 100 indoor",
+    "Fri run threshold 75 4x10",
+    "Sun run long 104"
+   ]
+  },
+  {
+   "start": "2027-04-05",
+   "phase": "general",
+   "minutes": 341,
+   "recovery": false,
+   "means": {
+    "bike": 102,
+    "run": 239
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:11"
+   ],
+   "sessions": [
+    "Mon run intervals 50 6x3",
+    "Wed bike easy 100",
+    "Fri run threshold 75 4x10",
+    "Sun run long 114"
+   ]
+  },
+  {
+   "start": "2027-04-12",
+   "phase": "general",
+   "minutes": 349,
+   "recovery": false,
+   "means": {
+    "bike": 105,
+    "run": 244
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:12"
+   ],
+   "sessions": [
+    "Mon run intervals 50 6x3",
+    "Wed bike easy 105",
+    "Fri run threshold 75 4x10",
+    "Sun run long 120"
+   ]
+  },
+  {
+   "start": "2027-04-19",
+   "phase": "general",
+   "minutes": 262,
+   "recovery": true,
+   "means": {
+    "bike": 79,
+    "run": 183
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 45 3x4",
+    "Wed bike easy 80",
+    "Fri run threshold 75 4x10",
+    "Sun run long 65"
+   ]
+  },
+  {
+   "start": "2027-04-26",
+   "phase": "general",
+   "minutes": 366,
+   "recovery": false,
+   "means": {
+    "bike": 110,
+    "run": 256
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 50 6x3",
+    "Wed run threshold 55 3x9",
+    "Thu bike easy 110",
+    "Fri run threshold 55 3x9",
+    "Sun run long 95"
+   ]
+  },
+  {
+   "start": "2027-05-03",
+   "phase": "general",
+   "minutes": 374,
+   "recovery": false,
+   "means": {
+    "bike": 112,
+    "run": 262
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 50 6x3",
+    "Wed run threshold 60 2x14",
+    "Thu bike easy 110",
+    "Fri run threshold 60 2x14",
+    "Sun run long 90"
+   ]
+  },
+  {
+   "start": "2027-05-10",
+   "phase": "general",
+   "minutes": 382,
+   "recovery": false,
+   "means": {
+    "bike": 115,
+    "run": 267
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 55 5x4",
+    "Wed run threshold 60 2x14",
+    "Thu bike easy 60",
+    "Fri run threshold 60 2x14",
+    "Sat bike easy 60",
+    "Sun run long 90"
+   ]
+  },
+  {
+   "start": "2027-05-17",
+   "phase": "general",
+   "minutes": 286,
+   "recovery": true,
+   "means": {
+    "bike": 86,
+    "run": 200
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_short:threshold:3"
+   ],
+   "sessions": [
+    "Mon run intervals 50 3x5",
+    "Wed bike easy 85",
+    "Fri run threshold 75 4x10",
+    "Sun run long 75"
+   ]
+  },
+  {
+   "start": "2027-05-24",
+   "phase": "general",
+   "minutes": 398,
+   "recovery": false,
+   "means": {
+    "bike": 119,
+    "run": 279
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 55 5x4",
+    "Wed run threshold 60 3x10",
+    "Thu bike easy 60",
+    "Fri run threshold 60 3x10",
+    "Sat bike easy 60",
+    "Sun run long 104"
+   ]
+  },
+  {
+   "start": "2027-05-31",
+   "phase": "general",
+   "minutes": 406,
+   "recovery": false,
+   "means": {
+    "bike": 122,
+    "run": 284
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 55 5x4",
+    "Wed run threshold 60 3x10",
+    "Thu bike easy 60",
+    "Fri run threshold 60 3x10",
+    "Sat bike easy 60",
+    "Sun run long 110"
+   ]
+  },
+  {
+   "start": "2027-06-07",
+   "phase": "build",
+   "minutes": 415,
+   "recovery": false,
+   "means": {
+    "bike": 75,
+    "run": 340
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 55 5x4",
+    "Wed run threshold 65 4x8",
+    "Thu bike easy 75",
+    "Fri run threshold 65 4x8",
+    "Sat run easy 35",
+    "Sun run long 120"
+   ]
+  },
+  {
+   "start": "2027-06-14",
+   "phase": "build",
+   "minutes": 311,
+   "recovery": true,
+   "means": {
+    "bike": 56,
+    "run": 255
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:7"
+   ],
+   "sessions": [
+    "Mon run intervals 50 4x4",
+    "Wed bike easy 55",
+    "Fri run threshold 75 4x10",
+    "Sun run long 130"
+   ]
+  },
+  {
+   "start": "2027-06-21",
+   "phase": "build",
+   "minutes": 431,
+   "recovery": false,
+   "means": {
+    "bike": 78,
+    "run": 353
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 75 7x3",
+    "Wed run threshold 70 3x11",
+    "Thu bike easy 80",
+    "Fri run threshold 65 3x11",
+    "Sun run long 143"
+   ]
+  },
+  {
+   "start": "2027-06-28",
+   "phase": "build",
+   "minutes": 439,
+   "recovery": false,
+   "means": {
+    "bike": 79,
+    "run": 360
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 55 7x3",
+    "Wed run threshold 65 3x11",
+    "Thu bike easy 80",
+    "Fri run threshold 65 3x11",
+    "Sat run easy 30",
+    "Sun run long 145"
+   ]
+  },
+  {
+   "start": "2027-07-05",
+   "phase": "build",
+   "minutes": 447,
+   "recovery": false,
+   "means": {
+    "bike": 80,
+    "run": 367
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 55 7x3",
+    "Wed run threshold 65 3x11",
+    "Thu bike easy 80",
+    "Fri run threshold 65 3x11",
+    "Sat run easy 35",
+    "Sun run long 145"
+   ]
+  },
+  {
+   "start": "2027-07-12",
+   "phase": "build",
+   "minutes": 335,
+   "recovery": true,
+   "means": {
+    "bike": 60,
+    "run": 275
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:10"
+   ],
+   "sessions": [
+    "Mon run intervals 50 4x4",
+    "Wed bike easy 60",
+    "Thu run easy 40",
+    "Fri run threshold 75 4x10",
+    "Sun run long 110"
+   ]
+  },
+  {
+   "start": "2027-07-19",
+   "phase": "build",
+   "minutes": 464,
+   "recovery": false,
+   "means": {
+    "bike": 84,
+    "run": 380
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu bike easy 85",
+    "Fri run threshold 65 3x11",
+    "Sat run easy 35",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-07-26",
+   "phase": "build",
+   "minutes": 472,
+   "recovery": false,
+   "means": {
+    "bike": 85,
+    "run": 387
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu bike easy 85",
+    "Fri run threshold 70 4x9",
+    "Sat run easy 35",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-08-02",
+   "phase": "specific",
+   "minutes": 480,
+   "recovery": false,
+   "means": {
+    "run": 480
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu run easy 75",
+    "Fri run threshold 70 4x9",
+    "Sat run easy 60",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-08-09",
+   "phase": "specific",
+   "minutes": 360,
+   "recovery": true,
+   "means": {
+    "run": 360
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 50 6x3",
+    "Wed run threshold 55 3x9",
+    "Thu run easy 55",
+    "Fri run threshold 55 3x9",
+    "Sun run long 145"
+   ]
+  },
+  {
+   "start": "2027-08-16",
+   "phase": "specific",
+   "minutes": 480,
+   "recovery": false,
+   "means": {
+    "run": 480
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu run easy 75",
+    "Fri run threshold 70 4x9",
+    "Sat run easy 60",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-08-23",
+   "phase": "specific",
+   "minutes": 480,
+   "recovery": false,
+   "means": {
+    "run": 480
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu run easy 75",
+    "Fri run threshold 70 4x9",
+    "Sat run easy 60",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-08-30",
+   "phase": "specific",
+   "minutes": 480,
+   "recovery": false,
+   "means": {
+    "run": 480
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu run easy 75",
+    "Fri run threshold 70 4x9",
+    "Sat run easy 60",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-09-06",
+   "phase": "specific",
+   "minutes": 480,
+   "recovery": false,
+   "means": {
+    "run": 480
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 60 6x4",
+    "Wed run threshold 70 4x9",
+    "Thu run easy 75",
+    "Fri run threshold 70 4x9",
+    "Sat run easy 60",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-09-13",
+   "phase": "taper",
+   "minutes": 312,
+   "recovery": false,
+   "means": {
+    "run": 312
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 40 4x4",
+    "Wed run threshold 45 2x12",
+    "Thu run easy 60",
+    "Fri run threshold 45 2x12",
+    "Sat run easy 30",
+    "Sun run long 95"
+   ]
+  },
+  {
+   "start": "2027-09-20",
+   "phase": "taper",
+   "minutes": 216,
+   "recovery": false,
+   "means": {
+    "run": 216
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Mon run intervals 45 2x5",
+    "Tue run easy 50",
+    "Wed run threshold 35 2x8",
+    "Thu run easy 50",
+    "Fri run threshold 35 2x8"
+   ]
+  }
+ ]
+}

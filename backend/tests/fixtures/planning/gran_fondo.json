@@ -1,0 +1,815 @@
+{
+ "title": "Radmarathon am 29.08.2027, im Winter Langlaufen statt Rad",
+ "rules": "1.1",
+ "weeks": [
+  {
+   "start": "2027-01-04",
+   "phase": "general",
+   "minutes": 300,
+   "recovery": false,
+   "means": {
+    "run": 150,
+    "xc_skate": 150
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [
+    "run_history_unknown",
+    "hard_capped",
+    "hard_short:threshold:15"
+   ],
+   "sessions": [
+    "Tue xc_skate intervals 50 4x4",
+    "Wed run easy 60",
+    "Thu run easy 30",
+    "Sat xc_skate long 100",
+    "Sun run threshold 60 3x10"
+   ]
+  },
+  {
+   "start": "2027-01-11",
+   "phase": "general",
+   "minutes": 312,
+   "recovery": false,
+   "means": {
+    "run": 156,
+    "xc_skate": 156
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:14"
+   ],
+   "sessions": [
+    "Tue xc_skate intervals 50 4x4",
+    "Wed run easy 60",
+    "Thu run easy 30",
+    "Sat xc_skate long 105",
+    "Sun run threshold 65 3x11"
+   ]
+  },
+  {
+   "start": "2027-01-18",
+   "phase": "general",
+   "minutes": 322,
+   "recovery": false,
+   "means": {
+    "run": 161,
+    "xc_skate": 161
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:9"
+   ],
+   "sessions": [
+    "Tue xc_skate intervals 50 4x4",
+    "Wed run easy 60",
+    "Thu run easy 30",
+    "Thu xc_skate easy 45",
+    "Sat xc_skate long 65",
+    "Sun run threshold 70 3x13"
+   ]
+  },
+  {
+   "start": "2027-01-25",
+   "phase": "general",
+   "minutes": 242,
+   "recovery": true,
+   "means": {
+    "run": 121,
+    "xc_skate": 121
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue xc_skate intervals 45 3x4",
+    "Wed run easy 50",
+    "Sat xc_skate long 75",
+    "Sun run threshold 70 4x9"
+   ]
+  },
+  {
+   "start": "2027-02-01",
+   "phase": "general",
+   "minutes": 344,
+   "recovery": false,
+   "means": {
+    "run": 172,
+    "xc_skate": 172
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:12"
+   ],
+   "sessions": [
+    "Tue xc_skate intervals 50 6x3",
+    "Wed run easy 65",
+    "Thu run easy 30",
+    "Thu xc_skate easy 50",
+    "Sat xc_skate long 70",
+    "Sun run threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-02-08",
+   "phase": "general",
+   "minutes": 356,
+   "recovery": false,
+   "means": {
+    "run": 178,
+    "xc_skate": 178
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:13"
+   ],
+   "sessions": [
+    "Tue xc_skate intervals 50 6x3",
+    "Wed run easy 75",
+    "Thu run easy 30",
+    "Thu xc_skate easy 60",
+    "Sat xc_skate long 70",
+    "Sun run threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "phase": "general",
+   "minutes": 368,
+   "recovery": false,
+   "means": {
+    "run": 184,
+    "xc_skate": 184
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue xc_skate intervals 50 6x3",
+    "Wed run easy 55",
+    "Wed xc_skate easy 80",
+    "Thu run threshold 55 3x9",
+    "Sat run long 75",
+    "Sun xc_skate threshold 55 3x9"
+   ]
+  },
+  {
+   "start": "2027-02-22",
+   "phase": "general",
+   "minutes": 276,
+   "recovery": true,
+   "means": {
+    "run": 138,
+    "xc_skate": 138
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue xc_skate intervals 45 3x4",
+    "Wed run easy 65",
+    "Sat xc_skate long 95",
+    "Sun run threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "phase": "general",
+   "minutes": 388,
+   "recovery": false,
+   "means": {
+    "run": 194,
+    "xc_skate": 194
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue xc_skate intervals 55 5x4",
+    "Wed run easy 55",
+    "Wed xc_skate easy 80",
+    "Thu run threshold 60 3x10",
+    "Sat run long 80",
+    "Sun xc_skate threshold 60 3x10"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "general",
+   "minutes": 400,
+   "recovery": false,
+   "means": {
+    "run": 200,
+    "xc_skate": 200
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue xc_skate intervals 55 5x4",
+    "Wed run easy 60",
+    "Wed xc_skate easy 85",
+    "Thu run threshold 60 3x10",
+    "Sat run long 80",
+    "Sun xc_skate threshold 60 3x10"
+   ]
+  },
+  {
+   "start": "2027-03-15",
+   "phase": "general",
+   "minutes": 412,
+   "recovery": false,
+   "means": {
+    "run": 206,
+    "xc_skate": 206
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue xc_skate intervals 55 5x4",
+    "Wed run easy 65",
+    "Wed xc_skate easy 90",
+    "Thu run threshold 60 3x10",
+    "Sat run long 80",
+    "Sun xc_skate threshold 60 3x10"
+   ]
+  },
+  {
+   "start": "2027-03-22",
+   "phase": "general",
+   "minutes": 308,
+   "recovery": true,
+   "means": {
+    "run": 154,
+    "xc_skate": 154
+   },
+   "frame_notes": [
+    "specific_unavailable:bike",
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:6"
+   ],
+   "sessions": [
+    "Tue xc_skate intervals 50 4x4",
+    "Wed run easy 50",
+    "Thu run easy 30",
+    "Sat xc_skate long 105",
+    "Sun run threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-03-29",
+   "phase": "general",
+   "minutes": 433,
+   "recovery": false,
+   "means": {
+    "bike": 303,
+    "run": 130
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 55 7x3 indoor",
+    "Wed bike easy 60 indoor",
+    "Wed run easy 70",
+    "Thu bike threshold 65 3x11",
+    "Sat bike easy 60",
+    "Sat run long 60",
+    "Sun bike threshold 65 3x11"
+   ]
+  },
+  {
+   "start": "2027-04-05",
+   "phase": "general",
+   "minutes": 444,
+   "recovery": false,
+   "means": {
+    "bike": 311,
+    "run": 133
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 55 7x3",
+    "Wed bike easy 65",
+    "Wed run easy 75",
+    "Thu bike threshold 65 3x11",
+    "Sat bike easy 65",
+    "Sat run long 60",
+    "Sun bike threshold 65 3x11"
+   ]
+  },
+  {
+   "start": "2027-04-12",
+   "phase": "general",
+   "minutes": 456,
+   "recovery": false,
+   "means": {
+    "bike": 319,
+    "run": 137
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 55 7x3",
+    "Tue run easy 40",
+    "Wed bike easy 65",
+    "Wed run easy 40",
+    "Thu bike threshold 70 4x9",
+    "Sat bike easy 65",
+    "Sat run long 60",
+    "Sun bike threshold 65 3x11"
+   ]
+  },
+  {
+   "start": "2027-04-19",
+   "phase": "general",
+   "minutes": 342,
+   "recovery": true,
+   "means": {
+    "bike": 239,
+    "run": 103
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:11"
+   ],
+   "sessions": [
+    "Tue bike intervals 50 6x3",
+    "Wed run easy 75",
+    "Thu run easy 30",
+    "Sat bike long 115",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-04-26",
+   "phase": "general",
+   "minutes": 478,
+   "recovery": false,
+   "means": {
+    "bike": 335,
+    "run": 143
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 60 6x4",
+    "Tue run easy 40",
+    "Wed bike easy 70",
+    "Wed run easy 40",
+    "Thu bike threshold 70 4x9",
+    "Sat bike easy 70",
+    "Sat run long 60",
+    "Sun bike threshold 70 4x9"
+   ]
+  },
+  {
+   "start": "2027-05-03",
+   "phase": "general",
+   "minutes": 489,
+   "recovery": false,
+   "means": {
+    "bike": 342,
+    "run": 147
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 60 6x4",
+    "Tue run easy 45",
+    "Wed bike easy 70",
+    "Wed run easy 45",
+    "Thu bike threshold 70 4x9",
+    "Sat bike easy 70",
+    "Sat run long 60",
+    "Sun bike threshold 70 4x9"
+   ]
+  },
+  {
+   "start": "2027-05-10",
+   "phase": "general",
+   "minutes": 500,
+   "recovery": false,
+   "means": {
+    "bike": 350,
+    "run": 150
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 60 6x4",
+    "Tue run easy 45",
+    "Wed bike easy 70",
+    "Wed run easy 45",
+    "Thu bike threshold 75 4x10",
+    "Sat bike easy 70",
+    "Sat run long 60",
+    "Sun bike threshold 70 4x9"
+   ]
+  },
+  {
+   "start": "2027-05-17",
+   "phase": "build",
+   "minutes": 376,
+   "recovery": true,
+   "means": {
+    "bike": 308,
+    "run": 68
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 50 6x3",
+    "Wed run easy 70",
+    "Thu bike threshold 60 2x14",
+    "Sat bike long 140",
+    "Sun bike threshold 60 2x14"
+   ]
+  },
+  {
+   "start": "2027-05-24",
+   "phase": "build",
+   "minutes": 522,
+   "recovery": false,
+   "means": {
+    "bike": 428,
+    "run": 94
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 65 9x3",
+    "Wed run easy 65",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 215",
+    "Sat run easy 30",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-05-31",
+   "phase": "build",
+   "minutes": 533,
+   "recovery": false,
+   "means": {
+    "bike": 437,
+    "run": 96
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 65 9x3",
+    "Wed bike easy 45",
+    "Wed run easy 65",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 175",
+    "Sat run easy 30",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-06-07",
+   "phase": "build",
+   "minutes": 544,
+   "recovery": false,
+   "means": {
+    "bike": 446,
+    "run": 98
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 50",
+    "Wed run easy 70",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 180",
+    "Sat run easy 30",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-06-14",
+   "phase": "build",
+   "minutes": 408,
+   "recovery": true,
+   "means": {
+    "bike": 335,
+    "run": 73
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 55 5x4",
+    "Wed run easy 75",
+    "Thu bike threshold 60 3x10",
+    "Sat bike long 160",
+    "Sun bike threshold 60 3x10"
+   ]
+  },
+  {
+   "start": "2027-06-21",
+   "phase": "build",
+   "minutes": 567,
+   "recovery": false,
+   "means": {
+    "bike": 465,
+    "run": 102
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:5"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 65",
+    "Wed run easy 70",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 185",
+    "Sat run easy 30",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-06-28",
+   "phase": "build",
+   "minutes": 578,
+   "recovery": false,
+   "means": {
+    "bike": 474,
+    "run": 104
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:7"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 70",
+    "Wed run easy 75",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 190",
+    "Sat run easy 30",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-07-05",
+   "phase": "build",
+   "minutes": 589,
+   "recovery": false,
+   "means": {
+    "bike": 483,
+    "run": 106
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:8"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 75",
+    "Wed run easy 75",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 195",
+    "Sat run easy 30",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-07-12",
+   "phase": "specific",
+   "minutes": 442,
+   "recovery": true,
+   "means": {
+    "bike": 402,
+    "run": 40
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 55 7x3",
+    "Wed bike easy 55",
+    "Wed run easy 40",
+    "Thu bike threshold 65 3x11",
+    "Sat bike long 160",
+    "Sun bike threshold 65 3x11"
+   ]
+  },
+  {
+   "start": "2027-07-19",
+   "phase": "specific",
+   "minutes": 600,
+   "recovery": false,
+   "means": {
+    "bike": 546,
+    "run": 54
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:intervals:2",
+    "hard_short:threshold:10"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 110",
+    "Wed run easy 55",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 220",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-07-26",
+   "phase": "specific",
+   "minutes": 600,
+   "recovery": false,
+   "means": {
+    "bike": 546,
+    "run": 54
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:intervals:2",
+    "hard_short:threshold:10"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 110",
+    "Wed run easy 55",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 220",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-08-02",
+   "phase": "specific",
+   "minutes": 600,
+   "recovery": false,
+   "means": {
+    "bike": 546,
+    "run": 54
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:intervals:2",
+    "hard_short:threshold:10"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 110",
+    "Wed run easy 55",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 220",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-08-09",
+   "phase": "specific",
+   "minutes": 451,
+   "recovery": true,
+   "means": {
+    "bike": 410,
+    "run": 41
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Tue bike intervals 55 7x3",
+    "Wed bike easy 60",
+    "Wed run easy 40",
+    "Thu bike threshold 65 3x11",
+    "Sat bike long 165",
+    "Sun bike threshold 65 3x11"
+   ]
+  },
+  {
+   "start": "2027-08-16",
+   "phase": "specific",
+   "minutes": 600,
+   "recovery": false,
+   "means": {
+    "bike": 546,
+    "run": 54
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:intervals:2",
+    "hard_short:threshold:10"
+   ],
+   "sessions": [
+    "Tue bike intervals 65 7x4",
+    "Wed bike easy 110",
+    "Wed run easy 55",
+    "Thu bike threshold 75 4x10",
+    "Sat bike long 220",
+    "Sun bike threshold 75 4x10"
+   ]
+  },
+  {
+   "start": "2027-08-23",
+   "phase": "taper",
+   "minutes": 330,
+   "recovery": false,
+   "means": {
+    "bike": 330
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_capped",
+    "left_out:bike:105"
+   ],
+   "sessions": [
+    "Tue bike intervals 75 3x4",
+    "Wed bike easy 75",
+    "Thu bike threshold 75 3x11"
+   ]
+  }
+ ]
+}

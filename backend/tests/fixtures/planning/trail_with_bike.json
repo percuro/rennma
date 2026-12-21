@@ -1,0 +1,573 @@
+{
+ "title": "Trail 30 km am 19.06.2027, mit Laufen und etwas Rad",
+ "rules": "1.1",
+ "weeks": [
+  {
+   "start": "2027-01-11",
+   "phase": "general",
+   "minutes": 240,
+   "recovery": false,
+   "means": {
+    "bike": 72,
+    "run": 36,
+    "trail": 132
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 45 3x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 70 4x9",
+    "Wed strength strength 40",
+    "Fri bike easy 70 indoor",
+    "Sat run easy 55"
+   ]
+  },
+  {
+   "start": "2027-01-18",
+   "phase": "general",
+   "minutes": 251,
+   "recovery": false,
+   "means": {
+    "bike": 75,
+    "run": 38,
+    "trail": 138
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 45 3x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 70 4x9",
+    "Wed strength strength 40",
+    "Fri bike easy 75 indoor",
+    "Sat run long 60"
+   ]
+  },
+  {
+   "start": "2027-01-25",
+   "phase": "general",
+   "minutes": 262,
+   "recovery": false,
+   "means": {
+    "bike": 79,
+    "run": 39,
+    "trail": 144
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 45 3x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri bike easy 80 indoor",
+    "Sat run long 65"
+   ]
+  },
+  {
+   "start": "2027-02-01",
+   "phase": "general",
+   "minutes": 197,
+   "recovery": true,
+   "means": {
+    "bike": 59,
+    "trail": 138
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 80 2x5",
+    "Mon strength strength 40",
+    "Wed trail threshold 60 3x10",
+    "Wed strength strength 40",
+    "Fri bike easy 60 indoor"
+   ]
+  },
+  {
+   "start": "2027-02-08",
+   "phase": "general",
+   "minutes": 286,
+   "recovery": false,
+   "means": {
+    "bike": 86,
+    "run": 43,
+    "trail": 157
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_short:threshold:3"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 3x5",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri bike easy 85 indoor",
+    "Sat trail easy 45",
+    "Sun run easy 30"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "phase": "general",
+   "minutes": 296,
+   "recovery": false,
+   "means": {
+    "bike": 89,
+    "run": 44,
+    "trail": 163
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:4"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 3x5",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri bike easy 90 indoor",
+    "Sat trail easy 50",
+    "Sun run easy 30"
+   ]
+  },
+  {
+   "start": "2027-02-22",
+   "phase": "general",
+   "minutes": 307,
+   "recovery": false,
+   "means": {
+    "bike": 92,
+    "run": 46,
+    "trail": 169
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:6"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 4x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri bike easy 90 indoor",
+    "Sat trail long 60",
+    "Sun run easy 30"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "phase": "general",
+   "minutes": 231,
+   "recovery": true,
+   "means": {
+    "bike": 69,
+    "run": 35,
+    "trail": 127
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 45 3x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 65 3x11",
+    "Wed strength strength 40",
+    "Fri bike easy 70 indoor",
+    "Sat run easy 50"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "build",
+   "minutes": 329,
+   "recovery": false,
+   "means": {
+    "bike": 59,
+    "run": 69,
+    "trail": 201
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:9"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 4x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri run easy 70",
+    "Sat trail long 75 downhill",
+    "Sun bike easy 60 indoor"
+   ]
+  },
+  {
+   "start": "2027-03-15",
+   "phase": "build",
+   "minutes": 341,
+   "recovery": false,
+   "means": {
+    "bike": 61,
+    "run": 72,
+    "trail": 208
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:11"
+   ],
+   "sessions": [
+    "Mon trail intervals 55 6x3",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri run easy 70",
+    "Sat trail long 80 downhill",
+    "Sun bike easy 60 indoor"
+   ]
+  },
+  {
+   "start": "2027-03-22",
+   "phase": "build",
+   "minutes": 352,
+   "recovery": false,
+   "means": {
+    "bike": 63,
+    "run": 74,
+    "trail": 215
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:13"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 6x3",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri run easy 75",
+    "Sat trail long 88 downhill",
+    "Sun bike easy 65 indoor"
+   ]
+  },
+  {
+   "start": "2027-03-29",
+   "phase": "build",
+   "minutes": 264,
+   "recovery": true,
+   "means": {
+    "bike": 48,
+    "run": 55,
+    "trail": 161
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 45 3x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri bike easy 50",
+    "Sat trail long 60 downhill",
+    "Sun run easy 40"
+   ]
+  },
+  {
+   "start": "2027-04-05",
+   "phase": "build",
+   "minutes": 376,
+   "recovery": false,
+   "means": {
+    "bike": 68,
+    "run": 79,
+    "trail": 229
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 50 6x3",
+    "Mon strength strength 40",
+    "Wed trail threshold 60 3x10",
+    "Wed strength strength 40",
+    "Fri trail threshold 55 3x9",
+    "Sat run long 80",
+    "Sun bike easy 70",
+    "Sun trail easy 65 downhill"
+   ]
+  },
+  {
+   "start": "2027-04-12",
+   "phase": "build",
+   "minutes": 385,
+   "recovery": false,
+   "means": {
+    "bike": 69,
+    "run": 81,
+    "trail": 235
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 55 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 60 2x14",
+    "Wed strength strength 40",
+    "Fri trail threshold 60 2x14",
+    "Sat run long 80",
+    "Sun bike easy 70",
+    "Sun trail easy 60 downhill"
+   ]
+  },
+  {
+   "start": "2027-04-19",
+   "phase": "build",
+   "minutes": 399,
+   "recovery": false,
+   "means": {
+    "bike": 72,
+    "run": 84,
+    "trail": 243
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon trail intervals 55 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 60 3x10",
+    "Wed strength strength 40",
+    "Fri trail threshold 60 3x10",
+    "Sat run long 85",
+    "Sun bike easy 70",
+    "Sun trail easy 70 downhill"
+   ]
+  },
+  {
+   "start": "2027-04-26",
+   "phase": "build",
+   "minutes": 299,
+   "recovery": true,
+   "means": {
+    "bike": 54,
+    "run": 63,
+    "trail": 182
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:5"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 3x5",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Wed strength strength 40",
+    "Fri trail easy 60 downhill",
+    "Sat run long 60",
+    "Sun bike easy 55"
+   ]
+  },
+  {
+   "start": "2027-05-03",
+   "phase": "specific",
+   "minutes": 420,
+   "recovery": false,
+   "means": {
+    "run": 126,
+    "trail": 294
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [
+    "left_out:trail:24"
+   ],
+   "sessions": [
+    "Mon trail intervals 90 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 90 4x8",
+    "Fri trail threshold 90 4x8",
+    "Sat run long 60",
+    "Sun run easy 65"
+   ]
+  },
+  {
+   "start": "2027-05-10",
+   "phase": "specific",
+   "minutes": 420,
+   "recovery": false,
+   "means": {
+    "run": 126,
+    "trail": 294
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [
+    "left_out:trail:24"
+   ],
+   "sessions": [
+    "Mon trail intervals 90 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 90 4x8",
+    "Fri trail threshold 90 4x8",
+    "Sat run long 60",
+    "Sun run easy 65"
+   ]
+  },
+  {
+   "start": "2027-05-17",
+   "phase": "specific",
+   "minutes": 420,
+   "recovery": false,
+   "means": {
+    "run": 126,
+    "trail": 294
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [
+    "left_out:trail:24"
+   ],
+   "sessions": [
+    "Mon trail intervals 90 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 90 4x8",
+    "Fri trail threshold 90 4x8",
+    "Sat run long 60",
+    "Sun run easy 65"
+   ]
+  },
+  {
+   "start": "2027-05-24",
+   "phase": "specific",
+   "minutes": 315,
+   "recovery": true,
+   "means": {
+    "run": 95,
+    "trail": 220
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:7"
+   ],
+   "sessions": [
+    "Mon trail intervals 50 4x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 75 4x10",
+    "Fri trail easy 50 downhill",
+    "Sat run long 95",
+    "Sun trail easy 50"
+   ]
+  },
+  {
+   "start": "2027-05-31",
+   "phase": "specific",
+   "minutes": 420,
+   "recovery": false,
+   "means": {
+    "run": 126,
+    "trail": 294
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [
+    "left_out:trail:24"
+   ],
+   "sessions": [
+    "Mon trail intervals 90 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 90 4x8",
+    "Fri trail threshold 90 4x8",
+    "Sat run long 60",
+    "Sun run easy 65"
+   ]
+  },
+  {
+   "start": "2027-06-07",
+   "phase": "specific",
+   "minutes": 420,
+   "recovery": false,
+   "means": {
+    "run": 126,
+    "trail": 294
+   },
+   "frame_notes": [
+    "unused:bike"
+   ],
+   "notes": [
+    "left_out:trail:24"
+   ],
+   "sessions": [
+    "Mon trail intervals 90 5x4",
+    "Mon strength strength 40",
+    "Wed trail threshold 90 4x8",
+    "Fri trail threshold 90 4x8",
+    "Sat run long 60",
+    "Sun run easy 65"
+   ]
+  },
+  {
+   "start": "2027-06-14",
+   "phase": "taper",
+   "minutes": 231,
+   "recovery": false,
+   "means": {
+    "run": 69,
+    "trail": 162
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_capped",
+    "hard_short:intervals:5",
+    "hard_short:threshold:14",
+    "left_out:run:69",
+    "left_out:trail:42"
+   ],
+   "sessions": [
+    "Mon trail intervals 60 1x5",
+    "Wed trail threshold 60 1x14"
+   ]
+  }
+ ]
+}

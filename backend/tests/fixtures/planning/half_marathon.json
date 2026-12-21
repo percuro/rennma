@@ -1,0 +1,310 @@
+{
+ "title": "Halbmarathon am 11.04.2027, nur Laufen und Kraft",
+ "rules": "1.1",
+ "weeks": [
+  {
+   "start": "2026-12-21",
+   "phase": "build",
+   "minutes": 210,
+   "recovery": false,
+   "means": {
+    "run": 210
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 40 2x5",
+    "Tue strength strength 40",
+    "Thu run threshold 65 4x8",
+    "Thu strength strength 40",
+    "Sat run easy 30",
+    "Sun run long 75"
+   ]
+  },
+  {
+   "start": "2026-12-28",
+   "phase": "build",
+   "minutes": 229,
+   "recovery": false,
+   "means": {
+    "run": 229
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 45 3x4",
+    "Tue strength strength 40",
+    "Thu run threshold 65 3x11",
+    "Thu strength strength 40",
+    "Sat run easy 40",
+    "Sun run long 80"
+   ]
+  },
+  {
+   "start": "2027-01-04",
+   "phase": "build",
+   "minutes": 248,
+   "recovery": false,
+   "means": {
+    "run": 248
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 45 3x4",
+    "Tue strength strength 40",
+    "Thu run threshold 70 4x9",
+    "Thu strength strength 40",
+    "Sat run easy 45",
+    "Sun run long 88"
+   ]
+  },
+  {
+   "start": "2027-01-11",
+   "phase": "build",
+   "minutes": 186,
+   "recovery": true,
+   "means": {
+    "run": 186
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 40 2x5",
+    "Tue strength strength 40",
+    "Thu run threshold 55 3x9",
+    "Thu strength strength 40",
+    "Sun run long 90"
+   ]
+  },
+  {
+   "start": "2027-01-18",
+   "phase": "build",
+   "minutes": 272,
+   "recovery": false,
+   "means": {
+    "run": 272
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 45 3x4",
+    "Tue strength strength 40",
+    "Thu run threshold 75 4x10",
+    "Thu strength strength 40",
+    "Sat run easy 55",
+    "Sun run long 99"
+   ]
+  },
+  {
+   "start": "2027-01-25",
+   "phase": "build",
+   "minutes": 299,
+   "recovery": false,
+   "means": {
+    "run": 299
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:5"
+   ],
+   "sessions": [
+    "Tue run intervals 50 3x5",
+    "Tue strength strength 40",
+    "Thu run threshold 75 4x10",
+    "Thu strength strength 40",
+    "Sat run easy 65",
+    "Sun run long 108"
+   ]
+  },
+  {
+   "start": "2027-02-01",
+   "phase": "build",
+   "minutes": 322,
+   "recovery": false,
+   "means": {
+    "run": 322
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:8"
+   ],
+   "sessions": [
+    "Tue run intervals 55 4x4",
+    "Tue strength strength 40",
+    "Thu run threshold 75 4x10",
+    "Thu strength strength 40",
+    "Sat run easy 75",
+    "Sun run long 118"
+   ]
+  },
+  {
+   "start": "2027-02-08",
+   "phase": "build",
+   "minutes": 242,
+   "recovery": true,
+   "means": {
+    "run": 242
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 45 3x4",
+    "Tue strength strength 40",
+    "Thu run threshold 70 4x9",
+    "Thu strength strength 40",
+    "Sat run easy 30",
+    "Sun run long 95"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "phase": "specific",
+   "minutes": 355,
+   "recovery": false,
+   "means": {
+    "run": 355
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_capped",
+    "hard_short:threshold:13"
+   ],
+   "sessions": [
+    "Tue run intervals 75 6x3",
+    "Tue strength strength 40",
+    "Thu run threshold 75 4x10",
+    "Sat run easy 75",
+    "Sun run long 129"
+   ]
+  },
+  {
+   "start": "2027-02-22",
+   "phase": "specific",
+   "minutes": 360,
+   "recovery": false,
+   "means": {
+    "run": 360
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 75 6x3",
+    "Tue strength strength 40",
+    "Thu run threshold 75 3x9",
+    "Sat run threshold 70 3x9",
+    "Sun run long 140"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "phase": "specific",
+   "minutes": 360,
+   "recovery": false,
+   "means": {
+    "run": 360
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 75 6x3",
+    "Tue strength strength 40",
+    "Thu run threshold 75 3x9",
+    "Sat run threshold 60 3x9",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "specific",
+   "minutes": 270,
+   "recovery": true,
+   "means": {
+    "run": 270
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 45 3x4",
+    "Tue strength strength 40",
+    "Thu run threshold 75 4x10",
+    "Sat run easy 40",
+    "Sun run long 110"
+   ]
+  },
+  {
+   "start": "2027-03-15",
+   "phase": "specific",
+   "minutes": 360,
+   "recovery": false,
+   "means": {
+    "run": 360
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 75 6x3",
+    "Tue strength strength 40",
+    "Thu run threshold 75 3x9",
+    "Sat run threshold 60 3x9",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-03-22",
+   "phase": "specific",
+   "minutes": 360,
+   "recovery": false,
+   "means": {
+    "run": 360
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 75 6x3",
+    "Tue strength strength 40",
+    "Thu run threshold 75 3x9",
+    "Sat run threshold 60 3x9",
+    "Sun run long 150"
+   ]
+  },
+  {
+   "start": "2027-03-29",
+   "phase": "taper",
+   "minutes": 234,
+   "recovery": false,
+   "means": {
+    "run": 234
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run intervals 60 3x4",
+    "Tue strength strength 40",
+    "Thu run threshold 40 2x9",
+    "Sat run threshold 40 2x9",
+    "Sun run long 95"
+   ]
+  },
+  {
+   "start": "2027-04-05",
+   "phase": "taper",
+   "minutes": 162,
+   "recovery": false,
+   "means": {
+    "run": 162
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_short:intervals:5",
+    "left_out:run:62"
+   ],
+   "sessions": [
+    "Tue run threshold 50 2x8",
+    "Thu run easy 50"
+   ]
+  }
+ ]
+}

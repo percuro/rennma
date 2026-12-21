@@ -1,0 +1,380 @@
+{
+ "title": "Freiwasserschwimmen am 07.08.2027",
+ "rules": "1.1",
+ "weeks": [
+  {
+   "start": "2027-04-05",
+   "phase": "general",
+   "minutes": 150,
+   "recovery": false,
+   "means": {
+    "swim": 150
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [
+    "hard_short:intervals:8"
+   ],
+   "sessions": [
+    "Mon swim threshold 40 2x11",
+    "Mon strength strength 40",
+    "Wed swim easy 55",
+    "Wed strength strength 40",
+    "Fri swim easy 55"
+   ]
+  },
+  {
+   "start": "2027-04-12",
+   "phase": "general",
+   "minutes": 159,
+   "recovery": false,
+   "means": {
+    "swim": 159
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [
+    "hard_short:intervals:8"
+   ],
+   "sessions": [
+    "Mon swim threshold 45 2x12",
+    "Mon strength strength 40",
+    "Wed swim easy 40",
+    "Wed strength strength 40",
+    "Fri swim easy 40",
+    "Sat swim easy 40"
+   ]
+  },
+  {
+   "start": "2027-04-19",
+   "phase": "build",
+   "minutes": 168,
+   "recovery": false,
+   "means": {
+    "swim": 168
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 25 2x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 45 2x13",
+    "Wed strength strength 40",
+    "Fri swim easy 50",
+    "Sat swim easy 50"
+   ]
+  },
+  {
+   "start": "2027-04-26",
+   "phase": "build",
+   "minutes": 126,
+   "recovery": true,
+   "means": {
+    "swim": 126
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [
+    "hard_short:intervals:6"
+   ],
+   "sessions": [
+    "Mon swim threshold 35 2x9",
+    "Mon strength strength 40",
+    "Wed swim easy 45",
+    "Wed strength strength 40",
+    "Fri swim easy 45"
+   ]
+  },
+  {
+   "start": "2027-05-03",
+   "phase": "build",
+   "minutes": 185,
+   "recovery": false,
+   "means": {
+    "swim": 185
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 30 2x5",
+    "Mon strength strength 40",
+    "Wed swim threshold 45 3x9",
+    "Wed strength strength 40",
+    "Fri swim easy 55",
+    "Sat swim easy 55"
+   ]
+  },
+  {
+   "start": "2027-05-10",
+   "phase": "build",
+   "minutes": 195,
+   "recovery": false,
+   "means": {
+    "swim": 195
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 30 2x5",
+    "Mon strength strength 40",
+    "Wed swim threshold 50 3x10",
+    "Wed strength strength 40",
+    "Fri swim easy 75",
+    "Sat swim easy 45"
+   ]
+  },
+  {
+   "start": "2027-05-17",
+   "phase": "build",
+   "minutes": 204,
+   "recovery": false,
+   "means": {
+    "swim": 204
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 30 2x5",
+    "Mon strength strength 40",
+    "Wed swim threshold 50 3x10",
+    "Wed strength strength 40",
+    "Fri swim easy 75",
+    "Sat swim easy 45"
+   ]
+  },
+  {
+   "start": "2027-05-24",
+   "phase": "build",
+   "minutes": 153,
+   "recovery": true,
+   "means": {
+    "swim": 153
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [
+    "hard_short:intervals:8"
+   ],
+   "sessions": [
+    "Mon swim threshold 40 2x11",
+    "Mon strength strength 40",
+    "Wed swim easy 40",
+    "Wed strength strength 40",
+    "Fri swim easy 40",
+    "Sat swim easy 40"
+   ]
+  },
+  {
+   "start": "2027-05-31",
+   "phase": "build",
+   "minutes": 222,
+   "recovery": false,
+   "means": {
+    "swim": 222
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [
+    "scaled_to_history"
+   ],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 55 3x11",
+    "Wed strength strength 40",
+    "Fri swim easy 75",
+    "Sat swim easy 60"
+   ]
+  },
+  {
+   "start": "2027-06-07",
+   "phase": "build",
+   "minutes": 231,
+   "recovery": false,
+   "means": {
+    "swim": 231
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 55 3x11",
+    "Wed strength strength 40",
+    "Fri swim easy 75",
+    "Sat swim easy 60"
+   ]
+  },
+  {
+   "start": "2027-06-14",
+   "phase": "specific",
+   "minutes": 240,
+   "recovery": false,
+   "means": {
+    "swim": 240
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 60 4x9",
+    "Fri swim easy 75",
+    "Sat swim easy 75"
+   ]
+  },
+  {
+   "start": "2027-06-21",
+   "phase": "specific",
+   "minutes": 180,
+   "recovery": true,
+   "means": {
+    "swim": 180
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 25 2x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 45 3x9",
+    "Fri swim easy 55",
+    "Sat swim easy 55"
+   ]
+  },
+  {
+   "start": "2027-06-28",
+   "phase": "specific",
+   "minutes": 240,
+   "recovery": false,
+   "means": {
+    "swim": 240
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 60 4x9",
+    "Fri swim easy 75",
+    "Sat swim easy 75"
+   ]
+  },
+  {
+   "start": "2027-07-05",
+   "phase": "specific",
+   "minutes": 240,
+   "recovery": false,
+   "means": {
+    "swim": 240
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 60 4x9",
+    "Fri swim easy 75",
+    "Sat swim easy 75"
+   ]
+  },
+  {
+   "start": "2027-07-12",
+   "phase": "specific",
+   "minutes": 240,
+   "recovery": false,
+   "means": {
+    "swim": 240
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 60 4x9",
+    "Fri swim easy 75",
+    "Sat swim easy 75"
+   ]
+  },
+  {
+   "start": "2027-07-19",
+   "phase": "specific",
+   "minutes": 240,
+   "recovery": false,
+   "means": {
+    "swim": 240
+   },
+   "frame_notes": [
+    "unused:run"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 35 3x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 60 4x9",
+    "Fri swim easy 75",
+    "Sat swim easy 75"
+   ]
+  },
+  {
+   "start": "2027-07-26",
+   "phase": "taper",
+   "minutes": 156,
+   "recovery": false,
+   "means": {
+    "swim": 156
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 20 2x4",
+    "Mon strength strength 40",
+    "Wed swim threshold 40 2x12",
+    "Fri swim easy 60",
+    "Sat swim easy 30"
+   ]
+  },
+  {
+   "start": "2027-08-02",
+   "phase": "taper",
+   "minutes": 108,
+   "recovery": false,
+   "means": {
+    "swim": 108
+   },
+   "frame_notes": [],
+   "notes": [
+    "hard_short:intervals:4",
+    "left_out:swim:18"
+   ],
+   "sessions": [
+    "Mon swim threshold 45 1x13",
+    "Wed swim easy 45"
+   ]
+  }
+ ]
+}
