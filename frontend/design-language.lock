@@ -1,0 +1,4 @@
+# The version of the shared design language in this app (frontend/scripts/design-pull.sh)
+app=rennma
+version=v7
+commit=3368b9e31d413abf11a4e0528021d566b9f2d93b
