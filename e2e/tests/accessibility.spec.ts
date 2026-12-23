@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { anonymousPage, APP_NAME, axeViolations, GARMIN, withTraining } from './helpers';
+import { anonymousPage, APP_NAME, axeViolations, closeSheet, GARMIN, joinByInvite, openSetting, sheet, withTraining } from './helpers';
 
 // design.spec.ts scans every page as it loads; this covers what appears after a click, the
 // administration, the pages without an account, the English interface and the change of page.
@@ -9,35 +9,48 @@ async function heading(page: Page) {
   await page.waitForLoadState('networkidle');
 }
 
-const ADMIN_TABS = ['Zugänge', 'Einladungen', 'Sicherheit'];
+/** The sheets of the profile that every instance has. */
+const SETTINGS = ['name', 'language', 'appearance', 'garmin', 'keys', 'password', 'devices', 'log', 'data', 'delete'];
 
 for (const scheme of ['light', 'dark'] as const) {
-  test(`administration, forms and dialogs without violations in the ${scheme} scheme`, async ({ page, request }) => {
-    // A dozen scans
-    test.setTimeout(90_000);
+  test(`administration, forms and dialogs without violations in the ${scheme} scheme`, async ({ browser, page, request }) => {
+    // Some twenty scans
+    test.setTimeout(150_000);
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
     const found: string[] = [];
     if (GARMIN) await withTraining(request);
 
-    // Every tab of the administration
+    // The sheets of the administration: a person with a new link, the invitation, the log
+    const other = await joinByInvite(browser, request, 'Mika');
+    await other.context.close();
     await page.goto('/admin');
     await heading(page);
-    for (const tab of ADMIN_TABS) {
-      await page.getByRole('tab', { name: tab }).click();
-      await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+    const person = await openSetting(page, new RegExp(`@${other.username} `));
+    await person.getByRole('button', { name: 'Link zum Zurücksetzen' }).click();
+    await expect(person.getByLabel('Link', { exact: true })).toBeVisible();
+    found.push(...(await axeViolations(page, '/admin person')));
+    await closeSheet(page);
+    await openSetting(page, `Neues Passwort für @${other.username}`);
+    found.push(...(await axeViolations(page, '/admin invitation')));
+    for (const name of ['invite', 'log']) {
+      await page.goto(`/admin?open=${name}`);
+      await expect(sheet(page)).toBeVisible();
       await page.waitForLoadState('networkidle');
-      found.push(...(await axeViolations(page, `/admin ${tab}`)));
+      found.push(...(await axeViolations(page, `/admin ${name}`)));
     }
 
-    // The profile with the form for a new key, then the confirmation dialog before logging out
+    // Every setting of the profile, then the confirmation dialog before logging out
+    for (const name of SETTINGS) {
+      await page.goto(`/profile?open=${name}`);
+      await expect(sheet(page)).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      if (name === 'garmin' && GARMIN) await sheet(page).getByRole('button', { name: 'Neuer Schlüssel' }).click();
+      if (name === 'keys') await sheet(page).getByRole('button', { name: 'Neuen Schlüssel erstellen' }).click();
+      found.push(...(await axeViolations(page, `/profile ${name}`)));
+    }
     await page.goto('/profile');
-    await heading(page);
-    await expect(page.getByRole('heading', { name: 'Letzte Sicherheitsereignisse' })).toBeVisible();
-    if (GARMIN) await page.getByRole('button', { name: 'Neuer Schlüssel' }).click();
-    found.push(...(await axeViolations(page, '/profile with the Garmin key and the security log')));
-    // The devices above have buttons of the same name; logging out is the last one
-    await page.getByRole('button', { name: 'Abmelden', exact: true }).last().click();
-    const dialog = page.getByRole('dialog');
+    await page.getByRole('button', { name: 'Abmelden', exact: true }).click();
+    const dialog = page.locator('dialog.dialog');
     await expect(dialog).toBeVisible();
     found.push(...(await axeViolations(page, 'confirmation dialog')));
     await dialog.getByRole('button', { name: 'Abbrechen' }).click();
@@ -63,12 +76,18 @@ test('the administration and the pages without an account fit 320 px', async ({ 
   await page.setViewportSize({ width: 320, height: 640 });
   const overflow = (target: Page) =>
     target.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  await page.goto('/admin');
-  await heading(page);
-  for (const tab of ADMIN_TABS) {
-    await page.getByRole('tab', { name: tab }).click();
+  // The sheet scrolls by itself: its own width counts too
+  const sheetOverflow = () => sheet(page).locator('.panel').evaluate((panel) => panel.scrollWidth - panel.clientWidth);
+  for (const path of ['/admin', '/profile']) {
+    await page.goto(path);
+    await heading(page);
+    expect(await overflow(page), path).toBeLessThanOrEqual(0);
+  }
+  for (const path of ['/admin?open=invite', '/admin?open=log', ...SETTINGS.map((name) => `/profile?open=${name}`)]) {
+    await page.goto(path);
+    await expect(sheet(page)).toBeVisible();
     await page.waitForLoadState('networkidle');
-    expect(await overflow(page), tab).toBeLessThanOrEqual(0);
+    expect(await sheetOverflow(), path).toBeLessThanOrEqual(0);
   }
 
   const { context, page: anonymous } = await anonymousPage(browser);

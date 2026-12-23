@@ -16,11 +16,12 @@ Dockerfile  single image: builds the frontend, serves it and the API (/api) with
 | `backend/app/services/history_service.py` | The sums for *Today* and *History* |
 | `backend/app/services/planning/` | The rule book for planning, a pure library: no database, no clock (see [groundwork.md](groundwork.md), German) |
 | `backend/app/services/plan_service.py`, `plan_weeks.py`, `plan_matching.py` | Goal, profile and stored weeks; the job of Sunday evening; which activity did which session (worked out when reading, never stored) |
+| `backend/app/services/plan_blocks.py`, `plan_races.py` | A plan without a race and its renewal; the races along the way |
 | `backend/app/services/garmin_days.py`, `recovery_service.py` | Nights and days from Garmin's answers; how ready the person is and the suggestion |
 | `watch/`, `spike/` | Groundwork for the watch and the probe that recorded Garmin's answers; the app uses neither |
 | `backend/app/services/overview_service.py`, `intensity.py`, `token_service.py`, `app/api/contract.py` | What other apps read with a key, the keys, and the check that this part of the API stays as it is (see [api.md](api.md)) |
 | `backend/app/errors.py` | `AppError`: every intended error has a stable `code` and `params` |
-| `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage` with its steps in `setup/`, `ReviewPage`, `HistoryPage`, `GalaxyPage`, `ActivityPage`, `RecoveryPage`, `DnaPage`, `GarminSection` (in the profile) and the pages for accounts |
+| `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage` with its steps in `setup/`, `ReviewPage`, `HistoryPage`, `GalaxyPage`, `ActivityPage`, `RecoveryPage`, `DnaPage` and the pages for accounts; `ProfilePage` and `AdminPage` are rows, their sheets are in `account/` and `admin/` |
 | `frontend/src/galaxy/` | The training galaxy: `space.ts` puts every workout in its place (pure), `painter.ts` and `galaxy.ts` draw and turn it (WebGL). The same files as in vorzimma, except for the views |
 | `frontend/src/components/Columns.tsx`, `series.ts` | The column charts and the fixed colour of each group |
 | `e2e/stubs/garmin.py` | A stand-in for Garmin in the end-to-end tests (standard library only) |
@@ -110,7 +111,7 @@ What the specs in `e2e/tests/` cover:
 | `plan` | from the goal to a week, moving, leaving out, ticking off, making it anew, the feed for a calendar, a workout file; the readiness and the nights, also of a watch Garmin is still learning |
 | `galaxy` | from the history into the galaxy, filters, the time, a star, its workout and back to the same star, the list, without any training |
 | `keys` | a key for another app: what it reads, what it cannot, revoking |
-| `accounts`, `settings`, `oidc` | accounts and invitations, the language, the administration tabs, login through a provider |
+| `accounts`, `settings`, `oidc` | accounts and invitations, the language, the sheets of the settings and their addresses, login through a provider |
 | `design`, `accessibility` | axe on every page and dialog in both schemes, 320 px, chart labels that would collide, focus and titles |
 
 Accessibility: `design.spec.ts` and `accessibility.spec.ts` scan pages and dialogs with axe (WCAG 2.2 AA); see [Accessibility](accessibility.md).

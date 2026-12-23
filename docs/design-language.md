@@ -50,6 +50,16 @@ Every colour in the interface is a role. Both apps define the same roles in thei
 - Movement answers a finger and is never needed to understand anything; with reduced motion nothing moves.
 - The sky that changes with the hour belongs to vorzimma alone.
 
+### Settings (since v9)
+
+Profile and administration are groups of rows (`components/SettingRow.tsx`): an icon, the name, below it in words what is set, an arrow. Nothing is edited on the overview; a row opens a sheet.
+
+- The arrow means "leads on". What happens at once, such as logging out, is a row without one.
+- A choice of a few saves at once (`components/Options.tsx`); there is a *Save* button only where fields belong together.
+- Deleting is never in a list: it is the last row in the sheet of the thing, and the question names the thing and what follows.
+- A link or a key that is shown once stands in a `components/CopyField.tsx`.
+- Every sheet has an address (`?open=garmin`, `hooks/useOpenSheet.ts`), so that another page can lead there and a reload keeps it.
+
 ### Components
 
 App frame (`.topbar`, `.brand`, `.appnav`, `.content`), button (`.button` with `.primary`, `.quiet`, `.danger`, `.small`, `.icon`), `.icon-button`, `.link-button`, field (`.field`, `.hint`, `.error`), `.chips` / `.chip`, `.stepper`, `.card` (and `.card.feature`), `.list` / `.row`, `.badge`, `.stats` / `.stat`, `.notice`, `.dialog` (a sheet from the bottom on a phone), `.toast`, `.banner`, tables.
@@ -87,6 +97,8 @@ frontend/src/styles/glass.css        the look since v8               shared
 frontend/src/styles/tokens.test.ts   contrast test of the theme       shared
 frontend/src/components/Icons.tsx    the icon set                     shared
 frontend/src/hooks/useSheet.ts       a sheet a finger pulls down     shared
+frontend/src/hooks/useOpenSheet.ts   which sheet is open, in the address  shared
+frontend/src/components/SettingRow.tsx, Options.tsx, CopyField.tsx    the parts of the settings  shared
 frontend/src/lib/appearance.ts       light or dark by choice         shared
 frontend/scripts/design-pull.sh      takes the shared files in        shared
 frontend/design-language.lock        the version they come from

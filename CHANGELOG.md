@@ -8,6 +8,7 @@
 - **Weekly review:** planned and done side by side, by day and sport, with what stands out.
 - **Training DNA:** load and recovery as two strands, a rung for every day, over four or twelve weeks. A day without values stays a gap.
 - **Training galaxy** on the history page, as in vorzimma: every workout a star. A star opens its workout, and the way back leads to the same star.
+- **Profile and administration** are rows that say what is set; each opens a sheet of its own, with an address. Deleting stands last in the sheet of what it deletes, and people are invited with one button. Nothing you could do before is gone.
 - The rule book is version 1.2; what is only a habit and not a finding is still marked as one. See [docs/trainingsplanung-quellen.md](docs/trainingsplanung-quellen.md).
 - Migration 0005 runs at the start; it only adds.
 

@@ -1,11 +1,11 @@
 import { expect, request as newRequest, test } from '@playwright/test';
-import { axeViolations, confirmDialog, inDays, uniqueName } from './helpers';
+import { axeViolations, confirmDialog, inDays, openSetting, uniqueName } from './helpers';
 
 test('a key for another app reads the training days, and nothing after it is revoked', async ({ page, baseURL }) => {
   const label = uniqueName('Startseite');
   await page.goto('/profile');
-  const section = page.getByRole('region', { name: 'Schlüssel für andere Apps' });
-  await section.getByText('Neuen Schlüssel erstellen').click();
+  const section = await openSetting(page, 'Schlüssel für andere Apps');
+  await section.getByRole('button', { name: 'Neuen Schlüssel erstellen' }).click();
   await section.getByLabel('Wofür?').fill(label);
   await section.getByRole('button', { name: 'Schlüssel erstellen' }).click();
   const field = section.getByLabel('Der neue Schlüssel');
@@ -25,8 +25,8 @@ test('a key for another app reads the training days, and nothing after it is rev
   expect(((await (await read('overview/workouts')).json()) as { workouts: unknown[] }).workouts).toBeInstanceOf(Array);
   expect((await read('activities')).status()).toBe(403);
 
-  await section.getByRole('button', { name: 'Schließen' }).click();
-  // The list learns of the use when it is loaded again
+  await section.getByRole('button', { name: 'Fertig' }).click();
+  // The list learns of the use when it is loaded again; the sheet stays open
   await page.reload();
   const row = section.getByRole('listitem').filter({ hasText: label });
   await expect(row).toContainText('zuletzt benutzt am');

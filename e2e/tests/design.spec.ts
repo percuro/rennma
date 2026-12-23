@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { anonymousPage, APP_NAME, axeViolations, GARMIN, withPlan, withTraining } from './helpers';
+import { anonymousPage, APP_NAME, axeViolations, GARMIN, openSetting, withPlan, withTraining } from './helpers';
 
 /** The pages of the signed-in app; with the stand-in for Garmin a new and an old activity among them. */
 async function pagesOf(page: Page) {
@@ -94,11 +94,11 @@ test('the window title follows the page, the navigation follows the width', asyn
   await page.emulateMedia({ colorScheme: 'light' });
   const light = await background();
   await open(page, '/profile');
-  await page.getByRole('group', { name: 'Darstellung' }).getByRole('button', { name: 'Dunkel' }).click();
+  await (await openSetting(page, 'Darstellung Wie das Gerät')).getByRole('radio', { name: 'Dunkel' }).click();
   expect(await background()).not.toBe(light);
   await open(page, '/profile');
   expect(await background()).not.toBe(light);
-  await page.getByRole('group', { name: 'Darstellung' }).getByRole('button', { name: 'Wie das Gerät' }).click();
+  await (await openSetting(page, 'Darstellung Dunkel')).getByRole('radio', { name: 'Wie das Gerät' }).click();
   expect(await background()).toBe(light);
   await open(page, '/');
   await page.setViewportSize({ width: 1000, height: 800 });

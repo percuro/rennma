@@ -8,7 +8,7 @@ import { useSession } from '../hooks/useSession';
 import { useT } from '../i18n';
 import { AlertIcon, SyncIcon } from './Icons';
 
-const KEY_PAGE = '/profile#garmin';
+const KEY_PAGE = '/profile?open=garmin';
 
 function Notice({ children, action }: { children: ReactNode; action: string }) {
   return (

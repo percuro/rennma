@@ -47,7 +47,7 @@ describe('TodayPage', () => {
   it('explains the key on the first visit and leaves the empty panes out', () => {
     const html = page(NOT_CONNECTED, { last: null });
     expect(text(html)).toContain('Verbinde deine Uhr');
-    expect(html).toContain('href="/profile#garmin"');
+    expect(html).toContain('href="/profile?open=garmin"');
     expect(html).not.toContain('class="tiles"');
   });
 

@@ -66,13 +66,37 @@ export function AppLayout() {
     return (
       <>
         <SignedIn me={lastMe} />
-        <div className="overlay">
+        <LoginOverlay>
           {via ? <PassThrough notice={t.app.sessionExpired} /> : <LoginPage notice={t.app.sessionExpired} />}
-        </div>
+        </LoginOverlay>
       </>
     );
   }
   return <SignedOut via={via} />;
+}
+
+/**
+ * On top of everything, an open sheet included (hence a modal dialog, and none that Escape closes):
+ * what was typed there is still there after the login.
+ */
+function LoginOverlay({ children }: { children: ReactNode }) {
+  const t = useT();
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (!ref.current?.open) ref.current?.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className="overlay"
+      aria-label={t.app.sessionExpired}
+      onCancel={(event) => event.preventDefault()}
+      // Chrome closes it on the second Escape no matter what
+      onClose={(event) => event.currentTarget.showModal()}
+    >
+      {children}
+    </dialog>
+  );
 }
 
 /** Login, or the first-run setup while the instance has no account yet. */
@@ -117,6 +141,10 @@ function PassThrough({ notice }: { notice?: string }) {
 
 // Made of panes: these pages take the room of a wide window
 const BROAD = ['/', '/plan', '/plan/review', '/history', '/recovery', '/recovery/dna'];
+// Two columns of rows
+const WIDE = ['/profile', '/admin'];
+
+const roomFor = (pathname: string) => (BROAD.includes(pathname) ? 'content broad' : WIDE.includes(pathname) ? 'content wide' : 'content');
 
 function SignedIn({ me }: { me: Me }) {
   const t = useT();
@@ -140,7 +168,7 @@ function SignedIn({ me }: { me: Me }) {
       <OfflineBanner />
       {/* Screen readers hear the name of the page after a change of page */}
       <p id={ANNOUNCER_ID} className="sr-only" role="status" />
-      <main id="content" className={BROAD.includes(pathname) ? 'content broad' : 'content'} tabIndex={-1}>
+      <main id="content" className={roomFor(pathname)} tabIndex={-1}>
         <Outlet />
       </main>
     </SessionContext.Provider>

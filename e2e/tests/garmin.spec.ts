@@ -1,12 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
-import { confirmDialog, GARMIN, garminKey, inDays, joinByInvite, tellGarmin, withTraining } from './helpers';
+import { closeSheet, confirmDialog, GARMIN, garminKey, inDays, joinByInvite, openSetting, sheet, tellGarmin, withTraining } from './helpers';
 
 test.skip(!GARMIN, 'needs the stand-in for Garmin (e2e/local.sh)');
 
-const garminCard = (page: Page) => page.getByRole('region', { name: 'Garmin' });
-
 async function enterKey(page: Page, key: string, expires: string) {
-  const card = garminCard(page);
+  const card = sheet(page);
   await card.getByLabel('Schlüssel von Garmin').fill(key);
   await card.getByLabel('Läuft ab am').fill(expires);
   await card.getByRole('button', { name: 'Verbinden', exact: true }).click();
@@ -18,20 +16,22 @@ test('from the first visit to the first activities', async ({ browser, request }
   const { context, page } = await joinByInvite(browser, request, 'Robin');
   await expect(page.getByRole('heading', { name: 'Verbinde deine Uhr' })).toBeVisible();
   await page.getByRole('link', { name: 'Garmin verbinden' }).click();
-  await expect(garminCard(page)).toBeInViewport();
+  await expect(sheet(page).getByText('Verbinde deine Uhr')).toBeVisible();
 
   // A key Garmin does not know is not stored
   await enterKey(page, 'wrong-key-0000', inDays(100));
-  await expect(garminCard(page).getByRole('alert')).toContainText('nimmt diesen Schlüssel nicht an');
-  await expect(garminCard(page).getByText('verbunden')).toHaveCount(0);
+  await expect(sheet(page).getByRole('alert')).toContainText('nimmt diesen Schlüssel nicht an');
+  await expect(sheet(page).getByText('Deine Uhr ist verbunden')).toHaveCount(0);
 
   const key = garminKey('few');
   await enterKey(page, key, inDays(100));
-  await expect(garminCard(page).getByText('verbunden')).toBeVisible();
-  await expect(garminCard(page).getByText(`Schlüssel endet auf …${key.slice(-4)}`)).toBeVisible();
-  await expect(garminCard(page).getByText(/· abgeglichen \d\d:\d\d/)).toBeVisible({ timeout: 15_000 });
+  await expect(sheet(page).getByText('Deine Uhr ist verbunden')).toBeVisible();
+  await expect(sheet(page).getByText(`Schlüssel endet auf …${key.slice(-4)}`)).toBeVisible();
+  await expect(sheet(page).getByText(/· abgeglichen \d\d:\d\d/)).toBeVisible({ timeout: 15_000 });
 
   // Today and the list fill without a reload
+  await closeSheet(page);
+  await expect(page.getByRole('button', { name: /^Garmin Verbunden, Schlüssel gilt bis/ })).toBeVisible();
   await page.getByRole('link', { name: 'Heute' }).click();
   await expect(page.getByText('seit Montag', { exact: true })).toBeVisible();
   await expect(page.getByText('Laufen 0:40 h').first()).toBeAttached();
@@ -51,8 +51,9 @@ test('new activities come with "Jetzt abgleichen"; a failure is said and what is
   const { context, page } = await joinByInvite(browser, request, 'Noa');
   const key = garminKey('few');
   await page.goto('/profile');
+  await openSetting(page, 'Garmin Nicht verbunden');
   await enterKey(page, key, inDays(100));
-  await expect(garminCard(page).getByText('verbunden')).toBeVisible();
+  await expect(sheet(page).getByText('Deine Uhr ist verbunden')).toBeVisible();
   await page.goto('/history');
   await expect(page.locator('a[href^="/activities/"]').first()).toBeVisible({ timeout: 15_000 });
   const button = page.getByRole('button', { name: 'Jetzt abgleichen' });
@@ -74,22 +75,22 @@ test('new activities come with "Jetzt abgleichen"; a failure is said and what is
 
 test('a key that ends soon is announced; removing it keeps the activities', async ({ browser, request }) => {
   const { context, page } = await joinByInvite(browser, request, 'Kai');
-  await page.goto('/profile');
+  await page.goto('/profile?open=garmin');
   await enterKey(page, garminKey('few'), inDays(5));
-  await expect(garminCard(page).getByText('läuft in 5 Tagen ab')).toBeVisible();
+  await expect(sheet(page).getByText('läuft in 5 Tagen ab')).toBeVisible();
   await page.goto('/');
   await expect(page.getByText('läuft in 5 Tagen ab')).toBeVisible();
   await page.getByRole('link', { name: 'Erneuern' }).click();
 
-  await garminCard(page).getByRole('button', { name: 'Ablaufdatum ändern' }).click();
-  await garminCard(page).getByLabel('Läuft ab am').fill(inDays(300));
-  await garminCard(page).getByRole('button', { name: 'Speichern' }).click();
+  await sheet(page).getByRole('button', { name: 'Ablaufdatum ändern' }).click();
+  await sheet(page).getByLabel('Läuft ab am').fill(inDays(300));
+  await sheet(page).getByRole('button', { name: 'Speichern' }).click();
   await expect(page.getByText('läuft in 5 Tagen ab')).toHaveCount(0);
 
   await expect.poll(async () => ((await (await page.request.get('/api/v1/garmin')).json()) as { activities: number }).activities).toBeGreaterThan(0);
-  await garminCard(page).getByRole('button', { name: 'Entfernen' }).click();
-  await confirmDialog(page, 'Entfernen');
-  await expect(garminCard(page).getByLabel('Schlüssel von Garmin')).toBeVisible();
+  await sheet(page).getByRole('button', { name: 'Schlüssel entfernen' }).click();
+  await confirmDialog(page, 'Schlüssel entfernen');
+  await expect(sheet(page).getByLabel('Schlüssel von Garmin')).toBeVisible();
   await page.goto('/');
   await expect(page.getByText('Garmin ist nicht verbunden.')).toBeVisible();
   await expect(page.getByText('seit Montag', { exact: true })).toBeVisible();

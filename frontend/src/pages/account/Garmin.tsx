@@ -1,66 +1,50 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { apiFetch, errorText } from '../lib/api';
-import { addDays } from '../lib/dates';
-import type { Garmin } from '../lib/types';
-import { GARMIN_KEY, useGarmin } from '../hooks/useGarmin';
-import { useFormat } from '../hooks/useFormat';
-import { useSession } from '../hooks/useSession';
-import { useFeedback } from '../components/feedback-context';
-import { SyncLine } from '../components/GarminState';
-import { queryState } from '../components/queryState';
-import { useT } from '../i18n';
+import { apiFetch, errorText } from '../../lib/api';
+import { addDays } from '../../lib/dates';
+import type { Garmin } from '../../lib/types';
+import { GARMIN_KEY } from '../../hooks/useGarmin';
+import { useFormat } from '../../hooks/useFormat';
+import { useSession } from '../../hooks/useSession';
+import { useFeedback } from '../../components/feedback-context';
+import { CalendarIcon, KeyIcon, TrashIcon } from '../../components/Icons';
+import { SettingRow } from '../../components/SettingRow';
+import { SyncLine } from '../../components/GarminState';
+import { useT } from '../../i18n';
 
 /** Garmin gives a key for a year at most (backend: MAX_KEY_DAYS) */
 const KEY_DAYS = 366;
 
-/** Profile → Garmin: the person's own key with the day it ends. The key itself is never shown again. */
-export function GarminSection() {
-  const t = useT();
-  const g = t.garmin;
+/** The person's own key with the day it ends. The key itself is never shown again. */
+export function GarminDetails({ garmin }: { garmin: Garmin }) {
+  const g = useT().garmin;
   const f = useFormat();
-  const garmin = useGarmin();
-  const { hash } = useLocation();
-  const section = useRef<HTMLElement>(null);
-  const [open, setOpen] = useState<'key' | 'date' | null>(null);
-  // Reached from a notice on another page
-  useEffect(() => {
-    if (hash === '#garmin') section.current?.scrollIntoView();
-  }, [hash]);
-  const data = garmin.data;
-  const connected = !!data && data.state !== 'none';
+  const spent = garmin.state === 'expired' || garmin.state === 'refused';
+  // A key that no longer works: nothing else to do here than to enter a new one
+  const [open, setOpen] = useState<'key' | 'date' | null>(spent ? 'key' : null);
+  if (garmin.state === 'none') {
+    return (
+      <>
+        {garmin.activities > 0 && <p className="subtle small">{g.keepsData(garmin.activities)}</p>}
+        <KeyForm />
+      </>
+    );
+  }
   return (
-    <section className="card garmin" id="garmin" ref={section} aria-labelledby="garmin-title">
-      <div className="top">
-        <h2 id="garmin-title">{g.title}</h2>
-        {data?.state === 'ok' && <span className="badge ok">{g.connected}</span>}
-      </div>
-      {queryState([garmin], !!data)}
-      {data && !connected && (
-        <>
-          <p>{g.connectText}</p>
-          {data.activities > 0 && <p className="subtle small">{g.keepsData(data.activities)}</p>}
-          <KeyForm />
-        </>
+    <>
+      <State garmin={garmin} />
+      {garmin.hint && garmin.expires_on && <p>{g.endsWith(garmin.hint, f.date(garmin.expires_on))}</p>}
+      <SyncLine />
+      {open === 'key' && <KeyForm onClose={() => setOpen(null)} />}
+      {open === 'date' && <DateForm garmin={garmin} onClose={() => setOpen(null)} />}
+      {open === null && (
+        <ul className="group">
+          <SettingRow icon={<KeyIcon />} title={g.replace} value={g.replaceHint} onAct={() => setOpen('key')} />
+          <SettingRow icon={<CalendarIcon />} title={g.changeDate} onAct={() => setOpen('date')} />
+          <RemoveKey />
+        </ul>
       )}
-      {data && connected && (
-        <>
-          <State garmin={data} />
-          {data.hint && data.expires_on && <p>{g.endsWith(data.hint, f.date(data.expires_on))}</p>}
-          <SyncLine />
-          {open === 'key' && <KeyForm onClose={() => setOpen(null)} />}
-          {open === 'date' && <DateForm garmin={data} onClose={() => setOpen(null)} />}
-          {open === null && (
-            <div className="button-row">
-              <button type="button" className={data.state === 'ok' ? 'button' : 'button primary'} onClick={() => setOpen('key')}>{g.replace}</button>
-              <button type="button" className="button" onClick={() => setOpen('date')}>{g.changeDate}</button>
-              <RemoveKey />
-            </div>
-          )}
-        </>
-      )}
-    </section>
+    </>
   );
 }
 
@@ -102,7 +86,7 @@ function KeyForm({ onClose }: { onClose?: () => void }) {
     save.mutate({ key: key.trim(), expires_on: expires });
   };
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="aside form" onSubmit={submit}>
       <p className="subtle small m-0">
         {g.howTo} <a href="https://connect.garmin.com/" target="_blank" rel="noreferrer">{g.openGarmin}</a>
       </p>
@@ -133,7 +117,7 @@ function DateForm({ garmin, onClose }: { garmin: Garmin; onClose: () => void }) 
     save.mutate({ key: null, expires_on: expires });
   };
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="aside form" onSubmit={submit}>
       <ExpiryField value={expires} onChange={setExpires} />
       {save.isError && <p className="error m-0" role="alert">{errorText(save.error)}</p>}
       <div className="button-row">
@@ -165,14 +149,10 @@ function RemoveKey() {
       void queryClient.invalidateQueries({ queryKey: GARMIN_KEY });
       toast(g.removed);
     },
+    onError: (error) => toast(errorText(error)),
   });
-  const onRemove = async () => {
-    if (await confirm(g.removeConfirm, { confirmLabel: g.remove })) remove.mutate();
+  const ask = async () => {
+    if (await confirm(g.removeConfirm, { confirmLabel: g.remove, danger: true })) remove.mutate();
   };
-  return (
-    <>
-      <button type="button" className="button quiet" onClick={onRemove} disabled={remove.isPending}>{g.remove}</button>
-      {remove.isError && <p className="error" role="alert">{errorText(remove.error)}</p>}
-    </>
-  );
+  return <SettingRow icon={<TrashIcon />} title={g.remove} danger onAct={() => void ask()} disabled={remove.isPending} />;
 }
