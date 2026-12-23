@@ -20,7 +20,8 @@ Dockerfile  single image: builds the frontend, serves it and the API (/api) with
 | `watch/`, `spike/` | Groundwork for the watch and the probe that recorded Garmin's answers; the app uses neither |
 | `backend/app/services/overview_service.py`, `intensity.py`, `token_service.py`, `app/api/contract.py` | What other apps read with a key, the keys, and the check that this part of the API stays as it is (see [api.md](api.md)) |
 | `backend/app/errors.py` | `AppError`: every intended error has a stable `code` and `params` |
-| `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage`, `HistoryPage`, `ActivityPage`, `RecoveryPage`, `GarminSection` (in the profile) and the pages for accounts |
+| `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage` with its steps in `setup/`, `ReviewPage`, `HistoryPage`, `GalaxyPage`, `ActivityPage`, `RecoveryPage`, `DnaPage`, `GarminSection` (in the profile) and the pages for accounts |
+| `frontend/src/galaxy/` | The training galaxy: `space.ts` puts every workout in its place (pure), `painter.ts` and `galaxy.ts` draw and turn it (WebGL). The same files as in vorzimma, except for the views |
 | `frontend/src/components/Columns.tsx`, `series.ts` | The column charts and the fixed colour of each group |
 | `e2e/stubs/garmin.py` | A stand-in for Garmin in the end-to-end tests (standard library only) |
 | `frontend/src/i18n/de.ts`, `en.ts` | All interface texts, including those for error codes |
@@ -107,6 +108,7 @@ What the specs in `e2e/tests/` cover:
 | `garmin` | entering a key (a wrong one, too), the import, *Sync now*, Garmin down, a key that ends soon, removing it, the spans of the history, older pages, an old activity without zones, a second person who sees none of it |
 | `mail` | messages, against an instance that writes them to a directory (see above) |
 | `plan` | from the goal to a week, moving, leaving out, ticking off, making it anew, the feed for a calendar, a workout file; the readiness and the nights, also of a watch Garmin is still learning |
+| `galaxy` | from the history into the galaxy, filters, the time, a star, its workout and back to the same star, the list, without any training |
 | `keys` | a key for another app: what it reads, what it cannot, revoking |
 | `accounts`, `settings`, `oidc` | accounts and invitations, the language, the administration tabs, login through a provider |
 | `design`, `accessibility` | axe on every page and dialog in both schemes, 320 px, chart labels that would collide, focus and titles |

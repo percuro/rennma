@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import type { Activity } from '../lib/types';
 import type { Format } from '../lib/format';
+import { GALAXY_PATH } from '../lib/galaxyAddress';
 import { distance, duration, kindName, speed } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useActivity } from '../hooks/useTraining';
@@ -23,7 +24,7 @@ function Detail({ id }: { id: number }) {
   const from = state?.from ?? '/history';
   return (
     <>
-      <Link className="back" to={from} viewTransition><ChevronLeftIcon />{from === '/' ? t.nav.today : t.nav.history}</Link>
+      <Link className="back" to={from} viewTransition><ChevronLeftIcon />{from === '/' ? t.nav.today : from.startsWith(GALAXY_PATH) ? t.galaxy.title : t.nav.history}</Link>
       {queryState([activity], !!activity.data)}
       {activity.data && <Session activity={activity.data} />}
     </>

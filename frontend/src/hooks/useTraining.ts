@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
-import type { Activity, ActivityPage, History, Span, Today } from '../lib/types';
+import type { Activity, ActivityPage, History, Span, Today, Workouts } from '../lib/types';
 
 /** Everything that changes with a sync starts with this key. */
 export const TRAINING_KEY = ['training'] as const;
@@ -27,6 +27,16 @@ export function useActivities() {
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.next_before,
     staleTime: STALE,
+  });
+}
+
+/** All of them in a few numbers, for the galaxy. */
+export function useWorkouts() {
+  return useQuery({
+    queryKey: [...TRAINING_KEY, 'workouts'],
+    queryFn: () => apiFetch<Workouts>('/v1/overview/workouts'),
+    // Years of workouts, of which at most one is new; a sync asks for them again
+    staleTime: 10 * 60_000,
   });
 }
 

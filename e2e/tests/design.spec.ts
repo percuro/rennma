@@ -15,7 +15,7 @@ async function pagesOf(page: Page) {
   const ride = first.activities.find((entry) => entry.type_key === 'indoor_cycling')!;
   return [
     ...pages, `/activities/${ride.id}`, `/activities/${last.activities.at(-1)!.id}`,
-    '/plan', `/plan/sessions/${session}`, '/plan/setup', '/plan/review', '/recovery', '/recovery/dna', '/recovery/dna?span=12w',
+    '/plan', `/plan/sessions/${session}`, '/plan/setup', '/plan/review', '/recovery', '/recovery/dna', '/recovery/dna?span=12w', '/history/galaxy',
     '/plan/setup/goal', '/plan/setup/means', '/plan/setup/time', '/plan/setup/thresholds',
   ];
 }

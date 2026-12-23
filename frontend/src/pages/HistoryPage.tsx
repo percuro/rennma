@@ -1,17 +1,22 @@
-import { useSearchParams } from 'react-router-dom';
+import { Suspense } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import type { Bucket, History, Span } from '../lib/types';
 import { errorText } from '../lib/api';
+import { GALAXY_PATH } from '../lib/galaxyAddress';
 import { weekNumber } from '../lib/dates';
 import { distance, hours } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useSession } from '../hooks/useSession';
-import { useActivities, useHistory } from '../hooks/useTraining';
+import { useActivities, useHistory, useWorkouts } from '../hooks/useTraining';
 import { useT } from '../i18n';
 import { Columns, Legend } from '../components/Columns';
 import { partsInWords } from '../components/chart-words';
 import { GarminNotice, SyncLine } from '../components/GarminState';
 import { queryState } from '../components/queryState';
+import { ChevronRightIcon } from '../components/Icons';
 import { ActivityLine, SportMark } from '../components/Sport';
+import { MiniSky } from '../galaxy/lazyMini';
+import '../styles/galaxy.css';
 
 const SPANS: Span[] = ['4w', '12w', 'year'];
 
@@ -20,6 +25,7 @@ export function HistoryPage() {
   const [params, setParams] = useSearchParams();
   const span = SPANS.find((entry) => entry === params.get('span')) ?? '4w';
   const history = useHistory(span);
+  const workouts = useWorkouts().data?.workouts;
   return (
     <>
       <div className="page-head"><h1>{t.history.title}</h1></div>
@@ -35,6 +41,13 @@ export function HistoryPage() {
       </div>
       {queryState([history], !!history.data)}
       {history.data && (history.data.count > 0 ? <Summary data={history.data} /> : <p className="subtle">{t.history.none}</p>)}
+      {/* There as soon as the sums are; its stars rise when all the years have come */}
+      {history.data && (history.data.count > 0 || !!workouts?.length) && (
+        <Link className="sky-link" to={GALAXY_PATH}>
+          <Suspense><MiniSky /></Suspense>
+          <span><span><strong>{t.galaxy.title}</strong> <small>{t.galaxy.enter}</small></span><ChevronRightIcon /></span>
+        </Link>
+      )}
       <Activities />
     </>
   );

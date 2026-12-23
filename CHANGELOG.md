@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-rc.3 (not released)
+
+- **A plan without a race:** base, threshold, VO₂max, keeping form or coming back, for a sport (triathlon too) over 4, 8, 12 or 16 weeks or until further notice; then it renews itself every twelve weeks until a race is entered. The app suggests a focus from your last weeks and says why. The last week is an easier one.
+- **Races along the way:** as many as you like, in another sport too, with or without a main race. A few easier days before, the race counts as a hard session with its load, easy days after; the build goes on. Plans with a main race and no others stay as they were.
+- **Setting up the plan in steps** instead of one long form: every row says what is set, and is changed on a page of its own.
+- **Weekly review:** planned and done side by side, by day and sport, with what stands out.
+- **Training DNA:** load and recovery as two strands, a rung for every day, over four or twelve weeks. A day without values stays a gap.
+- **Training galaxy** on the history page, as in vorzimma: every workout a star. A star opens its workout, and the way back leads to the same star.
+- The rule book is version 1.2; what is only a habit and not a finding is still marked as one. See [docs/trainingsplanung-quellen.md](docs/trainingsplanung-quellen.md).
+- Migration 0005 runs at the start; it only adds.
+
 ## 0.1.0-rc.2 (not released)
 
 - **Look:** the shared design language v8: panes of glass in a light and a dark scheme, *Today* made of tiles that open their details. The appearance (like the device, light, dark) is chosen in the profile, for this device.

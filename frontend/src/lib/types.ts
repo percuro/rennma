@@ -178,6 +178,24 @@ export interface Activity extends ActivityRow {
   reps: number | null;
 }
 
+/** A workout in a few numbers, for the galaxy */
+export interface Workout {
+  id: number;
+  date: string;
+  sport: SportGroup;
+  minutes: number;
+  km: number | null;
+  /** From easy (0) to very hard (4); null without a heart rate */
+  intensity: number | null;
+  load: number | null;
+}
+
+export interface Workouts {
+  today: string;
+  /** Oldest first */
+  workouts: Workout[];
+}
+
 export interface ActivityPage {
   activities: ActivityRow[];
   next_before: string | null;
