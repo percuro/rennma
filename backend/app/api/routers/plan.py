@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import require_user
-from app.api.dependencies.clock import Clock, get_clock
+from app.api.dependencies.clock import Clock, get_clock, get_today
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.plan import (
@@ -21,6 +21,8 @@ from app.schemas.plan import (
     SessionRead,
     WeekMake,
 )
+from app.schemas.review import ReviewRead
+from app.services.plan_review import PlanReview
 from app.services.plan_service import PlanService
 
 router = APIRouter()
@@ -91,6 +93,17 @@ def remove_race(race_id: int, service: PlanService = Depends(get_service)):
 @router.put("/profile", response_model=PlanSetup)
 def set_profile(data: ProfileWrite, lang: Lang = "de", service: PlanService = Depends(get_service)):
     return service.set_profile(data, lang)
+
+
+@router.get("/review", response_model=ReviewRead)
+def read_review(
+    week: date | None = Query(default=None, description="Any day of it; the running week by default"),
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+    today: date = Depends(get_today),
+):
+    """What was planned against what was done in a week, and the seven before it."""
+    return PlanReview(db, user.id, today).read(week)
 
 
 @router.post("/weeks", response_model=PlanRead)

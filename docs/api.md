@@ -38,7 +38,7 @@ It answers for today in the instance's time zone (`DEFAULT_TIMEZONE`), or with `
 }
 ```
 
-- `sport` is one of `swim`, `bike`, `run` (with trail running and cross-country skiing), `strength`, `other`; `kind` one of `easy`, `long`, `threshold`, `intervals`, `strength`.
+- `sport` is one of `swim`, `bike`, `run` (with trail running and cross-country skiing), `strength`, `other`; `kind` one of `easy`, `long`, `threshold`, `intervals`, `strength`, `race`. A race of several sports has the sport `other`.
 - `planned`: the sessions of the plan on that day. `done` is true once an activity of the same sport on that day was matched with it, or the person ticked it off. Skipped sessions are left out.
 - `done`: the activities of that day. `started_at` is the time on the clock of the place, without a zone.
 - `week`: Monday to Sunday of the asked day. `minutes_planned` is `null` without a plan for that week.

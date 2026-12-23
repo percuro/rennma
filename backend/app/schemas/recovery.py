@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.activities import SportGroup
 from app.schemas.overview import Level
 from app.schemas.plan import SessionRow
 
@@ -65,3 +66,30 @@ class RecoveryRead(BaseModel):
     hrv: HrvRead
     # Seven days, today last
     days: list[DayRead]
+
+
+DnaSpan = Literal["4w", "12w"]
+
+
+class DnaDay(BaseModel):
+    """One rung: null is a gap, never a zero."""
+
+    day: date
+    # Garmin's, added up; 0 = nothing trained, null = not known
+    load: int | None
+    minutes: int
+    # Sport of the longest activity
+    group: SportGroup | None
+    # Of this night, in milliseconds
+    hrv: int | None
+    # Mean of the week up to this night within the person's own range: 0 its middle, -1 and 1 its ends
+    hrv_place: float | None
+    sleep_seconds: int | None
+    sleep_score: int | None
+
+
+class DnaRead(BaseModel):
+    today: date
+    span: DnaSpan
+    # The oldest first, today last
+    days: list[DnaDay]
