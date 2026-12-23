@@ -4,7 +4,7 @@
 
 A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key, plans your weeks towards a goal by fixed, documented rules, and shows what you did.
 
-> Status: **0.1.0-rc.2**, not released yet.
+> Status: **0.1.0-rc.3**, not released yet.
 
 ## What it does
 
