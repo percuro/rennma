@@ -25,6 +25,8 @@ async function openGalaxy(page: Page) {
 }
 
 test('from the history into the galaxy and back', async ({ page }) => {
+  // The first drawing of a fresh WebKit without a graphics card takes up to half a minute
+  test.slow();
   await withTraining(page.request);
   await page.goto('/history');
   const entry = page.getByRole('link', { name: /Trainings-Galaxie/ });
@@ -88,7 +90,8 @@ test('filters, the time, a star, its training and back to the same star', async 
   await expect(page).toHaveURL(address);
   await expect(training).toHaveAttribute('href', chosen);
 
-  // It stands in the middle: a tap there finds it again
+  // It stands in the middle: a tap there finds it again. The focus is on the page, not in the sky
+  await expect(page.locator('.gx-tags circle')).toHaveAttribute('cx', /\d/);
   await page.keyboard.press('Escape');
   await expect(card).toBeHidden();
   await expect(page).toHaveURL('/history/galaxy');
