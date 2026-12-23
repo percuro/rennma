@@ -1,0 +1,310 @@
+{
+ "title": "Triathlon, 12 Wochen Schwelle",
+ "rules": "1.2",
+ "weeks": [
+  {
+   "start": "2026-12-21",
+   "phase": "general",
+   "minutes": 300,
+   "recovery": false,
+   "means": {
+    "bike": 88,
+    "run": 68,
+    "swim": 60,
+    "xc_skate": 84
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 60 3x10",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 85",
+    "Wed run easy 40",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 90 indoor"
+   ]
+  },
+  {
+   "start": "2026-12-28",
+   "phase": "general",
+   "minutes": 309,
+   "recovery": false,
+   "means": {
+    "bike": 90,
+    "run": 70,
+    "swim": 62,
+    "xc_skate": 87
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 60 3x10",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 85",
+    "Wed run easy 40",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 90 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-04",
+   "phase": "general",
+   "minutes": 316,
+   "recovery": false,
+   "means": {
+    "bike": 92,
+    "run": 72,
+    "swim": 63,
+    "xc_skate": 89
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x8",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 90",
+    "Wed run easy 40",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 90 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-11",
+   "phase": "general",
+   "minutes": 236,
+   "recovery": true,
+   "means": {
+    "bike": 69,
+    "run": 60,
+    "swim": 47,
+    "xc_skate": 60
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 45 2x12",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 60",
+    "Wed run easy 30",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 70 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-18",
+   "phase": "general",
+   "minutes": 315,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 63,
+    "xc_skate": 76
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x8",
+    "Mon strength strength 40",
+    "Tue run long 44",
+    "Wed run easy 35",
+    "Thu bike threshold 100 4x8 indoor",
+    "Sat xc_skate long 75"
+   ]
+  },
+  {
+   "start": "2027-01-25",
+   "phase": "general",
+   "minutes": 315,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 63,
+    "xc_skate": 76
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x8",
+    "Mon strength strength 40",
+    "Tue run easy 45",
+    "Wed run easy 30",
+    "Thu bike threshold 100 4x8 indoor",
+    "Sat xc_skate long 75"
+   ]
+  },
+  {
+   "start": "2027-02-01",
+   "phase": "general",
+   "minutes": 315,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 63,
+    "xc_skate": 76
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x9",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 75",
+    "Wed run easy 30",
+    "Thu run threshold 45 2x8",
+    "Sat bike long 100 indoor"
+   ]
+  },
+  {
+   "start": "2027-02-08",
+   "phase": "general",
+   "minutes": 236,
+   "recovery": true,
+   "means": {
+    "bike": 74,
+    "run": 60,
+    "swim": 47,
+    "xc_skate": 55
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 45 2x12",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 55",
+    "Wed run easy 30",
+    "Thu bike threshold 75 2x12 indoor",
+    "Sat run easy 30"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "phase": "general",
+   "minutes": 315,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 63,
+    "xc_skate": 76
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x8",
+    "Mon strength strength 40",
+    "Tue run easy 45",
+    "Wed run easy 30",
+    "Thu bike threshold 100 4x8 indoor",
+    "Sat xc_skate long 75"
+   ]
+  },
+  {
+   "start": "2027-02-22",
+   "phase": "general",
+   "minutes": 315,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 63,
+    "xc_skate": 76
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x8",
+    "Mon strength strength 40",
+    "Tue run easy 45",
+    "Wed run easy 30",
+    "Thu bike threshold 100 4x8 indoor",
+    "Sat xc_skate long 75"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "phase": "general",
+   "minutes": 315,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 63,
+    "xc_skate": 76
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x9",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 75",
+    "Wed run easy 30",
+    "Thu run threshold 45 2x8",
+    "Sat bike long 100 indoor"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "general",
+   "minutes": 236,
+   "recovery": true,
+   "means": {
+    "bike": 74,
+    "run": 60,
+    "swim": 47,
+    "xc_skate": 55
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 45 2x12",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 55",
+    "Wed run easy 30",
+    "Thu bike threshold 75 2x12 indoor",
+    "Sat run easy 30"
+   ]
+  }
+ ]
+}

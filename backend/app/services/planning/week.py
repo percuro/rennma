@@ -3,11 +3,28 @@
 from __future__ import annotations
 
 import math
+from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import timedelta
 from itertools import combinations
 
-from .model import RUN_LIKE, Discipline, History, Kind, Modality, Phase, Profile, Session, WeekFrame, WeekPlan, Zones
+from . import races as side_races
+from .model import (
+    RUN_LIKE,
+    Discipline,
+    History,
+    Kind,
+    Modality,
+    Phase,
+    Profile,
+    Session,
+    SideRace,
+    WeekFrame,
+    WeekPlan,
+    Zones,
+)
+from .races import RaceWeek
 from .rules import Rules
 
 _NO_LIMIT = 10**9
@@ -33,12 +50,21 @@ class _Draft:
         return self.kind in (Kind.THRESHOLD, Kind.INTERVALS)
 
 
-def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: History | None = None) -> WeekPlan:
+def build_week(
+    frame: WeekFrame,
+    profile: Profile,
+    rules: Rules,
+    history: History | None = None,
+    races: Sequence[SideRace] = (),
+) -> WeekPlan:
     """The sessions of one week.
 
     history tells what was really done: the longest run of the last 30 days limits every run, and
     the hours of the last weeks limit this one. Without history the planner is careful with runs
     and takes the frame's hours as they are.
+
+    races: the side races of the season, also those of the weeks beside this one. The race is a hard
+    session of its week, the days around it get lighter; without one near, nothing changes.
     """
     history = history or History()
     sess = rules["sessions"]
@@ -53,11 +79,23 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
         progression = rules["progression"]
         most = max(history.recent_week_hours) * 60 * (1 + progression["max_weekly_increase"])
         # After weeks with little or nothing the way back starts at a share of the planned week, not at nothing
-        most = max(most, progression["restart_share"] * frame.minutes)
+        most = max(most, (frame.restart_share or progression["restart_share"]) * frame.minutes)
         if frame.minutes > most:
             allocation = {d: {m: v * most / frame.minutes for m, v in by.items()} for d, by in allocation.items()}
             notes.append("scaled_to_history")
     total = sum(sum(by.values()) for by in allocation.values())
+
+    low_volume = total / factor / 60 < rules["hard_days"]["low_volume_below_hours"]
+    long_scale = scale
+    raced = side_races.around(frame.start, races, rules)
+    near = raced.near
+    if raced:
+        allocation = side_races.make_room(allocation, profile.days, raced)
+        total = sum(sum(by.values()) for by in allocation.values())
+        # Easy and hard sessions may be shorter then, a long one is long or is none
+        long_scale, scale = 1.0, min(scale, sess["shortest_scale"])
+        notes += [f"side_race_{side}" for side in ("before", "after") if getattr(raced, side)]
+    race_sessions = side_races.sessions(raced, frame.start, profile, rules)
 
     left: dict[Modality, float] = {}
     for by in allocation.values():
@@ -72,9 +110,13 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
     if race_weekday is not None:
         # Nothing on race day or after it, and the day before stays free
         days = [d for d in days if d < race_weekday - 1]
+    days = [d for d in days if d not in raced.days and near.get(d, 1) > 0]
     if not days or total <= 0:
-        return WeekPlan(frame=frame, sessions=(), notes=tuple(notes))
+        return WeekPlan(frame=frame, sessions=tuple(race_sessions), notes=tuple(notes))
     long_day = profile.long_day if profile.long_day in days else days[-1]
+    # A long session needs its usual day: with a race on it or near it there is none this week
+    usual_long_day = not raced or (profile.long_day in days and profile.long_day not in near)
+    long_week = frame.race_day is None and not frame.gentle and usual_long_day
 
     run_cap = _NO_LIMIT
     if RUN_LIKE & left.keys():
@@ -105,7 +147,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
     run_goal = bool({Discipline.RUN, Discipline.TRAIL} & allocation.keys())
     # The means that should keep room for a long session: the own means of every discipline that is large enough
     long_means: set[Modality] = set()
-    if frame.race_day is None:
+    if long_week:
         for discipline, by in allocation.items():
             own = [m for m in by if rules.transfer_class(discipline, m) == "specific" and rules.modality(m)["long_cap"]]
             if own and sum(by.values()) >= sess["long_min_weight"] * total:
@@ -127,7 +169,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
             still = max(0, rules["run"]["min_sessions"] - runs - (1 if new else 0))
             back = still * rules.modality(modality)["min"] * scale
         if keep_long and modality in long_means and not any(x.modality is modality for x in longs):
-            back = max(back, sess["long_min"] * scale)
+            back = max(back, sess["long_min"] * long_scale)
         return max(0.0, left[modality] - back)
 
     def lend(discipline: Discipline, modality: Modality, need: float) -> None:
@@ -154,22 +196,38 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
 
     # ---- hard sessions ----
     hard = rules["hard_days"]
-    hard_max = hard["max_low_volume"] if total / factor / 60 < hard["low_volume_below_hours"] else hard["max_default"]
+    hard_max = hard["max_low_volume"] if low_volume else hard["max_default"]
     per_day = 1 if len(allocation) == 1 else sess["max_per_day"]
+    if frame.hard_limit is not None:
+        hard_max = min(hard_max, frame.hard_limit[0 if low_volume else 1])
+        per_day = 1 if low_volume else per_day
+    # A race takes the place of a hard day
+    hard_max = max(0, hard_max - len(raced.here))
     # What the days cannot hold (a sport once a day, a run no longer than its limit) will not be done:
     # the hard work is measured against the rest, so that the week does not become harder than planned
     holds = {m: len(days) * upper(m, "easy_max") + max(0.0, upper(m, "long_cap") - upper(m, "easy_max")) for m in left}
     doable = total - sum(max(0.0, left[m] - holds[m]) for m in left)
     high_total, mid_total = doable * frame.tid.high, doable * frame.tid.mid
+    if raced.here:
+        # Measured over the whole week, the race counts like one full hard session
+        ran = [s.zones for s in race_sessions]
+        high_total = (doable + raced.minutes) * frame.tid.high - sum(min(z.high, sess["max_high_work"]) for z in ran)
+        mid_total = (doable + raced.minutes) * frame.tid.mid - sum(min(z.mid, sess["max_mid_work"]) for z in ran)
+        high_total, mid_total = max(0.0, high_total), max(0.0, mid_total)
     # As many sessions as a full week would have; a few minutes over the most a session holds do not make another one
     high_full, mid_full = high_total / factor, mid_total / factor
     n_high = math.ceil(high_full / sess["max_high_work"] - 0.1) if high_full >= sess["min_high_work"] else 0
     n_mid = math.ceil(mid_full / sess["max_mid_work"] - 0.1) if mid_full >= sess["min_mid_work"] else 0
+    if frame.hard_limit is not None and not (n_high and n_mid):
+        # A focus on one kind of hard work wants it that often, in shorter sessions if need be
+        n_high = n_high and max(n_high, min(hard_max, int(high_full / sess["min_high_work"])))
+        n_mid = n_mid and max(n_mid, min(hard_max, int(mid_full / sess["min_mid_work"])))
 
     # Sunday is never hard when Monday is a training day: no two hard days in a row across weeks
     candidates = [d for d in days if not (d == 6 and 0 in profile.days)]
     if race_weekday is not None:
         candidates = [d for d in candidates if d != race_weekday - 1]
+    candidates = [d for d in candidates if d not in near]
     # One hard session a day as long as the days allow; two only when there are more sessions than hard days
     hard_days = _pick_hard_days(candidates, long_day, min(hard_max, n_high + n_mid), n_high + n_mid, per_day)
     slots = len(hard_days) * per_day
@@ -183,7 +241,8 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
         options = [(h, m) for h in range(n_high + 1) for m in range(n_mid + 1) if h + m <= slots]
         both = n_high > 0 and n_mid > 0 and slots >= 2
         n_high, n_mid = min(options, key=lambda o: (both and 0 in o, lost(o), -(o[0] + o[1]), -o[0]))
-        notes.append("hard_capped")
+        if frame.focus is None and not raced:
+            notes.append("hard_capped")
 
     wanted = []
     for i in range(max(n_high, n_mid)):
@@ -257,7 +316,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
                 left[modality] = 0.0
 
     # ---- long sessions ----
-    if frame.race_day is None:
+    if long_week:
         for discipline, by in sorted(allocation.items(), key=lambda item: -sum(item[1].values())):
             if discipline is Discipline.SWIM or sum(by.values()) < sess["long_min_weight"] * total:
                 continue
@@ -266,12 +325,12 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
             if any(x.modality is modality for x in longs) or full(modality):
                 continue
             info, limit = rules.modality(modality), upper(modality, "long_cap")
-            minutes = min(max(sess["long_share"] * by[modality], sess["long_min"] * scale), limit, spare(modality))
+            minutes = min(max(sess["long_share"] * by[modality], sess["long_min"] * long_scale), limit, spare(modality))
             remains = spare(modality) - minutes
             if 0 < remains < info["min"] * scale and minutes + remains <= limit:
                 # What would be left is too short for a session of its own
                 minutes += remains
-            if minutes < min(sess["long_min"] * scale, limit) or minutes < info["min"] * scale:
+            if minutes < min(sess["long_min"] * long_scale, limit) or minutes < info["min"] * scale:
                 continue
             draft = _Draft(modality, Kind.LONG, _round(minutes, sess, upper(modality, "long_cap")), discipline)
             left[modality] -= draft.minutes
@@ -309,10 +368,17 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
         if rest < 1:
             continue
         most = upper(modality, "easy_max")
+        if frame.gentle:
+            most = min(most, info["typical"])
+        # With nothing but lighter days, none of them carries more than its share
+        lightest = info["min"] * sess["shortest_scale"]
+        most = min(most, max(lightest, max(near.get(d, math.inf) for d in days) * info["typical"]))
         count = max(math.ceil(rest / most), round(rest / factor / info["typical"]), 1)
         # Fewer, longer sessions rather than ones below the shortest sensible length, unless a limit forbids longer
         while count > math.ceil(rest / most) and rest / count < info["min"] * scale:
             count -= 1
+        if raced:
+            count = min(count, max(1, math.floor(rest / lightest)))
         if modality in limits:
             there = sum(1 for x in drafts + longs + ([brick] if brick else []) if x.modality is modality)
             count = min(count, max(0, limits[modality] - there))
@@ -322,7 +388,8 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
             planned, count = 0.0, 0
         if rest - planned >= 1:
             absorb(modality, rest - planned, longs + easies + drafts)
-        if count > 1 and modality in RUN_LIKE and not any(x.modality in RUN_LIKE for x in longs):
+        even = frame.gentle or raced
+        if count > 1 and not even and modality in RUN_LIKE and not any(x.modality in RUN_LIKE for x in longs):
             # No long run this week: one run is as long as it may be, so that the longest run does not shrink
             first = min(most, max(planned / count, planned - (count - 1) * info["min"] * scale))
             easies.append(_Draft(modality, Kind.EASY, _round(first, sess, most), serves[modality]))
@@ -333,7 +400,9 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
     # A means that was to have a long session and got none: its longest easy one takes that place
     for modality in sorted(long_means - {x.modality for x in longs}, key=lambda m: m.value):
         ordinary = [
-            x for x in easies if x.modality is modality and x.minutes >= rules.modality(modality)["typical"] * scale
+            x
+            for x in easies
+            if x.modality is modality and x.minutes >= rules.modality(modality)["typical"] * long_scale
         ]
         if ordinary and frame.race_day is None and serves[modality] not in {x.discipline for x in longs}:
             longest = max(ordinary, key=lambda x: x.minutes)
@@ -344,7 +413,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
     # ---- days for long and easy sessions ----
     most_a_day = sess["max_per_day"]
     for i, draft in enumerate(sorted(longs, key=lambda x: -x.minutes)):
-        calm = [d for d in days if d not in hard_days and d != long_day]
+        calm = [d for d in days if d not in hard_days and d != long_day and d not in near]
         before = [d for d in calm if d == long_day - 1]
         # Not the day after a hard session of the same kind, and away from the other long session
         after_hard = {x.day + 1 for x in drafts if x.hard and x.modality is draft.modality and x.day is not None}
@@ -353,7 +422,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
             if i == 0
             else before + sorted(calm, key=lambda d: (load[d], d in after_hard, -abs(d - long_day)))
         )
-        order += sorted(days, key=lambda d: load[d])
+        order += sorted((d for d in days if d not in near), key=lambda d: load[d])
         day = next((d for d in order if load[d] < most_a_day and not _has(drafts, d, draft.modality)), None)
         if day is None:
             easies.append(_Draft(draft.modality, Kind.EASY, draft.minutes, draft.discipline))
@@ -366,6 +435,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
         rides = sorted(
             (x for x in drafts if x.modality is Modality.BIKE), key=lambda x: (x.kind is not Kind.LONG, not x.hard)
         )
+        rides = [x for x in rides if x.day not in near]
         return next((x.day for x in rides if load[x.day] < most_a_day and not _has(drafts, x.day, Modality.RUN)), None)
 
     def place_brick() -> bool:
@@ -387,22 +457,43 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
         free = [d for d in days if d not in hard_days and d != long_day and load[d] == 0]
         rest_day = after if after in free else (free[0] if free else None)
 
-    for draft in sorted(easies, key=lambda x: -x.minutes):
-        open_days = [d for d in days if d != rest_day and load[d] < most_a_day and not _has(drafts, d, draft.modality)]
+    def room_on(day: int) -> bool:
+        """One session on a day near a race, two on any other."""
+        return load[day] < (1 if day in near else most_a_day)
+
+    # Near a race there may be too few days: then every sport comes once before one comes twice
+    seen: Counter[Modality] = Counter()
+    turns: list[tuple[int, _Draft]] = []
+    for draft in easies:
+        turns.append((seen[draft.modality], draft))
+        seen[draft.modality] += 1 if raced else 0
+    for _, draft in sorted(turns, key=lambda t: (t[0], -t[1].minutes)):
+        open_days = [d for d in days if d != rest_day and room_on(d) and not _has(drafts, d, draft.modality)]
         if open_days:
             day = min(
-                open_days, key=lambda d: (load[d], d in hard_days, sum(x.minutes for x in drafts if x.day == d), d)
+                open_days,
+                key=lambda d: (
+                    load[d],
+                    1 - near.get(d, 1),
+                    d in hard_days,
+                    sum(x.minutes for x in drafts if x.day == d),
+                    d,
+                ),
             )
             draft.day = day
+            if day in near:
+                info = rules.modality(draft.modality)
+                short = max(near[day] * info["typical"], info["min"] * sess["shortest_scale"])
+                draft.minutes = min(draft.minutes, _round(short, sess, _NO_LIMIT))
             load[day] += 1
             drafts.append(draft)
             continue
         # No day left: lengthen sessions of the same means as far as their limits allow
-        absorb(draft.modality, draft.minutes, drafts)
+        absorb(draft.modality, draft.minutes, [x for x in drafts if x.day not in near])
 
     if brick is not None and brick.day is None and not place_brick():
         # No ride with room next to it: an ordinary short run on the emptiest day
-        open_days = [d for d in days if load[d] < most_a_day and not _has(drafts, d, Modality.RUN)]
+        open_days = [d for d in days if d not in near and room_on(d) and not _has(drafts, d, Modality.RUN)]
         if open_days:
             brick.day = min(open_days, key=lambda d: (d == rest_day, load[d], d))
             load[brick.day] += 1
@@ -410,8 +501,9 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
 
     # ---- strength ----
     strength_days: list[int] = []
-    allowed = [d for d in days if race_weekday is None or d != race_weekday - 1]
-    for _ in range(frame.strength_sessions):
+    allowed = [d for d in days if (race_weekday is None or d != race_weekday - 1) and d not in near]
+    # In a week with a race near, half of the ordinary days is enough for it
+    for _ in range(min(frame.strength_sessions, (len(allowed) + 1) // 2) if raced else frame.strength_sessions):
         free = [d for d in allowed if d not in strength_days]
         if not free:
             break
@@ -432,7 +524,7 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
             _Draft(Modality.STRENGTH, Kind.STRENGTH, rules["strength"]["minutes"], day=day, why=["strength_sessions"])
         )
 
-    _tag_downhill(drafts, frame, rules)
+    _tag_downhill([x for x in drafts if x.day not in near], frame, rules)
     # Less got into the week than planned: the hard work shrinks with it, so that the week does not become harder
     placed = sum(x.minutes for x in drafts if x.day is not None and x.kind is not Kind.STRENGTH)
     hard_sessions = sorted((x for x in drafts if x.hard), key=lambda x: -x.work)
@@ -444,15 +536,18 @@ def build_week(frame: WeekFrame, profile: Profile, rules: Rules, history: Histor
             reps = max(1, math.floor(x.reps * share))
             lacking[x.kind] += (x.reps - reps) * x.rep_minutes
             x.reps, x.work = reps, float(reps * x.rep_minutes)
-    notes += [f"hard_short:{kind.value}:{round(lack)}" for kind, lack in lacking.items() if lack >= 2]
+    if frame.focus is None and not raced:
+        # A focus or a race means fewer hard sessions on purpose
+        notes += [f"hard_short:{kind.value}:{round(lack)}" for kind, lack in lacking.items() if lack >= 2]
 
     # What a means was given and did not get into sessions: the days or a limit had no room for it
     for modality, minutes in granted.items():
         missing = minutes - sum(x.minutes for x in drafts if x.modality is modality and x.day is not None)
-        if missing >= 2 * sess["round_to"]:
+        if missing >= 2 * sess["round_to"] and not raced:
             notes.append(f"left_out:{modality.value}:{round(missing)}")
 
-    sessions = [_finish(x, frame, allocation, profile, rules) for x in drafts if x.day is not None]
+    sessions = [_finish(x, frame, allocation, profile, rules, raced) for x in drafts if x.day is not None]
+    sessions += race_sessions
     sessions.sort(key=lambda s: (s.day, not s.hard, s.kind is Kind.STRENGTH, s.modality.value))
     return WeekPlan(frame=frame, sessions=tuple(sessions), notes=tuple(notes))
 
@@ -575,13 +670,15 @@ def _finish(
     allocation: dict[Discipline, dict[Modality, float]],
     profile: Profile,
     rules: Rules,
+    raced: RaceWeek,
 ) -> Session:
     why = list(draft.why)
     zones = Zones()
     if draft.kind is not Kind.STRENGTH:
         minutes = int(draft.minutes)
         if draft.hard:
-            why += ["hard_days", "tid_presets", "session_shape"]
+            focus = [rules["focus"][frame.focus.value]["rule"]] if frame.focus else []
+            why += ["hard_days", *(focus or ["tid_presets"]), "session_shape"]
             if frame.phase in (Phase.SPECIFIC, Phase.TAPER):
                 why.append("tid_phase_shift")
             work = float(draft.work)
@@ -610,6 +707,10 @@ def _finish(
             why.append("taper_volume")
         if frame.recovery:
             why.append("progression_recovery_week")
+        if draft.day in raced.before:
+            why.append(rules["side_races"]["rule"])
+        if draft.day in raced.after:
+            why.append(rules["side_races"]["recovery_rule"])
     day = frame.start + timedelta(days=draft.day or 0)
     return Session(
         day=day,

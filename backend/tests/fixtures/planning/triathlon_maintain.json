@@ -1,0 +1,98 @@
+{
+ "title": "Triathlon, 4 Wochen Form halten",
+ "rules": "1.2",
+ "weeks": [
+  {
+   "start": "2026-12-21",
+   "phase": "general",
+   "minutes": 195,
+   "recovery": false,
+   "means": {
+    "bike": 88,
+    "run": 68,
+    "swim": 39
+   },
+   "frame_notes": [
+    "unused:xc_skate",
+    "unused:xc_classic"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 40 3x4",
+    "Mon strength strength 40",
+    "Tue run easy 40",
+    "Wed run easy 30",
+    "Thu bike intervals 90 4x4 indoor"
+   ]
+  },
+  {
+   "start": "2026-12-28",
+   "phase": "general",
+   "minutes": 195,
+   "recovery": false,
+   "means": {
+    "bike": 88,
+    "run": 68,
+    "swim": 39
+   },
+   "frame_notes": [
+    "unused:xc_skate",
+    "unused:xc_classic"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 40 3x4",
+    "Mon strength strength 40",
+    "Tue run easy 40",
+    "Wed run easy 30",
+    "Thu bike intervals 90 4x4 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-04",
+   "phase": "general",
+   "minutes": 195,
+   "recovery": false,
+   "means": {
+    "bike": 88,
+    "run": 68,
+    "swim": 39
+   },
+   "frame_notes": [
+    "unused:xc_skate",
+    "unused:xc_classic"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 40 3x4",
+    "Mon strength strength 40",
+    "Tue run easy 40",
+    "Wed run easy 30",
+    "Thu bike intervals 90 4x4 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-11",
+   "phase": "general",
+   "minutes": 146,
+   "recovery": true,
+   "means": {
+    "bike": 66,
+    "run": 51,
+    "swim": 29
+   },
+   "frame_notes": [
+    "unused:xc_skate",
+    "unused:xc_classic"
+   ],
+   "notes": [
+    "left_out:swim:29"
+   ],
+   "sessions": [
+    "Mon bike intervals 65 7x3 indoor",
+    "Mon strength strength 40",
+    "Sat run long 50"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,335 @@
+{
+ "title": "Triathlon ohne Rennen, 12 Wochen Grundlage, dazu drei Läufe",
+ "rules": "1.2",
+ "weeks": [
+  {
+   "start": "2026-12-21",
+   "phase": "general",
+   "minutes": 300,
+   "recovery": false,
+   "means": {
+    "bike": 88,
+    "run": 68,
+    "swim": 60,
+    "xc_skate": 84
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 60 3x10",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 85",
+    "Wed run easy 40",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 90 indoor"
+   ]
+  },
+  {
+   "start": "2026-12-28",
+   "phase": "general",
+   "minutes": 309,
+   "recovery": false,
+   "means": {
+    "bike": 90,
+    "run": 70,
+    "swim": 62,
+    "xc_skate": 87
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 60 3x10",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 85",
+    "Wed run easy 40",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 90 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-04",
+   "phase": "general",
+   "minutes": 316,
+   "recovery": false,
+   "means": {
+    "bike": 92,
+    "run": 72,
+    "swim": 63,
+    "xc_skate": 89
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 65 4x8",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 90",
+    "Wed run easy 40",
+    "Wed strength strength 40",
+    "Thu run easy 30",
+    "Sat bike long 90 indoor"
+   ]
+  },
+  {
+   "start": "2027-01-11",
+   "phase": "general",
+   "minutes": 236,
+   "recovery": true,
+   "means": {
+    "bike": 69,
+    "run": 60,
+    "swim": 47,
+    "xc_skate": 60
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [
+    "side_race_before"
+   ],
+   "sessions": [
+    "Mon bike easy 55 indoor",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 45",
+    "Wed run easy 45",
+    "Wed strength strength 40",
+    "Thu swim easy 35",
+    "Sun run race 30 (Winterlauf)"
+   ]
+  },
+  {
+   "start": "2027-01-18",
+   "phase": "general",
+   "minutes": 330,
+   "recovery": false,
+   "means": {
+    "bike": 97,
+    "run": 75,
+    "swim": 66,
+    "xc_classic": 46,
+    "xc_skate": 46
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "side_race_after"
+   ],
+   "sessions": [
+    "Mon run easy 30",
+    "Tue run easy 35",
+    "Wed swim threshold 60 3x10",
+    "Wed strength strength 40",
+    "Thu xc_skate easy 40",
+    "Sat bike long 85 indoor",
+    "Sat strength strength 40",
+    "Sun xc_classic easy 40"
+   ]
+  },
+  {
+   "start": "2027-01-25",
+   "phase": "general",
+   "minutes": 340,
+   "recovery": false,
+   "means": {
+    "bike": 99,
+    "run": 77,
+    "swim": 68,
+    "xc_classic": 48,
+    "xc_skate": 48
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 70 3x11",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 50",
+    "Wed xc_classic easy 50",
+    "Wed strength strength 40",
+    "Thu run easy 45",
+    "Sat bike long 100 indoor",
+    "Sun run easy 30"
+   ]
+  },
+  {
+   "start": "2027-02-01",
+   "phase": "general",
+   "minutes": 344,
+   "recovery": false,
+   "means": {
+    "bike": 101,
+    "run": 78,
+    "swim": 69,
+    "xc_classic": 48,
+    "xc_skate": 48
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim threshold 70 3x11",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 50",
+    "Wed xc_classic easy 50",
+    "Wed strength strength 40",
+    "Thu run easy 49",
+    "Sat bike long 100 indoor",
+    "Sun run easy 30"
+   ]
+  },
+  {
+   "start": "2027-02-08",
+   "phase": "general",
+   "minutes": 260,
+   "recovery": true,
+   "means": {
+    "bike": 76,
+    "run": 60,
+    "swim": 52,
+    "xc_skate": 72
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [
+    "side_race_before",
+    "side_race_after"
+   ],
+   "sessions": [
+    "Mon bike easy 50 indoor",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 45",
+    "Wed run easy 35",
+    "Thu swim easy 30",
+    "Sat run race 60 (Stadtlauf)"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "phase": "general",
+   "minutes": 359,
+   "recovery": false,
+   "means": {
+    "bike": 105,
+    "run": 82,
+    "swim": 72,
+    "xc_classic": 50,
+    "xc_skate": 50
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "side_race_after"
+   ],
+   "sessions": [
+    "Mon run easy 35",
+    "Tue bike easy 40 indoor",
+    "Wed bike threshold 55 3x11 indoor",
+    "Wed strength strength 40",
+    "Thu swim easy 65",
+    "Sat run easy 40",
+    "Sat xc_skate easy 45",
+    "Sat strength strength 40",
+    "Sun xc_classic easy 45"
+   ]
+  },
+  {
+   "start": "2027-02-22",
+   "phase": "general",
+   "minutes": 370,
+   "recovery": false,
+   "means": {
+    "bike": 108,
+    "run": 84,
+    "swim": 74,
+    "xc_classic": 52,
+    "xc_skate": 52
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [],
+   "sessions": [
+    "Mon swim intervals 40 6x3",
+    "Mon strength strength 40",
+    "Tue xc_skate easy 50",
+    "Wed xc_classic easy 50",
+    "Thu bike threshold 110 4x9 indoor",
+    "Thu strength strength 40",
+    "Sat run long 55",
+    "Sun run easy 30",
+    "Sun swim easy 35"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "phase": "general",
+   "minutes": 376,
+   "recovery": false,
+   "means": {
+    "bike": 110,
+    "run": 85,
+    "swim": 75,
+    "xc_classic": 53,
+    "xc_skate": 53
+   },
+   "frame_notes": [
+    "substituted"
+   ],
+   "notes": [
+    "side_race_before"
+   ],
+   "sessions": [
+    "Mon bike easy 65 indoor",
+    "Mon strength strength 40",
+    "Tue run easy 50",
+    "Tue xc_classic easy 30",
+    "Wed swim easy 35",
+    "Thu xc_skate easy 30",
+    "Sun run race 125 (Halbmarathon)"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "general",
+   "minutes": 280,
+   "recovery": true,
+   "means": {
+    "bike": 82,
+    "run": 64,
+    "swim": 56,
+    "xc_skate": 78
+   },
+   "frame_notes": [
+    "unused:xc_classic",
+    "substituted"
+   ],
+   "notes": [
+    "side_race_after"
+   ],
+   "sessions": [
+    "Wed run easy 30",
+    "Thu bike easy 50 indoor",
+    "Sat swim threshold 35 2x9",
+    "Sat strength strength 40",
+    "Sun xc_skate easy 50"
+   ]
+  }
+ ]
+}

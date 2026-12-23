@@ -25,6 +25,8 @@ _NAMES = {**text.MODALITIES, Modality.XC_CLASSIC: "Klassisch", Modality.XC_SKATE
 def short_title(session: Session) -> str:
     """For one line on a small round display: "Rad 3 × 10 min", "Laufen locker"."""
     name = _NAMES[session.modality]
+    if session.kind is Kind.RACE:
+        return "Rennen" if session.modality is Modality.OTHER else f"Rennen {name}"
     if session.reps:
         return f"{name} {session.reps} × {session.rep_minutes} min"
     return f"{name} {text.KINDS[session.kind]}" if session.kind in text.KINDS else name
@@ -60,7 +62,7 @@ def watch_feed(
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", uid):
             raise ValueError(f"{uid!r} does not go into an address")
         session = workout.session
-        has_file = session.kind is not Kind.STRENGTH and session.modality in MAKERS["garmin"].modalities
+        has_file = bool(workout.blocks) and session.modality in MAKERS["garmin"].modalities
         rows.append(
             {
                 "i": uid,

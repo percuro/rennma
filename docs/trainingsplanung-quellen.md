@@ -1,13 +1,13 @@
 # Trainingsplanung: Quellen
 
-Was die Trainingsplanung von rennma aus der Literatur übernimmt, wie gut das belegt ist und was davon nur Gewohnheit ist. Das Regelwerk selbst steht in `backend/app/services/planning/rules_v1.toml`; jede Regel dort nennt ihre Quellen mit dem Kürzel aus diesem Dokument. Ein Test hält beide zusammen: Keine Quelle im Regelwerk ohne Eintrag hier, keine Regel hier, die es dort nicht gibt.
+Was die Trainingsplanung von rennma aus der Literatur übernimmt, wie gut das belegt ist und was davon nur Gewohnheit ist. Das Regelwerk selbst steht in `backend/app/services/planning/rules_v2.toml`; jede Regel dort nennt ihre Quellen mit dem Kürzel aus diesem Dokument. Ein Test hält beide zusammen: Keine Quelle im Regelwerk ohne Eintrag hier, keine Regel hier, die es dort nicht gibt.
 
-Stand: 21.12.2026, Regelwerk 1.1 (neu: Zielwerte je Einheit).
+Stand: 23.12.2026, Regelwerk 1.2 (neu: Abschnitte ohne Rennen, Schwerpunkte, Nebenrennen). Alles aus 1.1 gilt unverändert; `rules_v1.toml` bleibt als alte Fassung liegen.
 
 ## Wie geprüft wurde
 
 - **Nur begutachtete Zeitschriften.** Keine Blogs, keine Herstellerseiten, keine Preprints.
-- **Jede Arbeit gibt es.** Alle Einträge sind bei Crossref über die DOI nachgeschlagen; Autoren, Jahr, Band und Seiten im Regelwerk stimmen mit Crossref überein (zuletzt am 21.12.2026 abgeglichen).
+- **Jede Arbeit gibt es.** Alle Einträge sind bei Crossref über die DOI nachgeschlagen; Autoren, Jahr, Band und Seiten im Regelwerk stimmen mit Crossref überein (zuletzt am 23.12.2026 abgeglichen).
 - **Lesestand je Quelle**, ehrlich angegeben:
   - **V** – Volltext frei zugänglich (PubMed Central); die Stellen mit den Zahlen, auf die sich eine Regel stützt, sind dort nachgelesen.
   - **Z** – nur die Zusammenfassung gelesen (Europe PMC). Der Volltext liegt hinter einer Bezahlschranke oder wurde nicht durchgesehen.
@@ -25,7 +25,7 @@ So heißen sie im Regelwerk und so stehen sie später unter „Warum diese Einhe
 - **Ableitung** – aus den Quellen gefolgert, selbst nicht geprüft. Hier steckt eigenes Urteil.
 - **Konvention** – übliche Praxis, nicht belegt. Diese Zahlen sind Stellschrauben.
 
-Von den 29 Regeln sind 2 durch Meta-Analysen gestützt, 2 durch kontrollierte Studien, 6 durch Beobachtung, 2 durch Übersichtsarbeiten; 11 sind Ableitungen und 6 Konventionen. Der Plan ist also eher eine sorgfältig begründete Konvention als angewandte Wissenschaft, und das Regelwerk sagt das an jeder Stelle dazu.
+Von den 41 Regeln sind 3 durch Meta-Analysen gestützt, 2 durch kontrollierte Studien, 6 durch Beobachtung, 3 durch Übersichtsarbeiten; 18 sind Ableitungen und 9 Konventionen. Der Plan ist also eher eine sorgfältig begründete Konvention als angewandte Wissenschaft, und das Regelwerk sagt das an jeder Stelle dazu.
 
 ## Was sich gegenüber dem ersten Plan geändert hat
 
@@ -58,6 +58,11 @@ Der Plan vom 20.12.2026 zitierte einiges aus dem Gedächtnis. Beim Nachlesen sti
 - **Garmins Schätzung von Schwellenpuls, Schwellentempo und FTP:** bei einer kurzen Suche keine begutachtete Prüfung gefunden. Eine eigene Eingabe geht deshalb immer vor.
 - **Zielbereiche in Prozent der Schwelle:** Die Grenzen 90 % (Puls), 75, 85 und 95 % (Watt) und die Intervallbereiche sind abgeleitet oder üblich, nicht geprüft.
 - **Phasenlängen** (6 Wochen spezifisch, 8 Wochen Aufbau): Gewohnheit.
+- **Ein reiner Grundlagenblock** über Wochen, ohne Rennen am Ende: keine Studie gefunden, die ihn gegen etwas anderes prüft.
+- **Reihenfolge der Schwerpunkte:** Bei Sylta 2016 war sie egal. Der Wechsel Grundlage, Schwelle, VO2max ist Gewohnheit.
+- **Wiedereinstieg nach einer Pause:** Wie viel verloren geht, ist gut beschrieben; wie man am besten zurückkommt, hat keine gefundene Studie verglichen.
+- **Nebenrennen mitten im Aufbau:** Untersucht ist das Tapering vor dem einen wichtigen Rennen, meist über sieben Tage. Zu zwei bis vier leichteren Tagen vor einem unwichtigen fand sich nichts.
+- **Erholung nach Rad-, Schwimm- und Langlaufrennen:** keine passende Studie gefunden; die Tage sind geschätzt. Auch wie viel eines Rennens in welchem Bereich liegt, ist geschätzt.
 
 ## Regeln und ihre Quellen
 
@@ -121,6 +126,30 @@ Der Text jeder Regel steht hier so, wie er im Regelwerk steht.
   Schwimmtempo aus der kritischen Schwimmgeschwindigkeit: Schwelle 90 bis 96 %, weil sie über dem wirklichen Gleichgewicht liegt. Ohne sie zählt nur der Eindruck; Puls gibt es im Wasser keinen.
 - `target_terrain` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `millet2009`
   Trail und Langlauf bekommen kein Tempo: Es hängt dort am Gelände und am Schnee. Es gelten Puls und Eindruck. Garmin liefert nur einen Satz Pulszonen für alle Sportarten; auf dem Rad liegt der Puls meist niedriger als beim Laufen.
+- `block_length` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `wen2019`, `bacon2013`, `sylta2016`
+  Ohne Rennen plant die App einen Abschnitt von 4, 8, 12 oder 16 Wochen. In den Studien zeigen sich Wirkungen nach 4 bis 12 Wochen; die letzte Woche ist leichter, damit sie ankommen.
+- `block_lead_in` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `helgerud2007`, `seiler2013`, `neal2013`
+  Schwelle und VO2max stehen höchstens acht Wochen im Mittelpunkt, so lange dauern die Studien dazu. Was davor an Zeit bleibt, ist Grundlage.
+- `block_renewal` · Konvention aus der Praxis, nicht belegt · Quellen: `sylta2016`
+  Bis auf weiteres heißt: Alle zwölf Wochen beginnt ein neuer Abschnitt, ausgehend von dem, was du zuletzt wirklich trainiert hast. Der Wechsel der Schwerpunkte ist Gewohnheit; in einer Studie mit 63 Radfahrenden machte die Reihenfolge keinen Unterschied.
+- `focus_base` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `rosenblat2025`, `seiler2010`
+  Grundlage: viel Lockeres, dazu wenig Mittleres und Hartes, und der Umfang wächst langsam. Freizeitsportliche profitieren in einer Meta-Analyse eher von dieser pyramidalen Verteilung, Leistungssportliche eher von der polarisierten. Einen reinen Grundlagenblock über Wochen hat keine der Studien geprüft.
+- `focus_threshold` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `londeree1997`, `neal2013`, `seiler2013`
+  Schwelle: zwei Einheiten je Woche im mittleren Bereich, der Umfang bleibt. Wer wenig trainiert ist, hebt die Schwelle damit gut; bei gut Trainierten war Polarisiertes in einer kleinen Studie überlegen.
+- `focus_vo2max` · Meta-Analyse · Quellen: `bacon2013`, `wen2019`, `helgerud2007`, `seiler2013`
+  VO2max: zwei, bei viel Umfang drei Einheiten je Woche mit Intervallen von drei bis fünf Minuten, sonst locker. Lange Intervalle mit mindestens 15 Minuten Belastung heben die maximale Sauerstoffaufnahme am meisten.
+- `focus_maintain` · Übersichtsarbeit · Quellen: `spiering2021`, `hickson1981`, `hickson1982`, `hickson1985`, `madsen1993`
+  Form halten: ein Drittel weniger Zeit, aber die harten Einheiten bleiben hart. So hielt sich die maximale Sauerstoffaufnahme in Studien bis zu 15 Wochen; mit weniger Intensität ging sie zurück. Die lange Ausdauer lässt trotzdem etwas nach.
+- `focus_return` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `coyle1984`, `houmard1992`, `zheng2022`
+  Wiedereinstieg: zwei Wochen nur locker mit etwa 60 % des gewohnten Umfangs, dann eine mittlere Einheit je Woche, bis der alte Umfang erreicht ist. Nach zwei bis drei Wochen Pause fehlen 4 bis 7 % der maximalen Sauerstoffaufnahme, nach acht Wochen etwa 16 %. Wie man am besten zurückkommt, hat niemand geprüft.
+- `focus_suggestion` · Konvention aus der Praxis, nicht belegt · Quellen: `sylta2016`
+  Der Vorschlag folgt festen Regeln: nach Rennen oder Pause der Wiedereinstieg, nach viel Hartem Grundlage, nach Wochen mit fast nur Lockerem VO2max, sonst abwechselnd. Er ist eine Meinung aus deinen letzten Wochen, kein Befund.
+- `side_race_taper` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `shepley1992`, `houmard1994`, `spilsbury2021`, `bosquet2007`
+  Vor einem Nebenrennen werden wenige Tage leichter: kürzer und nichts Hartes. Untersucht sind sieben Tage mit deutlich weniger Umfang; kürzere, wie hier vor kurzen Rennen, sind davon abgeleitet. Der Aufbau läuft weiter.
+- `side_race_load` · Konvention aus der Praxis, nicht belegt · Quellen: keine
+  Das Rennen zählt als harte Einheit und mit seiner ganzen Dauer zur Woche; dafür fällt eine andere harte Einheit weg. Wie hart welche Strecke ist, ist geschätzt.
+- `side_race_recovery` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `macchi2021`, `sherman1984`, `petersen2007`, `stanley2013`
+  Nach einem Nebenrennen kommen lockere, kürzere Tage: zwei nach 5 km, fünf nach einem Halbmarathon, vierzehn nach einem Marathon. Nach hügeligen 20 km waren Läuferinnen und Läufer nach vier Tagen noch nicht ganz erholt, nach einem Marathon nach sieben. Für Rad, Schwimmen und Langlauf sind die Tage geschätzt.
 
 ## Quellen nach Thema
 
@@ -276,6 +305,65 @@ Außerdem stützen sich die Zielwerte auf `muniz2024` (Übergang vom lockeren Be
 - `wakayoshi1992` · Wakayoshi et al., Eur J Appl Physiol 1992 · doi:10.1007/bf00717953 · Z · Beobachtung
   Befund: 9 Schwimmer. Die kritische Schwimmgeschwindigkeit hängt eng mit der Laktatschwelle (r = 0,95) und der Zeit über 400 m zusammen. Grenze: Strömungskanal, neun Personen.
 
+### Abschnitte und Schwerpunkte
+
+Dazu `seiler2010` oben.
+
+- `rosenblat2025` · Rosenblat et al., Sports Med 2025 · doi:10.1007/s40279-024-02149-3 · Z · Meta-Analyse
+  Befund: 13 Studien mit den Daten von 348 Personen. Zwischen polarisiert und pyramidal insgesamt kein Unterschied; Leistungssportliche verbesserten sich eher polarisiert, Freizeitsportliche eher pyramidal. Grenze: kurze Studien, kein reiner Grundlagenblock darunter.
+- `londeree1997` · Londeree, Med Sci Sports Exerc 1997 · doi:10.1097/00005768-199706000-00016 · Z · Meta-Analyse
+  Befund: Training an der Schwelle reicht Untrainierten, um sie zu heben; Trainierte brauchen vermutlich mehr Intensität. Grenze: alte Studien mit verschiedenen Schwellenbegriffen.
+- `neal2013` · Neal et al., J Appl Physiol 2013 · doi:10.1152/japplphysiol.00652.2012 · Z · kontrollierte Studie
+  Befund: 12 trainierte Radfahrer, je 6 Wochen beides im Wechsel. Polarisiert stieg die Spitzenleistung um 8 %, schwellenlastig um 3 %; die Leistung an der Laktatschwelle um 9 % gegen 2 %. Grenze: zwölf Personen.
+- `seiler2013` · Seiler et al., Scand J Med Sci Sports 2013 · doi:10.1111/j.1600-0838.2011.01351.x · Z · kontrollierte Studie
+  Befund: 35 Radsportliche in vier Gruppen, 7 Wochen, zwei Einheiten je Woche. 4 × 8 Minuten hoben die maximale Sauerstoffaufnahme um 11,4 %, 4 × 16 um 5,6 %, 4 × 4 um 5,5 %, nur Lockeres um 4,2 %. Grenze: rund neun Personen je Gruppe.
+- `helgerud2007` · Helgerud et al., Med Sci Sports Exerc 2007 · doi:10.1249/mss.0b013e3180304570 · Z · kontrollierte Studie
+  Befund: 40 Männer, dreimal je Woche, 8 Wochen, gleiche Gesamtarbeit. Intervalle bei 90 bis 95 % des Maximalpulses hoben die maximale Sauerstoffaufnahme mehr als langes Lockeres und mehr als Training an der Schwelle. Grenze: mäßig trainierte Männer.
+- `bacon2013` · Bacon et al., PLoS One 2013 · doi:10.1371/journal.pone.0073182 · V · Meta-Analyse
+  Befund: 37 Studien mit 334 Personen, 6 bis 13 Wochen. Im Mittel 0,51 l/min mehr; Studien mit längeren Intervallen zeigten die größeren Zuwächse. Grenze: überwiegend Untrainierte und Freizeitsportliche.
+- `wen2019` · Wen et al., J Sci Med Sport 2019 · doi:10.1016/j.jsams.2019.01.013 · Z · Meta-Analyse
+  Befund: 53 kontrollierte Studien. Am meisten brachten Intervalle ab 2 Minuten, mindestens 15 Minuten Belastung je Einheit und 4 bis 12 Wochen Dauer. Grenze: Trainierte sind in der Minderheit.
+- `sylta2016` · Sylta et al., Med Sci Sports Exerc 2016 · doi:10.1249/mss.0000000000001007 · Z · kontrollierte Studie
+  Befund: 63 Radfahrende, 12 Wochen mit 24 Intervalleinheiten, in steigender, fallender oder gemischter Reihenfolge der Intensität. Alle wurden 5 bis 10 % besser, die Reihenfolge machte keinen Unterschied. Grenze: nur harte Einheiten vertauscht, der lockere Umfang war gleich.
+
+### Form halten und Pausen
+
+- `spiering2021` · Spiering et al., J Strength Cond Res 2021 · doi:10.1519/jsc.0000000000003964 · Z · Übersichtsarbeit
+  Befund: Ausdauer hielt sich bis zu 15 Wochen mit zwei Einheiten je Woche oder mit 33 bis 66 % weniger Umfang, solange die Intensität blieb; Kraft bis zu 32 Wochen mit einer Einheit je Woche. Grenze: Für Leistungssportliche reichen die Daten nach Ansicht der Autoren nicht.
+- `hickson1981` · Hickson, Rosenkoetter, Med Sci Sports Exerc 1981 · doi:10.1249/00005768-198101000-00011 · Z · kontrollierte Studie
+  Befund: 12 Personen, nach 10 Wochen mit sechs harten Tagen nur noch zwei oder vier. Die maximale Sauerstoffaufnahme hielt sich 15 Wochen. Grenze: vorher untrainiert, Intensität und Dauer je Einheit unverändert.
+- `hickson1982` · Hickson et al., J Appl Physiol 1982 · doi:10.1152/jappl.1982.53.1.225 · Z · kontrollierte Studie
+  Befund: Einheiten um bis zu zwei Drittel kürzer, Intensität gleich. Die maximale Sauerstoffaufnahme hielt sich 15 Wochen, die lange Ausdauer fiel bei 13 Minuten am Tag um 10 %. Grenze: kleine Gruppen.
+- `hickson1985` · Hickson et al., J Appl Physiol 1985 · doi:10.1152/jappl.1985.58.2.492 · Z · kontrollierte Studie
+  Befund: 12 Personen, 15 Wochen mit einem oder zwei Dritteln weniger Intensität. Die maximale Sauerstoffaufnahme hielt sich nicht, die lange Ausdauer fiel um 21 und 30 %. Grenze: kleine Gruppen.
+- `madsen1993` · Madsen et al., J Appl Physiol 1993 · doi:10.1152/jappl.1993.75.4.1444 · Z · Beobachtung
+  Befund: 9 Ausdauersportliche, 4 Wochen mit nur einer harten Einheit von 35 Minuten je Woche. Die maximale Sauerstoffaufnahme blieb, die Zeit bis zur Erschöpfung bei 75 % fiel um 21 %. Deshalb hier zwei Einheiten und eine lange. Grenze: neun Personen.
+- `coyle1984` · Coyle et al., J Appl Physiol 1984 · doi:10.1152/jappl.1984.57.6.1857 · Z · Beobachtung
+  Befund: 7 gut Trainierte ohne Training. Die maximale Sauerstoffaufnahme fiel um 7 % nach 21 Tagen und 16 % nach 56, danach blieb sie gleich. Grenze: sieben Personen.
+- `houmard1992` · Houmard et al., Int J Sports Med 1992 · doi:10.1055/s-2007-1024567 · Z · Beobachtung
+  Befund: 12 Läufer, 14 Tage Pause. Maximale Sauerstoffaufnahme −4 %, Zeit bis zur Erschöpfung −9 %. Grenze: kleine Gruppe, Labor.
+- `zheng2022` · Zheng et al., Biomed Res Int 2022 · doi:10.1155/2022/2130993 · V · Meta-Analyse
+  Befund: 21 Studien. Eine Pause senkt die maximale Sauerstoffaufnahme, eine lange deutlich mehr als eine kurze (Effektgröße −1,42 gegen −0,62). Grenze: sagt nichts über den Weg zurück.
+
+### Nebenrennen
+
+Dazu `bosquet2007` oben.
+
+- `shepley1992` · Shepley et al., J Appl Physiol 1992 · doi:10.1152/jappl.1992.72.2.706 · Z · kontrollierte Studie
+  Befund: 9 Läufer, drei Arten von sieben Tagen Tapering. Wenig, aber intensiv: 22 % länger bis zur Erschöpfung; mäßig und locker: 6 % länger; nur Ruhe: 3 % kürzer. Grenze: neun Personen, kein Rennen.
+- `houmard1994` · Houmard et al., Med Sci Sports Exerc 1994 · doi:10.1249/00005768-199405000-00016 · Z · kontrollierte Studie
+  Befund: 24 Läufer, sieben Tage mit 85 % weniger Umfang und kurzen Intervallen: 5 km um 3 % schneller, die Vergleichsgruppen nicht. Grenze: kleine Gruppen.
+- `spilsbury2021` · Spilsbury et al., Appl Physiol Nutr Metab 2021 · doi:10.1139/apnm-2021-0103 · Z · kontrollierte Studie
+  Befund: 8 Mittelstreckenläufer, sieben Tage Tapering. 60 % weniger Umfang war besser als 30 %. Grenze: acht Personen, 1500 m.
+- `macchi2021` · Macchi et al., Front Physiol 2021 · doi:10.3389/fphys.2021.649396 · V · Beobachtung
+  Befund: 18 Läuferinnen und Läufer nach 20 hügeligen Kilometern. Nach vier Tagen war die Funktion noch nicht ganz zurück. Grenze: ein Rennen, bergiges Gelände.
+- `sherman1984` · Sherman et al., J Appl Physiol 1984 · doi:10.1152/jappl.1984.57.6.1668 · Z · kontrollierte Studie
+  Befund: 10 Läufer nach einem Marathon. Die Beinkraft war nach sieben Tagen noch vermindert, und wer in der Woche lief, erholte sich langsamer als mit Ruhe. Deshalb hier drei freie Tage. Grenze: zehn Personen.
+- `petersen2007` · Petersen et al., Eur J Appl Physiol 2007 · doi:10.1007/s00421-007-0504-x · Z · Beobachtung
+  Befund: 8 gut trainierte Läufer nach einem Marathon. Sprungleistung −18 % nach zwei und −12 % nach fünf Tagen. Grenze: acht Personen.
+- `stanley2013` · Stanley, Peake, Buchheit, Sports Med 2013 · doi:10.1007/s40279-013-0083-4 · Z · Übersichtsarbeit
+  Befund: Bis sich das vegetative Nervensystem erholt, dauert es nach Lockerem bis 24 Stunden, nach Schwellentraining 24 bis 48, nach Hartem mindestens 48. Grenze: nur die HRV, nicht Muskeln und Sehnen.
+
 ## Gelesen, aber keine Regel stützt sich darauf
 
 - Sylta, Tønnessen, Seiler 2014, Int J Sports Physiol Perform, doi:10.1123/ijspp.2013-0298 (Z): Dieselben Einheiten ergeben nach Zeit in Pulszonen 96 % locker, nach dem Ziel der Einheit 87 %. Wichtig für Soll und Ist in R2: Gemessene Zonenzeit darf nicht direkt gegen die geplanten Minuten gehalten werden.
@@ -288,6 +376,7 @@ Außerdem stützen sich die Zielwerte auf `muniz2024` (Übergang vom lockeren Be
 - Foster 1998, Med Sci Sports Exerc, doi:10.1097/00005768-199807000-00023; Foster et al. 2001, J Strength Cond Res, doi:10.1519/00124278-200102000-00019 (Z); Haddad et al. 2017, Front Neurosci, doi:10.3389/fnins.2017.00612 (V): Belastung aus Dauer mal empfundener Anstrengung. Kommt mit der Bewertung in R2 in Frage, nicht für den Plan.
 - Mujika & Padilla 2000, Sports Med, doi:10.2165/00007256-200030020-00002 (Z): Folgen von Trainingspausen.
 - Lucía et al. 2003, Med Sci Sports Exerc, doi:10.1249/01.mss.0000064999.82036.b4 (Z): Belastung bei Radrundfahrten.
+- Wiewelhove et al. 2018, PLoS One, doi:10.1371/journal.pone.0207313 (Z): Erholung nach einem Halbmarathon mit verschiedenen Maßnahmen; zu speziell für eine Regel.
 - Paquette et al. 2018, J Strength Cond Res, doi:10.1519/jsc.0000000000002042 (Z): Rad statt Laufen bei jugendlichen Läufern; zu klein, siehe oben.
 
 ## Nicht verwendet
@@ -300,6 +389,6 @@ Außerdem stützen sich die Zielwerte auf `muniz2024` (Übergang vom lockeren Be
 
 ## Was im Regelwerk Befund ist und was Stellschraube
 
-- **Aus den Quellen:** überwiegend locker (mindestens 80 %); pyramidal oder polarisiert, nicht schwellenlastig; Tapering mit 41 bis 60 % weniger Umfang bei gleicher Intensität; kein Lauf mehr als 10 % über dem längsten der letzten 30 Tage; Schwimmen überträgt sich nicht; HRV als Wochenmittel gegen den eigenen Bereich mit ± 0,5 Standardabweichungen; Krafttraining ein- bis zweimal je Woche.
-- **Abgeleitet:** alle Zielbereiche in Prozent von Schwellenpuls, Schwellentempo, FTP und kritischer Schwimmgeschwindigkeit; die Anteile 80 / 15 / 5 und 80 / 5 / 15; wie viel lockeren Umfang eine andere Sportart übernehmen darf (50 % in der Grundlage, 30 % im Aufbau, 15 % spezifisch, 0 % im Tapering; Langlaufen für Laufen und Rad im Aufbau nur 20 %, danach nichts); mindestens zwei Läufe je Woche; der Wiedereinstieg bei der Hälfte der geplanten Woche.
-- **Konvention:** Phasenlängen; höchstens 10 % mehr je Woche; jede vierte Woche Entlastung mit 25 % weniger; Dauer, Aufwärmen und Wiederholungen der Einheiten; die Aufteilung im Triathlon; ein freier Tag vor dem Wettkampf.
+- **Aus den Quellen:** überwiegend locker (mindestens 80 %); pyramidal oder polarisiert, nicht schwellenlastig; Tapering mit 41 bis 60 % weniger Umfang bei gleicher Intensität; kein Lauf mehr als 10 % über dem längsten der letzten 30 Tage; Schwimmen überträgt sich nicht; HRV als Wochenmittel gegen den eigenen Bereich mit ± 0,5 Standardabweichungen; Krafttraining ein- bis zweimal je Woche; für VO2max Intervalle über 2 Minuten mit mindestens 15 Minuten Belastung über 4 bis 12 Wochen; Form halten mit einem Drittel weniger Umfang, wenn die Intensität bleibt.
+- **Abgeleitet:** alle Zielbereiche in Prozent von Schwellenpuls, Schwellentempo, FTP und kritischer Schwimmgeschwindigkeit; die Anteile 80 / 15 / 5 und 80 / 5 / 15; wie viel lockeren Umfang eine andere Sportart übernehmen darf (50 % in der Grundlage, 30 % im Aufbau, 15 % spezifisch, 0 % im Tapering; Langlaufen für Laufen und Rad im Aufbau nur 20 %, danach nichts); mindestens zwei Läufe je Woche; der Wiedereinstieg bei der Hälfte der geplanten Woche, als eigener Abschnitt bei 60 % des gewohnten Umfangs; Schwelle und VO2max höchstens acht Wochen am Stück; die leichteren Tage vor und nach einem Nebenrennen.
+- **Konvention:** Phasenlängen; höchstens 10 % mehr je Woche; jede vierte Woche Entlastung mit 25 % weniger; Dauer, Aufwärmen und Wiederholungen der Einheiten; die Aufteilung im Triathlon; ein freier Tag vor dem Wettkampf; die Erneuerung alle zwölf Wochen und die Reihenfolge der Schwerpunkte; die Grenzen, nach denen die App einen Schwerpunkt vorschlägt; Dauer und Verteilung eines Nebenrennens.

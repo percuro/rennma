@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from datetime import date, timedelta
 
-from app.services.planning import Goal, History, Means, Modality, Profile, Rules
+from app.services.planning import Focus, Goal, History, Means, Modality, Profile, Rules, SideRace, TrainingBlock
 from tests.planning_examples import Example
 
 _EXTRA = [Modality.RUN, Modality.TRAIL, Modality.BIKE, Modality.SWIM, Modality.XC_CLASSIC, Modality.XC_SKATE]
@@ -61,4 +62,36 @@ def random_examples(rules: Rules, count: int, seed: int) -> list[Example]:
                 history=history,
             )
         )
+    return out
+
+
+def random_races(rules: Rules, rng: random.Random, first: date, days: int, count: int) -> tuple[SideRace, ...]:
+    formats = [(sport, key) for sport, keys in rules.sports().items() for key in keys]
+    offsets = rng.sample(range(days), min(count, days))
+    return tuple(
+        SideRace(*rng.choice(formats), first + timedelta(days=n), f"Rennen {n}", rng.choice([None, None, 25, 100, 400]))
+        for n in sorted(offsets)
+    )
+
+
+def random_blocks(rules: Rules, count: int, seed: int) -> list[Example]:
+    """The same made-up athletes with a block instead of a race, half of them with side races."""
+    rng = random.Random(seed)
+    out = []
+    for number, example in enumerate(random_examples(rules, count, seed)):
+        focus, weeks = rng.choice(list(Focus)), rng.choice(rules["blocks"]["weeks"])
+        block = TrainingBlock(example.goal.sport, focus, weeks, example.start - timedelta(days=example.start.weekday()))
+        races = random_races(rules, rng, block.start - timedelta(days=10), weeks * 7 + 20, rng.choice([0, 0, 1, 3, 5]))
+        title = f"block {number}: {block.sport}/{focus.value}, {weeks} weeks, {len(races)} races"
+        out.append(replace(example, title=title, goal=None, block=block, races=races))
+    return out
+
+
+def with_side_races(rules: Rules, examples: list[Example], seed: int) -> list[Example]:
+    rng = random.Random(seed)
+    out = []
+    for example in examples:
+        span = max(1, (example.goal.day - example.start).days)
+        races = random_races(rules, rng, example.start, span, rng.choice([1, 2, 4]))
+        out.append(replace(example, title=f"{example.title}, {len(races)} side races", races=races))
     return out

@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.services.planning import Rules, Threshold, Thresholds, build_frame, build_workout, text  # noqa: E402
-from tests.planning_examples import EXAMPLES, walk  # noqa: E402
+from app.services.planning import Rules, Threshold, Thresholds, build_workout, text  # noqa: E402
+from tests.planning_examples import BLOCKS, EXAMPLES, walk  # noqa: E402
 
 DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 MADE_UP = Thresholds(
@@ -34,12 +34,12 @@ def hm(minutes: float) -> str:
 def main() -> None:
     args = [a for a in sys.argv[1:] if a != "--steps"]
     if not args:
-        for name, example in EXAMPLES.items():
-            print(f"{name:20} {example.title}")
+        for name, example in {**EXAMPLES, **BLOCKS}.items():
+            print(f"{name:25} {example.title}")
         return
-    example = EXAMPLES[args[0]]
+    example = {**EXAMPLES, **BLOCKS}[args[0]]
     rules = Rules.load()
-    season = build_frame(example.goal, example.profile, rules, example.start)
+    season = example.season(rules)
     print(f"{example.title}\nRegelwerk {season.rules_version}, {len(season.weeks)} Wochen\n")
     for week in season.weeks:
         parts = ", ".join(
@@ -47,7 +47,7 @@ def main() -> None:
         )
         marks = ("  Entlastung" if week.recovery else "") + ("  Wettkampf" if week.race_day else "")
         notes = f"  [{', '.join(week.notes)}]" if week.notes else ""
-        head = f"{week.index + 1:>3}  {week.start:%d.%m.}  {PHASES[week.phase.value]:10}  {hm(week.minutes):>5}"
+        head = f"{week.index + 1:>3}  {week.start:%d.%m.}  {(week.focus or week.phase).value:10}  {hm(week.minutes):>5}"
         print(f"{head}  {parts}{marks}{notes}")
 
     chosen = [int(a) for a in args[1:]] or [1, 2]

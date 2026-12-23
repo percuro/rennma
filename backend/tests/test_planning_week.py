@@ -59,7 +59,8 @@ class WeekRulesTest(unittest.TestCase):
         self.assertGreater(len(plans), 2000)
         self.assertGreater(sum(1 for p in plans if p.sessions), 0.95 * len(plans))
         kinds = Counter(s.kind for p in plans for s in p.sessions)
-        for kind in Kind:
+        # Side races are tested with the blocks (test_planning_blocks.py)
+        for kind in set(Kind) - {Kind.RACE}:
             self.assertGreater(kinds[kind], 500, kind)
 
     def test_only_on_days_the_athlete_has(self) -> None:
@@ -245,7 +246,9 @@ class WeekRulesTest(unittest.TestCase):
         used.add(self.rules["today"]["rule"])
         # These two shape the plan as a whole and show on no single week or session
         # The target rules belong to the stretches of a session (test_planning_targets.py)
-        unused = {r for r in self.rules.rule_ids() - used if not r.startswith("target_")}
+        # and those about blocks and side races to test_planning_blocks.py
+        elsewhere = ("target_", "block_", "focus_", "side_race_")
+        unused = {r for r in self.rules.rule_ids() - used if not r.startswith(elsewhere)}
         self.assertEqual(unused, {"progression_from_actual", "rest_day"})
 
     def test_same_input_same_plan(self) -> None:

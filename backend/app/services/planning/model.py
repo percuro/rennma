@@ -44,9 +44,21 @@ class Kind(StrEnum):
     THRESHOLD = "threshold"
     INTERVALS = "intervals"
     STRENGTH = "strength"
+    # A side race: a hard day, but not one the planner may shorten or move
+    RACE = "race"
 
 
-HARD_KINDS = frozenset({Kind.THRESHOLD, Kind.INTERVALS})
+class Focus(StrEnum):
+    """What a block without a race works on."""
+
+    BASE = "base"
+    THRESHOLD = "threshold"
+    VO2MAX = "vo2max"
+    MAINTAIN = "maintain"
+    RETURN = "return"
+
+
+HARD_KINDS = frozenset({Kind.THRESHOLD, Kind.INTERVALS, Kind.RACE})
 RUN_LIKE = frozenset({Modality.RUN, Modality.TRAIL})
 
 
@@ -99,6 +111,34 @@ class Goal:
 
 
 @dataclass(frozen=True)
+class SideRace:
+    """A race on the way, in any sport: the plan makes room for it and goes on.
+
+    minutes: how long it will probably take; None for the usual time of its distance.
+    """
+
+    sport: str
+    format: str
+    day: date
+    name: str = ""
+    minutes: int | None = None
+
+
+@dataclass(frozen=True)
+class TrainingBlock:
+    """Weeks without a race to aim at.
+
+    start: a Monday. hours: endurance hours a week the block starts from; None for the profile's.
+    """
+
+    sport: str
+    focus: Focus
+    weeks: int
+    start: date
+    hours: float | None = None
+
+
+@dataclass(frozen=True)
 class Profile:
     """What the athlete brings: hours now and at most, the days that are possible, the means.
 
@@ -141,6 +181,10 @@ class WeekFrame:
     minutes: endurance minutes. volume_factor: below 1 in a taper week, against the last full week.
     race_day: the day of the goal, in its week only; nothing is planned on or after it.
     allocation: minutes per goal discipline and means.
+    focus: what a week of a block works on; None on the way to a race.
+    hard_limit: the most hard days the focus allows, below and from the hours of a low volume.
+    gentle: no long session, and none longer than usual.
+    restart_share: takes the place of the rule book's share after weeks with little training.
     notes: codes such as "specific_unavailable:bike"; the interface turns them into sentences.
     """
 
@@ -156,6 +200,10 @@ class WeekFrame:
     strength_sessions: int = 0
     why: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
+    focus: Focus | None = None
+    hard_limit: tuple[int, int] | None = None
+    gentle: bool = False
+    restart_share: float | None = None
 
     def modality_minutes(self) -> dict[Modality, int]:
         out: dict[Modality, int] = {}
@@ -167,16 +215,19 @@ class WeekFrame:
 
 @dataclass(frozen=True)
 class SeasonFrame:
-    goal: Goal
+    """The weeks up to a race, or those of a block: one of goal and block is there."""
+
+    goal: Goal | None
     rules_version: str
     weeks: tuple[WeekFrame, ...]
+    block: TrainingBlock | None = None
 
 
 @dataclass(frozen=True)
 class Session:
     """One planned session. zones are minutes; reps and rep_minutes describe the work of a hard one.
 
-    indoor: a ride on the trainer.
+    indoor: a ride on the trainer. name: only a race has one.
     """
 
     day: date
@@ -190,6 +241,7 @@ class Session:
     tags: tuple[str, ...] = ()
     why: tuple[str, ...] = ()
     indoor: bool = False
+    name: str = ""
 
     @property
     def hard(self) -> bool:

@@ -32,7 +32,7 @@ def build_frame(goal: Goal, profile: Profile, rules: Rules, start: date) -> Seas
         tid = rules.tid(phase, fmt)
         # A week belongs to the month of its Thursday
         month = (week_start + timedelta(days=3)).month
-        allocation, notes = _allocate(minutes, tid, fmt, phase, month, profile, rules)
+        allocation, notes = allocate(minutes, tid, fmt, phase, month, profile, rules)
         why = ["phases_layout", "tid_presets", "progression_weekly_ramp"]
         if phase in (Phase.SPECIFIC, Phase.TAPER):
             why.append("tid_phase_shift")
@@ -108,7 +108,7 @@ def _strength(phase: Phase, race: bool, rules: Rules) -> int:
     return sessions["race_week"] if race else sessions[phase.value]
 
 
-def _allocate(
+def allocate(
     minutes: int, tid: Zones, fmt: Format, phase: Phase, month: int, profile: Profile, rules: Rules
 ) -> tuple[dict[Discipline, dict[Modality, int]], list[str]]:
     """Which means carry which discipline this week.

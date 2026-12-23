@@ -1,14 +1,15 @@
-"""Seven example seasons, at least one for each sport a goal can have.
+"""Seven example seasons, at least one for each sport a goal can have, and blocks without a race.
 
 The tests compare against them and scripts/plan_preview.py prints them.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from app.services.planning import (
+    Focus,
     Goal,
     History,
     Kind,
@@ -16,7 +17,11 @@ from app.services.planning import (
     Modality,
     Profile,
     Rules,
+    SeasonFrame,
+    SideRace,
+    TrainingBlock,
     WeekPlan,
+    build_block,
     build_frame,
     build_week,
 )
@@ -29,10 +34,17 @@ ALL_DAYS = (0, 1, 2, 3, 4, 5, 6)
 @dataclass(frozen=True)
 class Example:
     title: str
-    goal: Goal
+    goal: Goal | None
     profile: Profile
     start: date
     history: History
+    block: TrainingBlock | None = None
+    races: tuple[SideRace, ...] = ()
+
+    def season(self, rules: Rules) -> SeasonFrame:
+        if self.block:
+            return build_block(self.block, self.profile, rules)
+        return build_frame(self.goal, self.profile, rules, self.start)
 
 
 def walk_with_history(example: Example, rules: Rules) -> list[tuple[History, WeekPlan]]:
@@ -41,11 +53,11 @@ def walk_with_history(example: Example, rules: Rules) -> list[tuple[History, Wee
     The longest run and the hours of the weeks before come from the plans already made; in the
     first four weeks the longest run from before the start still counts.
     """
-    season = build_frame(example.goal, example.profile, rules, example.start)
+    season = example.season(rules)
     history = example.history
     out: list[tuple[History, WeekPlan]] = []
     for frame in season.weeks:
-        out.append((history, build_week(frame, example.profile, rules, history)))
+        out.append((history, build_week(frame, example.profile, rules, history, example.races)))
         last = [plan for _, plan in out[-4:]]
         runs = [s.minutes for p in last for s in p.sessions if s.modality in (Modality.RUN, Modality.TRAIL)]
         if len(out) < 4 and example.history.longest_run_min_30d:
@@ -169,5 +181,44 @@ EXAMPLES: dict[str, Example] = {
         ),
         start=date(2027, 4, 5),
         history=History(recent_week_hours=(2.5, 2.0)),
+    ),
+}
+
+_TRIATHLETE = EXAMPLES["triathlon_winter"]
+_RUNNER = EXAMPLES["half_marathon"]
+
+
+def _block(
+    title: str, base: Example, focus: Focus, weeks: int, sport: str, races: tuple[SideRace, ...] = ()
+) -> Example:
+    block = TrainingBlock(sport, focus, weeks, base.start)
+    return Example(title, None, base.profile, base.start, base.history, block, races)
+
+
+# What the blocks were asked for: triathlon training without a race, and three runs on the way
+BLOCKS: dict[str, Example] = {
+    "triathlon_base_with_runs": _block(
+        "Triathlon ohne Rennen, 12 Wochen Grundlage, dazu drei Läufe",
+        _TRIATHLETE,
+        Focus.BASE,
+        12,
+        "triathlon",
+        (
+            SideRace("running", "5k", date(2027, 1, 17), "Winterlauf"),
+            SideRace("running", "10k", date(2027, 2, 13), "Stadtlauf"),
+            SideRace("running", "half", date(2027, 3, 7), "Halbmarathon"),
+        ),
+    ),
+    "running_vo2max": _block("Laufen, 8 Wochen VO2max", _RUNNER, Focus.VO2MAX, 8, "running"),
+    "triathlon_threshold": _block("Triathlon, 12 Wochen Schwelle", _TRIATHLETE, Focus.THRESHOLD, 12, "triathlon"),
+    "running_return": _block("Laufen, 12 Wochen Wiedereinstieg", _RUNNER, Focus.RETURN, 12, "running"),
+    "triathlon_maintain": _block("Triathlon, 4 Wochen Form halten", _TRIATHLETE, Focus.MAINTAIN, 4, "triathlon"),
+    "marathon_on_the_way": replace(
+        EXAMPLES["triathlon_winter"],
+        title="Triathlon am 11.07.2027 mit einem Marathon und einem Sprint davor",
+        races=(
+            SideRace("running", "marathon", date(2027, 4, 18), "Frühlingsmarathon"),
+            SideRace("triathlon", "sprint", date(2027, 6, 13), "Sprint"),
+        ),
     ),
 }

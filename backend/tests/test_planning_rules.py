@@ -11,7 +11,7 @@ from pathlib import Path
 from app.services.planning import Discipline, Modality, Phase, Rules, RulesError
 
 BACKEND = Path(__file__).resolve().parents[1]
-RULE_BOOK = BACKEND / "app" / "services" / "planning" / "rules_v1.toml"
+RULE_BOOK = BACKEND / "app" / "services" / "planning" / "rules_v2.toml"
 DOSSIER = BACKEND.parent / "docs" / "trainingsplanung-quellen.md"
 
 
@@ -25,7 +25,7 @@ class RuleBookTest(unittest.TestCase):
         self.rules = Rules.load()
 
     def test_loads_and_has_a_version(self) -> None:
-        self.assertEqual(self.rules.version, "1.1")
+        self.assertEqual(self.rules.version, "1.2")
         self.assertIs(Rules.load(), self.rules)
 
     def test_six_sports_can_be_a_goal(self) -> None:
@@ -122,6 +122,10 @@ class BrokenRuleBookTest(unittest.TestCase):
             data["goals"]["triathlon"]["formats"]["sprint"]["weights"]["swim"] = 0.5
 
         self.assertIn("weights", self.broken(change))
+
+    def test_blocks_that_do_not_fit_together(self) -> None:
+        self.assertIn("race", self.broken(lambda d: d["side_races"]["running"].pop("half")).lower())
+        self.assertIn("focus", self.broken(lambda d: d["focus"].pop("maintain")).lower())
 
     def test_target_ranges_that_overlap(self) -> None:
         self.assertIn("overlap", self.broken(lambda d: d["targets"]["power"].update(mid=[0.70, 0.95])))

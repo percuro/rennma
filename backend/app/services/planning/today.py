@@ -44,6 +44,9 @@ def suggest_today(plan: WeekPlan, day: date, readiness: Readiness, rules: Rules)
 
     if feeling is not None and feeling <= 1:
         return Suggestion("rest", session, None, (rule,), tuple(notes + ["feeling_very_low"]))
+    if session.kind is Kind.RACE:
+        # Nobody runs a race a little easier on advice: it is the athlete's call
+        return Suggestion("keep", session, None, (), tuple(notes))
     if not session.hard:
         if feeling is not None and feeling <= low:
             notes.append("feeling_low_easy_day")

@@ -59,6 +59,8 @@ def title(session: Session, lang: str = "de") -> str:
     """For example "Rad indoor: Intervalle 5 × 4 min"."""
     names, kinds = (_EN_MODALITIES, _EN_KINDS) if lang == "en" else (MODALITIES, KINDS)
     name = names[session.modality] + (" indoor" if session.indoor else "")
+    if session.kind is Kind.RACE:
+        return f"{'Race' if lang == 'en' else 'Rennen'}: {session.name or name}"
     if session.kind not in kinds:
         return name
     reps = f" {session.reps} × {session.rep_minutes} min" if session.reps else ""
@@ -120,6 +122,9 @@ def step_name(step: Step, modality: Modality, lang: str = "de") -> str:
 def lines(workout: Workout, lang: str = "de") -> list[str]:
     """The workout line by line, then what is special about it."""
     session = workout.session
+    if session.kind is Kind.RACE:
+        about = "expected time" if lang == "en" else "geschätzte Dauer"
+        return [f"{duration(session.minutes * 60)}, {about}"]
     if not workout.blocks:
         free = "what you do is up to you" if lang == "en" else "Inhalt frei"
         return [f"{duration(session.minutes * 60)}, {free}"]

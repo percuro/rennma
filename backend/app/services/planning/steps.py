@@ -56,8 +56,8 @@ class Workout:
 
 
 def build_workout(session: Session, thresholds: Thresholds, rules: Rules) -> Workout:
-    """The stretches of a session. They add up to exactly its minutes."""
-    if session.kind is Kind.STRENGTH:
+    """The stretches of a session. They add up to exactly its minutes; strength and a race have none."""
+    if session.kind in (Kind.STRENGTH, Kind.RACE):
         return Workout(session, ())
 
     def aim(zone: Zone) -> Target:

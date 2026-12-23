@@ -8,7 +8,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-from .model import Discipline, Modality, Phase, Zones
+from .model import Discipline, Focus, Modality, Phase, Zones
 
 _HERE = Path(__file__).parent
 _CLASSES = {"near", "general"}
@@ -43,6 +43,20 @@ class Format:
     specific_tid: str
 
 
+@dataclass(frozen=True)
+class RaceDay:
+    """What a side race takes: its usual length, how hard it is, and the lighter days around it.
+
+    before ends with the day before the race, after begins with the day after; each number is the
+    share of an ordinary easy session, 0 for a free day.
+    """
+
+    minutes: int
+    zones: Zones
+    before: tuple[float, ...]
+    after: tuple[float, ...]
+
+
 class RulesError(ValueError):
     pass
 
@@ -55,7 +69,7 @@ class Rules:
 
     @classmethod
     @cache
-    def load(cls, name: str = "v1") -> Rules:
+    def load(cls, name: str = "v2") -> Rules:
         with (_HERE / f"rules_{name}.toml").open("rb") as handle:
             return cls(tomllib.load(handle))
 
@@ -81,6 +95,20 @@ class Rules:
 
     def sports(self) -> dict[str, list[str]]:
         return {sport: list(entry["formats"]) for sport, entry in self.data["goals"].items()}
+
+    def block_format(self, sport: str) -> Format:
+        """How the time of a sport is divided when no race says so."""
+        try:
+            return self.format(sport, self.data["blocks"]["formats"][sport])
+        except KeyError:
+            raise RulesError(f"unknown sport: {sport}") from None
+
+    def side_race(self, sport: str, key: str) -> RaceDay:
+        try:
+            raw = self.data["side_races"][sport][key]
+        except (KeyError, TypeError):
+            raise RulesError(f"unknown race: {sport}/{key}") from None
+        return RaceDay(raw["minutes"], Zones(**raw["zones"]), tuple(raw["before"]), tuple(raw["after"]))
 
     # ---- intensity ----
 
@@ -168,5 +196,59 @@ class Rules:
             bounds = [*entry["low"], *entry["mid"], *entry["high"]]
             if bounds != sorted(bounds) or any(entry[z][0] >= entry[z][1] for z in ("low", "mid", "high")):
                 problems.append(f"targets {name}: ranges overlap or are upside down")
+        if "blocks" in data:
+            problems += self._check_blocks()
         if problems:
             raise RulesError("; ".join(problems))
+
+    def _check_blocks(self) -> list[str]:
+        """What version 1.2 added: blocks without a race and side races."""
+        data = self.data
+        problems: list[str] = []
+        every = data["progression"]["recovery_every"]
+        lengths = [*data["blocks"]["weeks"], data["blocks"]["renew_weeks"]]
+        problems += [f"block of {n} weeks does not end with a lighter one" for n in lengths if n % every]
+        for sport in data["goals"]:
+            if data["blocks"]["formats"].get(sport) not in data["goals"][sport]["formats"]:
+                problems.append(f"block {sport}: unknown format")
+        for focus in Focus:
+            entry = data["focus"].get(focus.value)
+            if entry is None:
+                problems.append(f"focus {focus.value} is missing")
+                continue
+            where = f"focus {focus.value}"
+            if entry["rule"] not in data["rules"]:
+                problems.append(f"{where}: unknown rule {entry['rule']}")
+            if entry["phase"] not in {p.value for p in Phase}:
+                problems.append(f"{where}: unknown phase")
+            if entry["suggested"] not in data["blocks"]["weeks"]:
+                problems.append(f"{where}: suggests a length nobody can choose")
+            if entry["core_weeks"] < max(data["blocks"]["weeks"]) and not {"lead", "then"} & entry.keys():
+                problems.append(f"{where}: nothing fills a longer block")
+            if any(entry.get(key, Focus.BASE) not in set(Focus) for key in ("lead", "then")):
+                problems.append(f"{where}: unknown focus beside it")
+            stages = entry["stages"]
+            if stages[0]["from_week"] != 1 or any(
+                a["from_week"] >= b["from_week"] for a, b in zip(stages, stages[1:], strict=False)
+            ):
+                problems.append(f"{where}: stages out of order")
+            for stage in stages:
+                if abs(sum(stage["tid"].values()) - 1) > 1e-9:
+                    problems.append(f"{where}: a distribution does not sum to 1")
+                if any(n > data["hard_days"]["max_default"] for n in stage["hard"]):
+                    problems.append(f"{where}: too many hard days")
+        races = data["side_races"]
+        for key in ("rule", "load_rule", "recovery_rule"):
+            if races[key] not in data["rules"]:
+                problems.append(f"side races: unknown {key}")
+        for sport, entry in data["goals"].items():
+            for key in entry["formats"]:
+                raw = races.get(sport, {}).get(key)
+                if raw is None:
+                    problems.append(f"side race {sport}/{key} is missing")
+                    continue
+                if abs(sum(raw["zones"].values()) - 1) > 1e-9:
+                    problems.append(f"side race {sport}/{key}: shares do not sum to 1")
+                if not raw["before"] or not raw["after"] or any(not 0 <= f < 1 for f in raw["before"] + raw["after"]):
+                    problems.append(f"side race {sport}/{key}: days around it")
+        return problems

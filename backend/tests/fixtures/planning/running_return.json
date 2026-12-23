@@ -1,0 +1,226 @@
+{
+ "title": "Laufen, 12 Wochen Wiedereinstieg",
+ "rules": "1.2",
+ "weeks": [
+  {
+   "start": "2026-12-21",
+   "phase": "general",
+   "minutes": 126,
+   "recovery": false,
+   "means": {
+    "run": 126
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run easy 40",
+    "Tue strength strength 40",
+    "Thu run easy 40",
+    "Sat run easy 40"
+   ]
+  },
+  {
+   "start": "2026-12-28",
+   "phase": "general",
+   "minutes": 139,
+   "recovery": false,
+   "means": {
+    "run": 139
+   },
+   "frame_notes": [],
+   "notes": [
+    "scaled_to_history"
+   ],
+   "sessions": [
+    "Tue run easy 45",
+    "Tue strength strength 40",
+    "Thu run easy 45",
+    "Sat run easy 45"
+   ]
+  },
+  {
+   "start": "2027-01-04",
+   "phase": "general",
+   "minutes": 152,
+   "recovery": false,
+   "means": {
+    "run": 152
+   },
+   "frame_notes": [],
+   "notes": [
+    "scaled_to_history"
+   ],
+   "sessions": [
+    "Tue run threshold 45 2x9",
+    "Tue strength strength 40",
+    "Thu run easy 45",
+    "Sun run long 60"
+   ]
+  },
+  {
+   "start": "2027-01-11",
+   "phase": "general",
+   "minutes": 114,
+   "recovery": true,
+   "means": {
+    "run": 114
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run easy 55",
+    "Tue strength strength 40",
+    "Sun run long 60"
+   ]
+  },
+  {
+   "start": "2027-01-18",
+   "phase": "general",
+   "minutes": 168,
+   "recovery": false,
+   "means": {
+    "run": 168
+   },
+   "frame_notes": [],
+   "notes": [
+    "scaled_to_history"
+   ],
+   "sessions": [
+    "Tue run threshold 50 2x10",
+    "Tue strength strength 40",
+    "Thu run easy 50",
+    "Sun run long 65"
+   ]
+  },
+  {
+   "start": "2027-01-25",
+   "phase": "general",
+   "minutes": 184,
+   "recovery": false,
+   "means": {
+    "run": 184
+   },
+   "frame_notes": [],
+   "notes": [
+    "scaled_to_history"
+   ],
+   "sessions": [
+    "Tue run threshold 50 2x11",
+    "Tue strength strength 40",
+    "Thu run easy 60",
+    "Sun run long 70"
+   ]
+  },
+  {
+   "start": "2027-02-01",
+   "phase": "general",
+   "minutes": 203,
+   "recovery": false,
+   "means": {
+    "run": 203
+   },
+   "frame_notes": [],
+   "notes": [
+    "scaled_to_history"
+   ],
+   "sessions": [
+    "Tue run threshold 55 2x12",
+    "Tue strength strength 40",
+    "Thu run easy 70",
+    "Sun run long 75"
+   ]
+  },
+  {
+   "start": "2027-02-08",
+   "phase": "general",
+   "minutes": 152,
+   "recovery": true,
+   "means": {
+    "run": 152
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run threshold 45 2x9",
+    "Tue strength strength 40",
+    "Thu run easy 45",
+    "Sun run long 60"
+   ]
+  },
+  {
+   "start": "2027-02-15",
+   "phase": "general",
+   "minutes": 210,
+   "recovery": false,
+   "means": {
+    "run": 210
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run threshold 50 2x10",
+    "Tue strength strength 40",
+    "Thu run easy 40",
+    "Thu strength strength 40",
+    "Sat run easy 40",
+    "Sun run long 80"
+   ]
+  },
+  {
+   "start": "2027-02-22",
+   "phase": "general",
+   "minutes": 215,
+   "recovery": false,
+   "means": {
+    "run": 215
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run threshold 50 2x11",
+    "Tue strength strength 40",
+    "Thu run easy 40",
+    "Thu strength strength 40",
+    "Sat run easy 40",
+    "Sun run long 85"
+   ]
+  },
+  {
+   "start": "2027-03-01",
+   "phase": "general",
+   "minutes": 220,
+   "recovery": false,
+   "means": {
+    "run": 220
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run threshold 50 2x11",
+    "Tue strength strength 40",
+    "Thu run easy 40",
+    "Thu strength strength 40",
+    "Sat run easy 40",
+    "Sun run long 90"
+   ]
+  },
+  {
+   "start": "2027-03-08",
+   "phase": "general",
+   "minutes": 165,
+   "recovery": true,
+   "means": {
+    "run": 165
+   },
+   "frame_notes": [],
+   "notes": [],
+   "sessions": [
+    "Tue run threshold 45 2x8",
+    "Tue strength strength 40",
+    "Thu run easy 55",
+    "Thu strength strength 40",
+    "Sun run long 65"
+   ]
+  }
+ ]
+}
