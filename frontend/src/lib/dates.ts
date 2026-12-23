@@ -50,3 +50,6 @@ export function monthStart(iso: string, months = 0): string {
   const day = parseDay(iso);
   return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth() + months, 1)).toISOString().slice(0, 10);
 }
+
+/** Any day that falls on this weekday (0 = Monday), to name it with */
+export const weekdayDate = (weekday: number) => addDays('2026-12-21', weekday);

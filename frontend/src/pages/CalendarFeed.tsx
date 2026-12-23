@@ -4,9 +4,10 @@ import { apiFetch, apiUrl, errorText } from '../lib/api';
 import type { ApiKeyCreated } from '../lib/types';
 import { useI18n, useT } from '../i18n';
 import { API_KEYS_KEY } from '../hooks/useApiKeys';
+import { Sheet } from '../components/Sheet';
 
 /** An address the person's calendar subscribes to. It holds a key that opens the feed and nothing else. */
-export function CalendarFeed() {
+export function CalendarFeed({ onClose }: { onClose: () => void }) {
   const t = useT();
   const c = t.calendar;
   const { lang } = useI18n();
@@ -35,9 +36,7 @@ export function CalendarFeed() {
     }
   };
   return (
-    <section className="card calendar-feed" aria-labelledby="calendar-feed">
-      <h2 id="calendar-feed" className="mt-0">{c.title}</h2>
-      <p className="subtle">{c.intro}</p>
+    <Sheet name={c.label} title={c.title} text={c.intro} onClose={onClose}>
       {feed ? (
         <div className="notice key-box" role="status">
           <p className="m-0"><strong>{c.ready}</strong> {c.onlyNow}</p>
@@ -49,12 +48,12 @@ export function CalendarFeed() {
           </div>
         </div>
       ) : (
-        <div className="button-row">
-          <button type="button" className="button" disabled={make.isPending} onClick={() => make.mutate()}>{c.create}</button>
+        <div className="button-row mt-0">
+          <button type="button" className="button primary" disabled={make.isPending} onClick={() => make.mutate()}>{c.create}</button>
         </div>
       )}
       <p className="hint">{c.hint}</p>
       {make.isError && <p className="error" role="alert">{errorText(make.error)}</p>}
-    </section>
+    </Sheet>
   );
 }

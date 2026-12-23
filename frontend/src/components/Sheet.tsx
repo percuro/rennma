@@ -1,0 +1,53 @@
+import { useId, useLayoutEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useSheet } from '../hooks/useSheet';
+import { useT } from '../i18n';
+import { useFeedback } from './feedback-context';
+import { PlusIcon } from './Icons';
+
+interface SheetProps {
+  /** What it is about, small: "Races" */
+  name: string;
+  /** What it says, large: "Where do you take part?" */
+  title: string;
+  text?: ReactNode;
+  /** A form: the first field has the focus */
+  fields?: boolean;
+  onClose: () => void;
+  children?: ReactNode;
+}
+
+/**
+ * The details behind a row or a tile: a sheet from the bottom that a finger pulls down again by its head; in a
+ * wide window it stands in the middle. Escape, the cross and a tap beside it close it as well.
+ */
+export function Sheet({ name, title, text, fields, onClose, children }: SheetProps) {
+  const t = useT();
+  const id = useId();
+  const { dialog, panel, head, heading, close } = useSheet(onClose, { fields });
+  const { setHost } = useFeedback();
+
+  // Messages belong on top of the sheet: everything outside it is out of reach now
+  const { ref } = dialog;
+  useLayoutEffect(() => {
+    setHost(ref.current);
+    return () => setHost(null);
+  }, [ref, setHost]);
+
+  return createPortal(
+    <dialog {...dialog} className="sheet" aria-labelledby={id}>
+      <div className="panel" ref={panel}>
+        <div className="grab" {...head}>
+          <div className="sheet-head">
+            <h2 id={id} ref={heading} tabIndex={-1}>{name}</h2>
+            <button type="button" className="icon-button close" aria-label={t.common.close} onClick={close}><PlusIcon /></button>
+          </div>
+          <p className="big">{title}</p>
+          {text && <p className="text">{text}</p>}
+        </div>
+        <div className="sheet-body">{children}</div>
+      </div>
+    </dialog>,
+    document.body,
+  );
+}

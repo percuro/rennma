@@ -3,7 +3,7 @@ import { de } from '../i18n/de';
 import { en } from '../i18n/en';
 import { pace, readPace, sessionName, weekNotes } from './plan';
 
-const run = { modality: 'run', kind: 'easy', reps: 0, rep_minutes: 0, indoor: false } as const;
+const run = { modality: 'run', kind: 'easy', name: null, reps: 0, rep_minutes: 0, indoor: false } as const;
 
 describe('the plan in words', () => {
   it('names a session by sport, place, kind and repetitions', () => {

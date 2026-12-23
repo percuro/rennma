@@ -20,6 +20,8 @@ export interface Format {
   short(iso: string): string;
   /** A day in words, for screen readers: "Dienstag, 8. Dezember", "Tuesday 8 December" */
   long(iso: string): string;
+  /** A day without its weekday: "14. Dezember", "14 December" */
+  dayMonth(iso: string): string;
   /** Several days: "14.–20. Dezember", "14–20 December" */
   range(start: string, end: string): string;
   /** With the year: "Donnerstag, 17. Dezember 2026" */
@@ -83,6 +85,7 @@ export function createFormat(lang: Language): Format {
       return `${weekday(iso)} ${shortMonths.format(day)}`;
     },
     long: (iso) => longDays.format(utcDay(iso)),
+    dayMonth: (iso) => dayMonths.format(utcDay(iso)),
     range: (start, end) => dayMonths.formatRange(utcDay(start), utcDay(end)),
     longYear: (iso) => longDaysWithYear.format(utcDay(iso)),
     monthShort: (iso) => monthNames.format(utcDay(iso)).slice(0, 3),

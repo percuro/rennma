@@ -1,4 +1,4 @@
-import type { Activity, ActivityRow, Bucket, Garmin, History, Plan, PlannedSession, Recovery, SeasonWeek, SessionDetail, Today } from '../lib/types';
+import type { Activity, ActivityRow, Bucket, Dna, Garmin, History, Plan, PlannedSession, PlanSetup, Recovery, Review, Rung, SeasonWeek, SessionDetail, Today } from '../lib/types';
 
 /** Invented training of one week in December 2026; the 20th is a Sunday. */
 
@@ -71,19 +71,23 @@ export const HISTORY: History = {
 };
 
 const session = (id: number, day: string, values: Partial<PlannedSession>): PlannedSession => ({
-  id, day, modality: 'run', group: 'run', kind: 'easy', minutes: 45, reps: 0, rep_minutes: 0,
+  id, day, modality: 'run', group: 'run', kind: 'easy', name: null, minutes: 45, reps: 0, rep_minutes: 0,
   indoor: false, tags: [], state: 'planned', moved: false, activity: null, ...values,
 });
 
 export const THRESHOLD = session(12, '2026-12-20', { kind: 'threshold', minutes: 50, reps: 2, rep_minutes: 11 });
 
 const seasonWeek = (start: string, values: Partial<SeasonWeek> = {}): SeasonWeek => ({
-  start, phase: 'general', recovery: false, minutes: 240, race: false, made: false, ...values,
+  start, phase: 'general', recovery: false, minutes: 240, focus: null, race: false, side_race: false, made: false, ...values,
 });
 
 export const PLAN: Plan = {
   today: '2026-12-20',
   goal: { sport: 'running', format: 'half', day: '2027-01-10', name: 'Musterlauf', days_left: 21 },
+  block: null,
+  next_block: null,
+  races: [],
+  suggestion: null,
   has_profile: true,
   season: {
     current: 1,
@@ -95,7 +99,7 @@ export const PLAN: Plan = {
   start: '2026-12-14',
   end: '2026-12-20',
   week: {
-    start: '2026-12-14', end: '2026-12-20', number: 1, phase: 'general', recovery: false, notes: ['scaled_to_history'],
+    start: '2026-12-14', end: '2026-12-20', number: 1, phase: 'general', focus: null, recovery: false, notes: ['scaled_to_history'],
     sessions: [
       session(10, '2026-12-17', { state: 'done', activity: RUN }),
       session(11, '2026-12-18', { state: 'missed', modality: 'bike', group: 'bike', kind: 'long', minutes: 90 }),
@@ -110,7 +114,7 @@ export const PLAN: Plan = {
 export const NO_PLAN: Plan = { ...PLAN, goal: null, has_profile: false, season: null, week: null, can_make: false };
 
 export const DETAIL: SessionDetail = {
-  ...THRESHOLD, week_start: '2026-12-14', phase: 'general', recovery: false,
+  ...THRESHOLD, week_start: '2026-12-14', phase: 'general', focus: null, recovery: false,
   blocks: [
     { repeat: 1, steps: [{ role: 'warmup', seconds: 900, zone: 'low', aims: ['Puls bis 153', 'ruhig'] }] },
     { repeat: 2, steps: [{ role: 'work', seconds: 660, zone: 'mid', aims: ['Puls 160 bis 168'] }, { role: 'recovery', seconds: 120, zone: 'low', aims: ['locker'] }] },
@@ -128,4 +132,64 @@ export const RECOVERY: Recovery = {
     day: start, sleep_seconds: 25200 + index * 300, sleep_score: 80, hrv: 55 + index, resting_heart_rate: 50 - (index % 3),
     battery_low: 21, battery_high: 88, battery_last: 64,
   })),
+};
+
+/** Weeks without a race: the third of eight, with a race on the way */
+export const BLOCK_PLAN: Plan = {
+  ...PLAN,
+  goal: null,
+  block: { sport: 'triathlon', focus: 'threshold', weeks: 8, renews: false, start: '2026-11-30', end: '2027-01-24', reason: null, numbers: {} },
+  races: [{ id: 4, sport: 'running', format: '10k', day: '2026-12-26', name: 'Silvesterlauf', minutes: 52, expected: 52, days_left: 6 }],
+  season: {
+    current: 3,
+    weeks: ['2026-11-30', '2026-12-07', '2026-12-14', '2026-12-21', '2026-12-28', '2027-01-04', '2027-01-11', '2027-01-18'].map((start) =>
+      seasonWeek(start, { phase: 'build', focus: 'threshold', made: start <= '2026-12-14', side_race: start === '2026-12-21', recovery: start === '2027-01-18' })),
+  },
+  week: { ...PLAN.week!, number: 3, phase: 'build', focus: 'threshold' },
+};
+
+/** Trained by a plan before, and nothing ahead */
+export const SUGGESTED: Plan = {
+  ...NO_PLAN,
+  has_profile: true,
+  suggestion: { sport: 'running', focus: 'base', weeks: 12, reason: 'much_hard', numbers: { percent: 34 }, start: '2026-12-14' },
+};
+
+const RULE = { rule: 'base', text: 'Viel lockere Zeit trägt alles andere.', evidence: 'gut belegt', sources: [{ cite: 'Muster 2020', doi: '10.1000/1' }] };
+
+export const SETUP: PlanSetup = {
+  goal: null,
+  block: null,
+  races: [],
+  profile: null,
+  sports: { triathlon: ['sprint', 'olympic'], running: ['5k', '10k', 'half'] },
+  race_minutes: { triathlon: { sprint: 80, olympic: 160 }, running: { '5k': 27, '10k': 55, half: 120 } },
+  focuses: (['base', 'threshold', 'vo2max', 'maintain', 'return'] as const).map((focus, index) => ({ focus, weeks: [12, 8, 8, 8, 4][index], why: { ...RULE, rule: focus } })),
+  block_weeks: [4, 8, 12, 16],
+  renew_weeks: 12,
+  suggestion: { sport: 'running', focus: 'base', weeks: 12, reason: 'much_hard', numbers: { percent: 34 }, start: '2026-12-14' },
+  hours_lately: 3.6,
+};
+
+export const REVIEW: Review = {
+  today: '2026-12-19', start: '2026-12-07', end: '2026-12-13',
+  planned: { sessions: 5, hard: 2, minutes: 300, minutes_so_far: 300, zones: { low: 220, mid: 30, high: 10 } },
+  done: { activities: 5, minutes: 360, load: 412, sessions: 4, hard: 1, skipped: 1, extra: 1, zones: { low: 200, mid: 80, high: 40 }, zones_minutes: 320 },
+  groups: [{ group: 'bike', planned: 90, done: 120 }, { group: 'run', planned: 170, done: 210 }, { group: 'strength', planned: 40, done: 0 }, { group: 'other', planned: 0, done: 30 }],
+  verdict: 'more', notes: ['hard_missed', 'harder_than_planned'],
+  weeks: [{ start: '2026-11-30', planned: null, done: 250 }, { start: '2026-12-07', planned: 300, done: 360 }], earlier: true,
+};
+
+/** Four weeks up to Saturday, 19 December: easy ones, then a heavy one; HRV only for the last ten nights, one day unknown. */
+export const DNA: Dna = {
+  today: '2026-12-19', span: '4w',
+  days: Array.from({ length: 28 }, (_, index): Rung => {
+    const day = new Date(Date.UTC(2026, 10, 22 + index)).toISOString().slice(0, 10);
+    const rest = index % 7 === 1;
+    const night = index >= 18;
+    return {
+      day, load: index === 10 ? null : rest ? 0 : index >= 21 ? 120 : 60, minutes: rest || index === 10 ? 0 : 60, group: rest || index === 10 ? null : index % 2 ? 'run' : 'bike',
+      hrv: night ? 52 : null, hrv_place: night ? -1.4 : null, sleep_seconds: night ? 27_000 : null, sleep_score: night ? 81 : null,
+    };
+  }),
 };

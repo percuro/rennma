@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
-import type { Plan, PlanSetup, SessionDetail } from '../lib/types';
+import type { Focus, Plan, PlanSetup, Review, SessionDetail } from '../lib/types';
 import { useI18n } from '../i18n';
 import { TRAINING_KEY } from './useTraining';
 
@@ -19,8 +19,59 @@ export function usePlan(start?: string) {
   });
 }
 
+/** What was planned and done in the week that begins on `start`; without it the running one. */
+export function useReview(start?: string) {
+  return useQuery({
+    queryKey: [...PLAN_KEY, 'review', start ?? 'now'],
+    queryFn: () => apiFetch<Review>(`/v1/plan/review${start ? `?week=${start}` : ''}`),
+    staleTime: STALE,
+  });
+}
+
 export function usePlanSetup() {
-  return useQuery({ queryKey: SETUP_KEY, queryFn: () => apiFetch<PlanSetup>('/v1/plan/setup'), staleTime: STALE });
+  const { lang } = useI18n();
+  return useQuery({ queryKey: [...SETUP_KEY, lang], queryFn: () => apiFetch<PlanSetup>(`/v1/plan/setup?lang=${lang}`), staleTime: STALE });
+}
+
+export interface BlockChoice {
+  sport: string;
+  focus: Focus;
+  /** null = until further notice */
+  weeks: number | null;
+  start: 'this_week' | 'next_week';
+}
+
+/** What a plan is made from. Whatever is written, the week is made anew from today on. */
+export type SetupChange =
+  | { what: 'profile'; data: object }
+  | { what: 'goal'; data: { sport: string; format: string; day: string; name: string } }
+  | { what: 'block'; data: BlockChoice }
+  | { what: 'race'; id?: number; data: { sport: string; format: string; day: string; name: string; minutes: number | null } }
+  | { what: 'remove'; path: 'goal' | 'block' | `races/${number}` };
+
+/** Several at once are written one after the other; the first that fails stops the rest. */
+export function useChangeSetup() {
+  const { lang } = useI18n();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (changes: SetupChange[]) => {
+      for (const change of changes) {
+        if (change.what === 'remove') {
+          await apiFetch<void>(`/v1/plan/${change.path}`, { method: 'DELETE' });
+          continue;
+        }
+        const id = change.what === 'race' ? change.id : undefined;
+        const path = change.what === 'race' ? `races${id === undefined ? '' : `/${id}`}` : change.what;
+        const setup = await apiFetch<PlanSetup>(`/v1/plan/${path}?lang=${lang}`, {
+          method: change.what === 'race' && id === undefined ? 'POST' : 'PUT',
+          body: JSON.stringify(change.data),
+        });
+        queryClient.setQueryData([...SETUP_KEY, lang], setup);
+      }
+    },
+    // Also after a failure: what came before it is saved
+    onSettled: () => queryClient.invalidateQueries({ queryKey: PLAN_KEY }),
+  });
 }
 
 export function usePlannedSession(id: number) {

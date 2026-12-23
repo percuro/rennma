@@ -63,9 +63,9 @@ from app.schemas.plan import (
     WeekRead,
 )
 from app.services import planning, rule_texts
-from app.services.activity_groups import BIKE, OTHER, RUN, STRENGTH, SWIM
+from app.services.activity_groups import RUN
 from app.services.history_service import monday
-from app.services.plan_blocks import ENDURANCE, WEEK, PlanBlocks, frame_of, rules, to_profile
+from app.services.plan_blocks import ENDURANCE, GROUP_OF, WEEK, PlanBlocks, frame_of, rules, to_profile
 from app.services.plan_matching import is_done, match, state_of
 from app.services.plan_races import PlanRaces
 from app.services.planning import text as planning_text
@@ -79,17 +79,6 @@ MAX_GOAL_DAYS = 730
 # A subscribed calendar shows this much of the past
 CALENDAR_PAST_DAYS = 60
 
-_GROUPS = {
-    planning.Modality.RUN: RUN,
-    planning.Modality.TRAIL: RUN,
-    planning.Modality.XC_CLASSIC: RUN,
-    planning.Modality.XC_SKATE: RUN,
-    planning.Modality.BIKE: BIKE,
-    planning.Modality.SWIM: SWIM,
-    planning.Modality.STRENGTH: STRENGTH,
-    # A race of several sports
-    planning.Modality.OTHER: OTHER,
-}
 # Values that are not used any more once they are too old
 _AGEING = ("run_pace", "swim_pace", "power")
 
@@ -505,7 +494,7 @@ class PlanService:
             day=session.day,
             planned_day=session.day,
             modality=session.modality.value,
-            group=_GROUPS[session.modality],
+            group=GROUP_OF[session.modality],
             kind=session.kind.value,
             name=session.name or None,
             minutes=session.minutes,

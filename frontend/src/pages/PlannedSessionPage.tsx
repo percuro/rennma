@@ -3,7 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import type { SessionDetail } from '../lib/types';
 import { apiUrl, errorText } from '../lib/api';
 import { addDays, mondayOf } from '../lib/dates';
-import { sessionKind, sessionSport } from '../lib/plan';
+import { modalityName, sessionKind, sessionSport } from '../lib/plan';
 import { duration, hours } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useChangeSession, usePlannedSession } from '../hooks/usePlan';
@@ -12,6 +12,7 @@ import { useT } from '../i18n';
 import { useFeedback } from '../components/feedback-context';
 import { ChevronLeftIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';
+import { Rules } from '../components/Rules';
 import { ActivityLine, SportMark } from '../components/Sport';
 
 export function PlannedSessionPage() {
@@ -39,15 +40,15 @@ function Session({ session }: { session: SessionDetail }) {
   const t = useT();
   const f = useFormat();
   const s = t.plan.session;
-  const kind = sessionKind(session, t);
+  const race = session.kind === 'race';
   return (
     <>
       <div className="page-head with-mark">
         <SportMark group={session.group} />
         <div>
-          <h1>{[sessionSport(session, t), kind].filter(Boolean).join(', ')}</h1>
+          <h1>{[sessionSport(session, t), !race && sessionKind(session, t)].filter(Boolean).join(', ')}</h1>
           <p className="subtle">
-            {f.long(session.day)}{session.moved && ` (${s.moved})`} · {`${hours(session.minutes * 60)}\u00a0h`}
+            {race && `${t.plan.kinds.race}, ${modalityName(session, t)} · `}{f.long(session.day)}{session.moved && ` (${s.moved})`} · {`${hours(session.minutes * 60)}\u00a0h`}
             {session.state !== 'planned' && <> · <span className="state">{t.plan.states[session.state]}</span></>}
           </p>
         </div>
@@ -97,7 +98,8 @@ function Actions({ session }: { session: SessionDetail }) {
       {state === 'done' && <p className="subtle m-0">{s.doneByHand}</p>}
       <div className="button-row mt-0">
         {open && <button type="button" className="button primary" disabled={change.isPending} onClick={() => set('done', s.ticked)}>{s.tick}</button>}
-        {open && <button type="button" className="button" aria-expanded={moving} onClick={() => setMoving(!moving)}>{s.move}</button>}
+        {/* A race has its day */}
+        {open && session.kind !== 'race' && <button type="button" className="button" aria-expanded={moving} onClick={() => setMoving(!moving)}>{s.move}</button>}
         {open && <button type="button" className="button" disabled={change.isPending} onClick={() => set('skipped', s.skipped)}>{s.skip}</button>}
         {state === 'done' && <button type="button" className="button" disabled={change.isPending} onClick={() => set('planned')}>{s.untick}</button>}
         {state === 'skipped' && <button type="button" className="button primary" disabled={change.isPending} onClick={() => set('planned')}>{s.unskip}</button>}
@@ -129,7 +131,7 @@ function Steps({ session }: { session: SessionDetail }) {
   return (
     <section className="card pane">
       <h2 className="m-0">{s.steps}</h2>
-      {session.blocks.length === 0 && <p className="subtle">{s.free}</p>}
+      {session.blocks.length === 0 && <p className="subtle">{session.kind === 'race' ? s.race : s.free}</p>}
       {drawn.length > 1 && (
         <div className="zones" aria-hidden="true">
           {drawn.map((step, index) => <i key={index} style={{ '--v': step.seconds, '--tone': `${TONE[step.zone]}%` } as CSSProperties} />)}
@@ -168,22 +170,7 @@ function Why({ session }: { session: SessionDetail }) {
   return (
     <details className="card">
       <summary><h2 className="inline">{s.why}</h2></summary>
-      <ul className="list why">
-        {session.why.map((rule) => (
-          <li key={rule.rule}>
-            <p>{rule.text}</p>
-            <p className="subtle small">{s.evidence(rule.evidence)}</p>
-            {rule.sources.length > 0 && (
-              <details>
-                <summary className="link-button">{s.sources} ({rule.sources.length})</summary>
-                <ul className="small">
-                  {rule.sources.map((source) => <li key={source.doi || source.cite}>{source.doi ? <a href={`https://doi.org/${source.doi}`} target="_blank" rel="noreferrer">{source.cite}</a> : source.cite}</li>)}
-                </ul>
-              </details>
-            )}
-          </li>
-        ))}
-      </ul>
+      <Rules rules={session.why} />
     </details>
   );
 }

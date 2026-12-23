@@ -116,7 +116,7 @@ function PassThrough({ notice }: { notice?: string }) {
 }
 
 // Made of panes: these pages take the room of a wide window
-const BROAD = ['/', '/plan', '/history', '/recovery'];
+const BROAD = ['/', '/plan', '/plan/review', '/history', '/recovery', '/recovery/dna'];
 
 function SignedIn({ me }: { me: Me }) {
   const t = useT();

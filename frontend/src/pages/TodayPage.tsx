@@ -1,6 +1,6 @@
 import type { Plan, Today } from '../lib/types';
 import { weekNumber } from '../lib/dates';
-import { sessionKind, sessionSport } from '../lib/plan';
+import { sessionKind, sessionName, sessionSport } from '../lib/plan';
 import { distance, duration, hours, kindName } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useGarmin } from '../hooks/useGarmin';
@@ -69,7 +69,7 @@ function TodaysSession({ plan }: { plan: Plan }) {
       <Tile order={0} className="broad" title={w.title} icon={icon} to="/plan" opens={w.toPlan}>
         <div>
           <p className="txt">{w.rest}</p>
-          {next && <p className="sub">{w.restHint(f.long(next.day).split(/[, ]/)[0], [sessionSport(next, t), sessionKind(next, t)].filter(Boolean).join(' '))}</p>}
+          {next && <p className="sub">{w.restHint(f.long(next.day).split(/[, ]/)[0], sessionName(next, t))}</p>}
         </div>
       </Tile>
     );

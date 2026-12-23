@@ -15,7 +15,8 @@ async function pagesOf(page: Page) {
   const ride = first.activities.find((entry) => entry.type_key === 'indoor_cycling')!;
   return [
     ...pages, `/activities/${ride.id}`, `/activities/${last.activities.at(-1)!.id}`,
-    '/plan', `/plan/sessions/${session}`, '/plan/setup', '/recovery',
+    '/plan', `/plan/sessions/${session}`, '/plan/setup', '/plan/review', '/recovery', '/recovery/dna', '/recovery/dna?span=12w',
+    '/plan/setup/goal', '/plan/setup/means', '/plan/setup/time', '/plan/setup/thresholds',
   ];
 }
 
@@ -110,13 +111,13 @@ test('pictures', async ({ page }) => {
   test.skip(!folder || !GARMIN, 'E2E_SHOTS is not set');
   test.setTimeout(180_000);
   const pages = await pagesOf(page);
-  const names = ['today', 'history', 'history-12w', 'history-year', 'profile', 'admin', 'activity', 'activity-old', 'plan', 'session', 'setup', 'recovery'];
-  for (const [name, width, scheme] of [['wide', 1100, 'light'], ['phone', 390, 'light'], ['phone-dark', 390, 'dark']] as const) {
+  const name = (path: string) => (path === '/' ? 'today' : path.slice(1).replace(/\W+/g, '-'));
+  for (const [view, width, scheme] of [['wide', 1100, 'light'], ['phone', 390, 'light'], ['phone-dark', 390, 'dark']] as const) {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
-    for (const [index, path] of pages.entries()) {
+    for (const path of pages) {
       await open(page, path);
-      await page.screenshot({ path: `${folder}/${test.info().project.name}-${names[index]}-${name}.png`, fullPage: true });
+      await page.screenshot({ path: `${folder}/${test.info().project.name}-${name(path)}-${view}.png`, fullPage: true });
     }
   }
 });

@@ -232,8 +232,11 @@ export interface Garmin {
 
 /** What a session is done as; every one of them wears the colour of a group */
 export type Modality = 'run' | 'trail' | 'bike' | 'swim' | 'xc_classic' | 'xc_skate' | 'strength';
-export type SessionKind = 'easy' | 'long' | 'threshold' | 'intervals' | 'strength';
+export type SessionKind = 'easy' | 'long' | 'threshold' | 'intervals' | 'strength' | 'race';
 export type Phase = 'general' | 'build' | 'specific' | 'taper';
+
+/** What weeks without a race to aim at work on */
+export type Focus = 'base' | 'threshold' | 'vo2max' | 'maintain' | 'return';
 
 export interface Goal {
   sport: string;
@@ -271,11 +274,63 @@ export interface TrainingProfile {
   stale: string[];
 }
 
+/** Some weeks without a race; `renews`: until further notice, the next one follows by itself */
+export interface Block {
+  sport: string;
+  focus: Focus;
+  weeks: number;
+  renews: boolean;
+  start: string;
+  end: string;
+  /** Why the app chose this focus; null = the person did */
+  reason: string | null;
+  numbers: Record<string, number>;
+}
+
+/** What the last weeks speak for, with the numbers that rests on */
+export interface Suggestion {
+  sport: string;
+  focus: Focus;
+  weeks: number;
+  reason: string;
+  numbers: Record<string, number>;
+  start: string;
+}
+
+/** A race on the way; minutes: how long the person thinks it takes, expected: what the plan counts with */
+export interface Race {
+  id: number;
+  sport: string;
+  format: string;
+  day: string;
+  name: string;
+  minutes: number | null;
+  expected: number;
+  days_left: number;
+}
+
+export interface Rule {
+  rule: string;
+  text: string;
+  evidence: string;
+  sources: { cite: string; doi: string }[];
+}
+
 export interface PlanSetup {
   goal: Goal | null;
+  block: Block | null;
+  races: Race[];
   profile: TrainingProfile | null;
   /** What a goal can be: { triathlon: ['sprint', …] } */
   sports: Record<string, string[]>;
+  /** The usual minutes of each of them */
+  race_minutes: Record<string, Record<string, number>>;
+  focuses: { focus: Focus; weeks: number; why: Rule }[];
+  block_weeks: number[];
+  renew_weeks: number;
+  suggestion: Suggestion;
+  /** Endurance hours a week lately; null = nothing known */
+  hours_lately: number | null;
 }
 
 export interface PlannedSession {
@@ -284,6 +339,8 @@ export interface PlannedSession {
   modality: Modality;
   group: SportGroup;
   kind: SessionKind;
+  /** Of a race */
+  name: string | null;
   minutes: number;
   reps: number;
   rep_minutes: number;
@@ -300,8 +357,18 @@ export interface SeasonWeek {
   phase: Phase;
   recovery: boolean;
   minutes: number;
+  focus: Focus | null;
+  /** The week of the goal */
   race: boolean;
+  /** A race on the way lies in it */
+  side_race: boolean;
   made: boolean;
+}
+
+/** current: the running week, counted from 1; null before the first */
+export interface Season {
+  current: number | null;
+  weeks: SeasonWeek[];
 }
 
 export interface PlanWeek {
@@ -309,6 +376,7 @@ export interface PlanWeek {
   end: string;
   number: number | null;
   phase: Phase;
+  focus: Focus | null;
   recovery: boolean;
   notes: string[];
   sessions: PlannedSession[];
@@ -320,8 +388,15 @@ export interface PlanWeek {
 export interface Plan {
   today: string;
   goal: Goal | null;
+  block: Block | null;
+  /** What begins after the running block */
+  next_block: Block | null;
+  /** From today on */
+  races: Race[];
+  /** When nothing is planned after this week */
+  suggestion: Suggestion | null;
   has_profile: boolean;
-  season: { current: number | null; weeks: SeasonWeek[] } | null;
+  season: Season | null;
   start: string;
   end: string;
   week: PlanWeek | null;
@@ -333,10 +408,11 @@ export interface Plan {
 export interface SessionDetail extends PlannedSession {
   week_start: string;
   phase: Phase;
+  focus: Focus | null;
   recovery: boolean;
   blocks: { repeat: number; steps: { role: 'warmup' | 'steady' | 'work' | 'recovery' | 'cooldown'; seconds: number; zone: 'low' | 'mid' | 'high'; aims: string[] }[] }[];
   hints: string[];
-  why: { rule: string; text: string; evidence: string; sources: { cite: string; doi: string }[] }[];
+  why: Rule[];
   aims_from: 'own' | 'garmin' | 'both' | null;
   devices: { key: string; label: string; tested: boolean }[];
 }
@@ -364,4 +440,69 @@ export interface Recovery {
   hrv: { week_mean: number | null; low: number | null; high: number | null; nights: number; needed: number; learning: boolean };
   /** Seven days, today last */
   days: DayValues[];
+}
+
+/** A rung of the training DNA; null = Garmin has nothing for that day, load 0 = nothing trained */
+export interface Rung {
+  day: string;
+  load: number | null;
+  minutes: number;
+  group: SportGroup | null;
+  hrv: number | null;
+  /** Within the person's own range: 0 its middle, 1 and -1 its ends */
+  hrv_place: number | null;
+  sleep_seconds: number | null;
+  sleep_score: number | null;
+}
+
+export type DnaSpan = '4w' | '12w';
+
+export interface Dna {
+  today: string;
+  span: DnaSpan;
+  days: Rung[];
+}
+
+/** Easy, middling and hard minutes */
+export interface ZoneMinutes {
+  low: number;
+  mid: number;
+  high: number;
+}
+
+export interface Review {
+  today: string;
+  start: string;
+  end: string;
+  planned: { sessions: number; hard: number; minutes: number; minutes_so_far: number; zones: ZoneMinutes } | null;
+  /** null: not known, or no plan to compare with */
+  done: {
+    activities: number;
+    minutes: number;
+    load: number | null;
+    sessions: number | null;
+    hard: number | null;
+    skipped: number | null;
+    extra: number | null;
+    zones: ZoneMinutes | null;
+    zones_minutes: number;
+  };
+  groups: { group: SportGroup; planned: number; done: number }[];
+  verdict: 'no_plan' | 'running' | 'as_planned' | 'more' | 'less';
+  notes: string[];
+  /** Eight weeks up to this one, the oldest first */
+  weeks: { start: string; planned: number | null; done: number }[];
+  earlier: boolean;
+}
+
+/** A star of the galaxy */
+export interface Workout {
+  id: number;
+  date: string;
+  sport: SportGroup;
+  minutes: number;
+  km: number | null;
+  /** 0 to 4; null without a heart rate */
+  intensity: number | null;
+  load: number | null;
 }

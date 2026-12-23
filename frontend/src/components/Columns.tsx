@@ -16,6 +16,8 @@ export interface Column {
   /** The column in words, for screen readers and on hovering: "Montag, 14. Dezember: Schwimmen 0:45" */
   words: string;
   parts: { value: number; group?: SportGroup; quiet?: boolean }[];
+  /** What it was to be: a dashed outline behind the column */
+  target?: number;
 }
 
 /** Room in the stack for the 2 px between its parts */
@@ -26,7 +28,7 @@ const GAPS = '10px';
  * which get every column as a sentence instead.
  */
 export function Columns({ columns, plot = '6rem', label }: { columns: Column[]; plot?: string; label: string }) {
-  const max = Math.max(1, ...columns.map((column) => column.parts.reduce((sum, part) => sum + part.value, 0)));
+  const max = Math.max(1, ...columns.flatMap((column) => [column.target ?? 0, column.parts.reduce((sum, part) => sum + part.value, 0)]));
   const style = { '--plot': plot, '--unit': `calc((${plot} - ${GAPS}) / ${max})` } as CSSProperties;
   return (
     <figure className="m-0">
@@ -36,6 +38,7 @@ export function Columns({ columns, plot = '6rem', label }: { columns: Column[]; 
             <span className="sr-only">{column.words}</span>
             <span className="value" aria-hidden="true">{column.value}</span>
             <div className="stack" aria-hidden="true">
+              {!!column.target && <i className="target" style={{ '--v': column.target } as CSSProperties} />}
               {column.parts.filter((part) => part.value > 0).map((part, index) => (
                 <i
                   key={part.group ?? index}

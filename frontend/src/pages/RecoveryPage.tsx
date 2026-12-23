@@ -11,6 +11,8 @@ import { useT } from '../i18n';
 import { Columns } from '../components/Columns';
 import { GarminNotice, SyncLine } from '../components/GarminState';
 import { BoltIcon, HeartIcon, MoonIcon, PulseIcon } from '../components/Icons';
+import { DnaIcon } from '../components/DnaIcon';
+import { SettingRow } from '../components/SettingRow';
 import { queryState } from '../components/queryState';
 import { Spark } from '../components/Spark';
 import { Tile } from '../components/Tile';
@@ -35,6 +37,11 @@ export function RecoveryPage() {
           <Resting days={data.days} />
           <Battery days={data.days} />
         </div>
+      )}
+      {data && (
+        <ul className="group more">
+          <SettingRow icon={<DnaIcon />} title={t.recovery.dna.title} value={t.recovery.dna.what} to="/recovery/dna" />
+        </ul>
       )}
     </>
   );

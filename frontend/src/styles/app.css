@@ -60,6 +60,40 @@ dl.stats { margin-top: 0; }
 .zones i { flex: var(--v) 0 0; min-width: 0.25rem; border-radius: 4px; background: color-mix(in srgb, var(--accent-fill) var(--tone), var(--surface)); }
 .zone-list .key { flex: none; width: 0.625rem; height: 0.625rem; border-radius: 2px; background: color-mix(in srgb, var(--accent-fill) var(--tone), var(--surface)); }
 
+/* ---------- Looking back ---------- */
+/* Filled is what was done, dashed what was planned: the same in lines, in columns and in the legend */
+.reach { position: relative; display: block; height: 0.875rem; }
+.reach.planned::before { content: ""; position: absolute; inset: 0 auto 0 0; box-sizing: border-box; width: var(--planned); border: 1.5px dashed var(--border-strong); border-radius: 4px; }
+.reach > i { position: absolute; inset: 0.25rem auto 0.25rem 0; width: var(--done); border-radius: 0 4px 4px 0; background: var(--c, var(--accent-fill)); }
+.reach > i.other { background: repeating-linear-gradient(135deg, var(--border-strong) 0 1.5px, transparent 1.5px 4px); }
+.feature .reach.planned::before { border-color: var(--feature-muted); }
+.feature .reach > i { background: var(--feature-fill); }
+.columns .stack { position: relative; }
+.columns .stack > i.target { position: absolute; inset: auto 0 0; box-sizing: border-box; background: none; border: 1.5px dashed var(--border-strong); border-bottom: 0; border-radius: 4px 4px 0 0; }
+.columns .stack > i.target ~ i { width: calc(100% - 8px); margin-inline: 4px; }
+.notice p { margin: 0; }
+.notice p + p { margin-top: var(--space-2); }
+.legend i.done { background: var(--muted); }
+.stats.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stats.three .label { font-size: var(--text-xs); }
+.stat .value small { font-family: var(--font-ui); font-size: var(--text-sm); font-weight: 400; color: var(--muted); }
+.stat .sub { color: var(--muted); font-size: var(--text-xs); }
+.versus > li { display: grid; grid-template-columns: auto minmax(min-content, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-2); padding: var(--space-2) 0; border: 0; }
+.versus .title { font-weight: 600; }
+.versus .tail { text-align: right; color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.versus .series-mark { grid-row: span 2; }
+.versus .reach { grid-column: 2 / -1; }
+.shares { display: grid; gap: var(--space-2); }
+.shares > div { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: center; font-size: var(--text-sm); color: var(--muted); }
+.shares .zones { height: 1.25rem; }
+.zone-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.zone-table th, .zone-table td { padding: var(--space-1) 0; border: 0; text-align: left; font-weight: 400; }
+.zone-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.zone-table thead th { color: var(--muted); font-size: var(--text-xs); }
+.zone-table .key { display: inline-block; width: 0.625rem; height: 0.625rem; margin-right: var(--space-2); border-radius: 2px; background: color-mix(in srgb, var(--accent-fill) var(--tone), var(--surface)); }
+/* The ways on from the plan, at its end */
+.group.more { margin-top: var(--space-4); }
+
 /* ---------- The plan ---------- */
 /* The goal: the one dark card. A name, a date and the days until then */
 .card.goal { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-3); margin-bottom: var(--space-3); padding: var(--space-4); }
@@ -129,7 +163,32 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 .means details { margin: 0 0 var(--space-3) 2rem; }
 .means summary { color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
 .means details > .form { margin-top: var(--space-2); }
-.calendar-feed { margin-top: var(--space-4); }
+.lately { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0; }
+.steps-done { margin-top: var(--space-3); }
+
+/* ---------- Settings: rows with what is set, each part edited in a place of its own ---------- */
+.row-icon { flex: none; display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: var(--radius-s); background: var(--wash-1); }
+.row-icon svg { width: 1.125rem; height: 1.125rem; }
+.group .row > svg:last-child { flex: none; width: 1.125rem; height: 1.125rem; color: var(--muted); }
+/* A heading with the one thing to do there */
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-5) 0 var(--space-2); }
+.label-row > .label { margin: 0; }
+/* One of a few, each with a line on what it means */
+.options { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: var(--space-2); }
+.options > legend { margin-bottom: var(--space-2); padding: 0; font-weight: 600; }
+.options > .hint { margin: 0 0 var(--space-1); }
+.option { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 3.5rem; padding: var(--space-2) var(--space-3); border: 1px solid var(--hair); border-radius: 1rem; cursor: pointer; }
+.option input { flex: none; margin: 0; }
+.option .main { flex: 1; min-width: 0; display: grid; }
+.option .title { font-weight: 600; }
+.option .meta { color: var(--muted); font-size: var(--text-sm); }
+.option:has(input:checked) { border-color: var(--accent-fill); background: color-mix(in srgb, var(--accent-fill) 9%, transparent); }
+.option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.option input:focus-visible { outline: none; }
+.known > summary { color: var(--muted); font-size: var(--text-sm); font-weight: 400; }
+.chips.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space-1); max-width: 26rem; }
+.chips.week .chip { justify-content: center; padding: 0; }
+@media (max-width: 37.49rem) { .button-row.wide .button { flex: 1; justify-content: center; } }
 
 /* ---------- Recovery ---------- */
 .readiness { margin-bottom: var(--space-3); }
@@ -137,6 +196,67 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 .readiness .grade { margin-block: var(--space-2) var(--space-1); }
 .suggestion { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-m); background: var(--wash-1); }
 .tile .spark, .tile .level { margin-top: auto; }
+
+/* ---------- The training DNA ---------- */
+/* Two strands, a rung for every day. The drawing gives the length, the weeks beside it share it */
+.dna { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }
+.dna.across { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.dna > p { margin: 0; }
+.dna > ol { contain: size; display: grid; grid-template-rows: repeat(var(--days), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.dna.across > ol { contain: none; grid-template: auto / repeat(var(--days), minmax(0, 1fr)); }
+.dna li { display: grid; align-content: center; gap: 2px; min-width: 0; padding-left: var(--space-3); border-left: 2px solid var(--hair); font-size: var(--text-sm); }
+.dna.across li { align-content: start; padding: var(--space-2) var(--space-1) 0 0; border: 0; border-top: 2px solid var(--hair); margin-right: 3px; }
+.dna:not(.across) li + li { margin-bottom: 3px; }
+/* Beside the strands a week has little height: its number stands before the sums */
+.dna:not(.across) li { grid-template-columns: 2.75rem minmax(0, 1fr); align-items: baseline; }
+.dna li.now { border-color: var(--accent-fill); align-content: start; }
+/* The first days of a week leave no room for words: they reach back into the week before, which has some */
+.dna.across li.tight { justify-items: end; padding-right: 0; text-align: right; white-space: nowrap; }
+.dna li .name { color: var(--muted); font-size: var(--text-xs); }
+.dna li .name b { font-weight: 500; }
+.dna li.now .name b { color: var(--text); font-weight: 600; }
+.dna .sums { display: grid; gap: 1px; }
+.dna.across .sums { justify-items: inherit; }
+.dna .sums b { font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.dna small { color: var(--muted); font-size: var(--text-xs); }
+.helix { border-radius: var(--radius-s); cursor: pointer; touch-action: pan-y; }
+.helix svg { display: block; max-width: 100%; }
+.dna.across svg { width: 100%; height: auto; }
+.helix .picked { fill: var(--wash-2); }
+.helix .rung path { stroke: var(--border-strong); stroke-width: 1; stroke-linecap: round; opacity: 0.45; }
+.helix .strand { fill: none; stroke: color-mix(in srgb, var(--muted) var(--near), var(--surface)); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.helix circle { stroke: var(--surface); stroke-width: 1.5; }
+.helix .load { fill: var(--c); }
+.helix .recovery { fill: var(--text); }
+.helix .rest, .helix .recovery.low { fill: var(--surface); stroke: var(--text); stroke-width: 2; }
+.helix .rest { stroke: var(--border-strong); }
+.helix .ground { fill: var(--surface); }
+.helix .hatch { fill: var(--border-strong); }
+/* The chosen day stays in sight while the strands scroll */
+.dna-day { position: sticky; z-index: 2; bottom: calc(5.125rem + env(safe-area-inset-bottom) * 0.6); display: grid; gap: var(--space-1); margin-bottom: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); }
+.dna-day .button-row { justify-content: space-between; align-items: center; flex-wrap: nowrap; margin: 0; }
+.dna-day h2 { margin: 0; font-size: 1rem; font-weight: 600; text-align: center; }
+.dna-day dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.dna-day dt { color: var(--muted); font-size: var(--text-xs); }
+.dna-day dd { margin: 0; font-size: var(--text-xs); color: var(--muted); }
+.dna-day dd b { display: block; color: var(--text); font-size: 1.0625rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.dna-key { display: grid; gap: var(--space-3); margin-bottom: var(--space-3); }
+.dna-key > * { margin: 0; }
+.dna-key h2 { font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
+.dna-key > ul:first-of-type { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.dna-key > ul:first-of-type > li { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr); gap: var(--space-2); }
+.dna-key .bead, .dna-key .bar { justify-self: center; width: 0.875rem; height: 0.875rem; margin-top: 0.25rem; box-sizing: border-box; border-radius: 50%; background: var(--series-2); }
+.dna-key .bead.ink { background: var(--text); }
+.dna-key .bead.hollow { background: none; border: 2px solid var(--text); }
+.dna-key .bar { width: 1.125rem; height: 0.375rem; margin-top: 0.5rem; border-radius: 3px; background: var(--border-strong); opacity: 0.6; }
+/* The narrowest phones: the number alone, the sentence above says what it is */
+@media (max-width: 22rem) {
+  .dna:not(.across) .sums b + small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (min-width: 52.5rem) {
+  .dna-key > ul:first-of-type { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) var(--space-4); }
+  .dna-day { bottom: var(--space-3); padding-inline: var(--space-4); }
+}
 
 /* ---------- Profile: the Garmin key ---------- */
 .garmin { display: grid; gap: var(--space-3); scroll-margin-top: calc(var(--space-8, 4rem) + env(safe-area-inset-top)); }
@@ -163,16 +283,15 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 /* Wraps instead of scrolling sideways, so no tab is hidden behind the edge on a phone */
 .tabs-inline { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); padding: 3px; margin-inline: -3px; }
 /* Collapsible card (password, deleting): the heading is the toggle */
-details.card > summary, details.numbers > summary { list-style: none; }
-details.card > summary::-webkit-details-marker, details.numbers > summary::-webkit-details-marker { display: none; }
-details.card > summary::before, details.numbers > summary::before { content: "▸"; color: var(--muted); }
-details.card[open] > summary::before, details.numbers[open] > summary::before { transform: rotate(90deg); }
+details:is(.card, .numbers, .known) > summary { list-style: none; }
+details:is(.card, .numbers, .known) > summary::-webkit-details-marker { display: none; }
+details:is(.card, .numbers, .known) > summary::before { content: "▸"; color: var(--muted); }
+details:is(.card, .numbers, .known)[open] > summary::before { transform: rotate(90deg); }
 h2.inline { display: inline; margin: 0; font-size: var(--text-lg); }
 .danger-zone { margin-top: var(--space-4); border-color: var(--danger-text); }
 .danger-zone > summary h2 { color: var(--danger-text); }
 /* Security log: failed attempts and blocks get a mark at the start; the text itself says what happened */
 .security-log .row.warn { box-shadow: inset 3px 0 0 var(--warn-text); padding-left: var(--space-3); }
-.dialog.sheet { max-height: min(90dvh, 48rem); overflow-y: auto; }
 /* Toast with an action: inside the toast's pill, no pill of its own */
 .toast .toast-actions { display: inline-flex; gap: var(--space-1); margin-left: var(--space-2); padding: 0; background: none; box-shadow: none; animation: none; pointer-events: auto; }
 .toast .toast-actions .button { min-height: var(--tap); background: none; color: inherit; border-color: currentColor; }
@@ -180,6 +299,6 @@ h2.inline { display: inline; margin: 0; font-size: var(--text-lg); }
 
 @media (prefers-reduced-motion: no-preference) {
   .sync .working svg { animation: turn 1.6s linear infinite; }
-  details.card > summary::before, details.numbers > summary::before { transition: transform var(--dur-1) var(--ease); }
+  details:is(.card, .numbers, .known) > summary::before { transition: transform var(--dur-1) var(--ease); }
 }
 @keyframes turn { to { transform: rotate(360deg); } }

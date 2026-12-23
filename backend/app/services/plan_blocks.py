@@ -20,7 +20,7 @@ from app.models.activity import Activity
 from app.models.plan import PlanBlock, SeasonGoal, TrainingProfile
 from app.schemas.plan import FocusRead, FocusSuggestion, FocusWrite
 from app.services import planning
-from app.services.activity_groups import BIKE, RUN, SWIM
+from app.services.activity_groups import BIKE, OTHER, RUN, STRENGTH, SWIM
 from app.services.history_service import monday
 
 WEEK = timedelta(days=7)
@@ -31,6 +31,17 @@ USUAL_WEEKS = 4
 LAST_BLOCK_DAYS = 28
 # With heart rates for less than this share of the time nobody knows how hard it was
 KNOWN_SHARE = 0.5
+GROUP_OF = {
+    planning.Modality.RUN: RUN,
+    planning.Modality.TRAIL: RUN,
+    planning.Modality.XC_CLASSIC: RUN,
+    planning.Modality.XC_SKATE: RUN,
+    planning.Modality.BIKE: BIKE,
+    planning.Modality.SWIM: SWIM,
+    planning.Modality.STRENGTH: STRENGTH,
+    # A race of several sports
+    planning.Modality.OTHER: OTHER,
+}
 _SPORT_OF = {RUN: "running", BIKE: "cycling", SWIM: "swimming"}
 
 
@@ -261,19 +272,26 @@ class PlanBlocks:
             book,
         )
 
-    def _sport(self) -> str:
-        """Of the last plan; without one what was trained most, and all three together are a triathlon."""
+    def _sport(self, profile: TrainingProfile | None) -> str:
+        """Of the last plan; without one what was trained most, and all three together are a triathlon.
+
+        Only what the person wants to train with counts: who swims now and then but left it out
+        is not on the way to a triathlon.
+        """
         last = next(reversed(self.rows()), None)
         if last is not None:
             return last.sport
         goal = self.db.scalar(select(SeasonGoal).where(SeasonGoal.user_id == self.user_id))
         if goal is not None:
             return goal.sport
+        wanted = [GROUP_OF[means.modality] for means in to_profile(profile).means] if profile is not None else []
+        # In the order of preference
+        groups = [group for group in dict.fromkeys(wanted) if group in ENDURANCE] or [RUN, BIKE, SWIM]
         seconds: dict[str, int] = defaultdict(int)
         found = self.db.execute(
             select(Activity.group, Activity.seconds).where(
                 Activity.user_id == self.user_id,
-                Activity.group.in_(ENDURANCE),
+                Activity.group.in_(groups),
                 Activity.day >= self.this_week - rules()["suggestion"]["look_back_weeks"] * WEEK,
             )
         )
@@ -281,7 +299,7 @@ class PlanBlocks:
             seconds[group] += value
         if len(seconds) == len(ENDURANCE):
             return "triathlon"
-        return _SPORT_OF[max(seconds, key=lambda group: seconds[group])] if seconds else "running"
+        return _SPORT_OF[max(groups, key=lambda group: seconds[group])]
 
     def suggestion(self, profile: TrainingProfile | None) -> FocusSuggestion:
         """For the week after the running block if that ends with this one, else for this week."""
@@ -289,7 +307,7 @@ class PlanBlocks:
         start = self.this_week + WEEK if running is not None else self.this_week
         found = self._suggest(start, profile)
         return FocusSuggestion(
-            sport=self._sport(),
+            sport=self._sport(profile),
             focus=found.focus.value,
             weeks=found.weeks,
             reason=found.reason,

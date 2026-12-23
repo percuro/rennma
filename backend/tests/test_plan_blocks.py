@@ -230,7 +230,16 @@ class SuggestionTests(BlockTestCase):
         self.weeks_of(3, "2026-11-23")
         self.assertEqual(self.suggestion()["sport"], "running")
         self.train("2026-11-18T07:00:00", "swim", 45)
+        self.assertEqual(self.suggestion()["sport"], "running")
+        swims = {**PROFILE, "means": [{"modality": "swim"}, *PROFILE["means"]]}
+        self.call("PUT", "/profile", swims)
         self.assertEqual(self.suggestion()["sport"], "triathlon")
+
+    def test_the_sport_is_one_the_person_wants_to_train_with(self):
+        self.weeks_of(3, "2026-11-23")
+        self.assertEqual(self.suggestion()["sport"], "running")
+        self.call("PUT", "/profile", {**PROFILE, "means": [{"modality": "bike"}, {"modality": "swim"}]})
+        self.assertEqual(self.suggestion()["sport"], "cycling")
 
 
 class RaceTests(BlockTestCase):
