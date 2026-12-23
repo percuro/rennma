@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.activities import SportGroup
 
-SessionKind = Literal["easy", "long", "threshold", "intervals", "strength"]
+SessionKind = Literal["easy", "long", "threshold", "intervals", "strength", "race"]
 Level = Literal["good", "easy", "rest"]
 
 

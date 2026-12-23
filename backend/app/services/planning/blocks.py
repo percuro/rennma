@@ -161,6 +161,8 @@ def suggest_focus(lately: Lately, rules: Rules) -> FocusSuggestion:
         if 0 <= since <= (long if lately.race_minutes >= book["long_race_minutes"] else short):
             return pick(Focus.RETURN, "after_race", days=since)
     if not lately.week_hours:
+        if lately.last_focus is not None:
+            return pick(_NEXT[lately.last_focus], f"after_{lately.last_focus.value}")
         return pick(Focus.BASE, "nothing_known")
     last = lately.week_hours[-3:]
     share = sum(last) / len(last) / lately.usual_hours

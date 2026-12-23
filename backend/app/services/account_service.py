@@ -14,7 +14,7 @@ from app.models.daily import DailyValues
 from app.models.garmin import GarminLink
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
-from app.models.plan import PlanSession, PlanWeek, SeasonGoal, TrainingProfile
+from app.models.plan import PlanBlock, PlanRace, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
 from app.models.user import AUTH_OIDC, NO_PASSWORD, ROLE_USER, OidcIdentity, User
 from app.repositories.auth_repository import AuthRepository
 from app.schemas.auth import SessionRead
@@ -270,6 +270,8 @@ def _plan_export(db: Session, user_id: int) -> dict:
 
     return {
         "goal": next(iter(rows(SeasonGoal, SeasonGoal.id)), None),
+        "blocks": rows(PlanBlock, PlanBlock.starts_on),
+        "races": rows(PlanRace, PlanRace.day),
         "profile": next(iter(rows(TrainingProfile, TrainingProfile.id)), None),
         "weeks": rows(PlanWeek, PlanWeek.start),
         "sessions": rows(PlanSession, PlanSession.day),

@@ -9,8 +9,9 @@ from app.schemas.activities import ActivityRow, SportGroup
 
 # What can be planned; "other" of the rule book has no plan
 MeansModality = Literal["run", "trail", "bike", "swim", "xc_classic", "xc_skate", "strength"]
-SessionKind = Literal["easy", "long", "threshold", "intervals", "strength"]
+SessionKind = Literal["easy", "long", "threshold", "intervals", "strength", "race"]
 Phase = Literal["general", "build", "specific", "taper"]
+Focus = Literal["base", "threshold", "vo2max", "maintain", "return"]
 # missed: the day is over and nothing was done
 SessionState = Literal["planned", "done", "skipped", "missed"]
 Lang = Literal["de", "en"]
@@ -97,11 +98,95 @@ class ProfileRead(ProfileWrite):
     stale: list[str]
 
 
+class FocusWrite(BaseModel):
+    """Some weeks without a race to aim at. weeks: null = until further notice."""
+
+    sport: str = Field(max_length=32)
+    focus: Focus
+    weeks: int | None = Field(ge=1, le=52)
+    start: Literal["this_week", "next_week"] = "this_week"
+
+
+class FocusRead(BaseModel):
+    sport: str
+    focus: Focus
+    weeks: int
+    # Until further notice: the next one follows by itself
+    renews: bool
+    # Monday of the first and Sunday of the last week
+    start: date
+    end: date
+    # Why the app chose this focus, as a code with its numbers; null = the person did
+    reason: str | None
+    numbers: dict[str, int]
+
+
+class FocusSuggestion(BaseModel):
+    """What the last weeks speak for. reason: a code ("after_race") with the numbers it rests on."""
+
+    sport: str
+    focus: Focus
+    weeks: int
+    reason: str
+    numbers: dict[str, int]
+    # The Monday it would begin on
+    start: date
+
+
+class RaceWrite(BaseModel):
+    """A race on the way. minutes: how long it will probably take; null = as usual for the distance."""
+
+    sport: str = Field(max_length=32)
+    format: str = Field(max_length=32)
+    day: date
+    name: str = Field(default="", max_length=80)
+    minutes: int | None = Field(default=None, ge=5, le=1440)
+
+
+class RaceRead(RaceWrite):
+    id: int
+    # What the plan counts with: the person's own time or the usual one
+    expected: int
+    days_left: int
+
+
+class RuleSource(BaseModel):
+    cite: str
+    doi: str
+
+
+class RuleRead(BaseModel):
+    rule: str
+    text: str
+    evidence: str
+    sources: list[RuleSource]
+
+
+class FocusChoice(BaseModel):
+    focus: Focus
+    # How long the app would make it
+    weeks: int
+    # What is known about it
+    why: RuleRead
+
+
 class PlanSetup(BaseModel):
     goal: GoalRead | None
+    # The weeks without a race: the running ones, else the ones that begin next
+    block: FocusRead | None
+    races: list[RaceRead]
     profile: ProfileRead | None
     # What a goal can be, from the rule book: {"triathlon": ["sprint", …], …}
     sports: dict[str, list[str]]
+    # The usual minutes of every one of them
+    race_minutes: dict[str, dict[str, int]]
+    focuses: list[FocusChoice]
+    # How long a block can be, and after how many weeks one without an end renews itself
+    block_weeks: list[int]
+    renew_weeks: int
+    suggestion: FocusSuggestion
+    # Endurance hours a week lately, from the activities; null = nothing known
+    hours_lately: float | None
 
 
 class SessionRow(BaseModel):
@@ -110,6 +195,8 @@ class SessionRow(BaseModel):
     modality: str
     group: SportGroup
     kind: SessionKind
+    # Of a race
+    name: str | None
     minutes: int
     reps: int
     rep_minutes: int
@@ -126,8 +213,12 @@ class SeasonWeek(BaseModel):
     phase: Phase
     recovery: bool
     minutes: int
+    # What a week without a race to aim at works on
+    focus: Focus | None
     # The week of the goal
     race: bool
+    # A race on the way lies in it
+    side_race: bool
     # Its sessions are there
     made: bool
 
@@ -144,6 +235,7 @@ class WeekRead(BaseModel):
     # Number within the season, from 1; null when the goal was changed since
     number: int | None
     phase: Phase
+    focus: Focus | None
     recovery: bool
     notes: list[str]
     sessions: list[SessionRow]
@@ -156,6 +248,12 @@ class WeekRead(BaseModel):
 class PlanRead(BaseModel):
     today: date
     goal: GoalRead | None
+    block: FocusRead | None
+    next_block: FocusRead | None
+    # From today on
+    races: list[RaceRead]
+    # When nothing is planned after this week
+    suggestion: FocusSuggestion | None
     has_profile: bool
     season: SeasonRead | None
     start: date
@@ -191,18 +289,6 @@ class BlockRead(BaseModel):
     steps: list[StepRead]
 
 
-class RuleSource(BaseModel):
-    cite: str
-    doi: str
-
-
-class RuleRead(BaseModel):
-    rule: str
-    text: str
-    evidence: str
-    sources: list[RuleSource]
-
-
 class DeviceRead(BaseModel):
     key: str
     label: str
@@ -213,6 +299,7 @@ class DeviceRead(BaseModel):
 class SessionRead(SessionRow):
     week_start: date
     phase: Phase
+    focus: Focus | None
     recovery: bool
     blocks: list[BlockRead]
     hints: list[str]

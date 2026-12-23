@@ -1,4 +1,4 @@
-"""The training plan: goal, profile, the weeks and their sessions. Only ever one's own."""
+"""The training plan: what it is for, the profile, the weeks and their sessions. Only ever one's own."""
 
 from datetime import UTC, date
 
@@ -10,11 +10,13 @@ from app.api.dependencies.clock import Clock, get_clock
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.plan import (
+    FocusWrite,
     GoalWrite,
     Lang,
     PlanRead,
     PlanSetup,
     ProfileWrite,
+    RaceWrite,
     SessionChange,
     SessionRead,
     WeekMake,
@@ -40,14 +42,18 @@ def read_plan(
 
 
 @router.get("/setup", response_model=PlanSetup)
-def read_setup(service: PlanService = Depends(get_service)):
-    return service.setup()
+def read_setup(lang: Lang = "de", service: PlanService = Depends(get_service)):
+    """What the plan is made from, what can be chosen, and what the app would suggest."""
+    return service.setup(lang)
+
+
+# Each of these makes the running week anew from today on; what is done, moved or skipped stays
 
 
 @router.put("/goal", response_model=PlanSetup)
-def set_goal(data: GoalWrite, service: PlanService = Depends(get_service)):
-    """Makes the running week anew from today on; what is done, moved or skipped stays."""
-    return service.set_goal(data)
+def set_goal(data: GoalWrite, lang: Lang = "de", service: PlanService = Depends(get_service)):
+    """The main race. Ends the weeks without one."""
+    return service.set_goal(data, lang)
 
 
 @router.delete("/goal", status_code=status.HTTP_204_NO_CONTENT)
@@ -55,10 +61,36 @@ def remove_goal(service: PlanService = Depends(get_service)):
     service.remove_goal()
 
 
+@router.put("/block", response_model=PlanSetup)
+def set_block(data: FocusWrite, lang: Lang = "de", service: PlanService = Depends(get_service)):
+    """Weeks with a focus and without a main race; one that was set becomes a race on the way."""
+    return service.set_block(data, lang)
+
+
+@router.delete("/block", status_code=status.HTTP_204_NO_CONTENT)
+def remove_block(service: PlanService = Depends(get_service)):
+    service.remove_block()
+
+
+@router.post("/races", response_model=PlanSetup, status_code=status.HTTP_201_CREATED)
+def add_race(data: RaceWrite, lang: Lang = "de", service: PlanService = Depends(get_service)):
+    """A race on the way, in any sport."""
+    return service.write_race(data, lang=lang)
+
+
+@router.put("/races/{race_id}", response_model=PlanSetup)
+def change_race(race_id: int, data: RaceWrite, lang: Lang = "de", service: PlanService = Depends(get_service)):
+    return service.write_race(data, race_id, lang)
+
+
+@router.delete("/races/{race_id}", status_code=status.HTTP_204_NO_CONTENT)
+def remove_race(race_id: int, service: PlanService = Depends(get_service)):
+    service.remove_race(race_id)
+
+
 @router.put("/profile", response_model=PlanSetup)
-def set_profile(data: ProfileWrite, service: PlanService = Depends(get_service)):
-    """Makes the running week anew from today on; what is done, moved or skipped stays."""
-    return service.set_profile(data)
+def set_profile(data: ProfileWrite, lang: Lang = "de", service: PlanService = Depends(get_service)):
+    return service.set_profile(data, lang)
 
 
 @router.post("/weeks", response_model=PlanRead)

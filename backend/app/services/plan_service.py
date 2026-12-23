@@ -1,11 +1,15 @@
-"""The training plan of one person: goal, profile, the season and its weeks.
+"""The training plan of one person: what it is for, the profile, the season and its weeks.
+
+A season leads to a main race, or it is a block of weeks with a focus and no race
+(services/plan_blocks.py); at most one of them counts for a week. Races on the way
+(services/plan_races.py) go with both.
 
 What to train is decided by the rule book alone (app/services/planning, pure functions). Here is
 what surrounds it: storing a week once it is made, making it anew without touching what the person
 did or changed, and comparing it with the activities.
 
 A week holds from the moment it is made; nobody has to confirm it. Making it anew (on demand, or
-because goal or profile changed) keeps every session that is done, moved or skipped and every day
+because goal, block, races or profile changed) keeps every session that is done, moved or skipped and every day
 that is over, and replaces the rest.
 """
 
@@ -22,12 +26,24 @@ from sqlalchemy.orm import Session
 from app.errors import AppError
 from app.models.activity import Activity
 from app.models.garmin import GarminLink
-from app.models.plan import STATE_DONE, STATE_SKIPPED, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
+from app.models.plan import (
+    STATE_DONE,
+    STATE_SKIPPED,
+    PlanBlock,
+    PlanRace,
+    PlanSession,
+    PlanWeek,
+    SeasonGoal,
+    TrainingProfile,
+)
 from app.models.user import User
 from app.schemas.activities import ActivityRow
 from app.schemas.plan import (
     BlockRead,
     DeviceRead,
+    FocusChoice,
+    FocusSuggestion,
+    FocusWrite,
     GoalRead,
     GoalWrite,
     MeansEntry,
@@ -35,6 +51,7 @@ from app.schemas.plan import (
     PlanSetup,
     ProfileRead,
     ProfileWrite,
+    RaceWrite,
     RuleRead,
     SeasonRead,
     SeasonWeek,
@@ -46,9 +63,11 @@ from app.schemas.plan import (
     WeekRead,
 )
 from app.services import planning, rule_texts
-from app.services.activity_groups import BIKE, RUN, STRENGTH, SWIM
+from app.services.activity_groups import BIKE, OTHER, RUN, STRENGTH, SWIM
 from app.services.history_service import monday
+from app.services.plan_blocks import ENDURANCE, WEEK, PlanBlocks, frame_of, rules, to_profile
 from app.services.plan_matching import is_done, match, state_of
+from app.services.plan_races import PlanRaces
 from app.services.planning import text as planning_text
 
 logger = logging.getLogger(__name__)
@@ -59,7 +78,6 @@ SUNDAY_HOUR = 18
 MAX_GOAL_DAYS = 730
 # A subscribed calendar shows this much of the past
 CALENDAR_PAST_DAYS = 60
-WEEK = timedelta(days=7)
 
 _GROUPS = {
     planning.Modality.RUN: RUN,
@@ -69,14 +87,11 @@ _GROUPS = {
     planning.Modality.BIKE: BIKE,
     planning.Modality.SWIM: SWIM,
     planning.Modality.STRENGTH: STRENGTH,
+    # A race of several sports
+    planning.Modality.OTHER: OTHER,
 }
-_ENDURANCE = (SWIM, BIKE, RUN)
 # Values that are not used any more once they are too old
 _AGEING = ("run_pace", "swim_pace", "power")
-
-
-def rules() -> planning.Rules:
-    return planning.Rules.load()
 
 
 def to_session(row: PlanSession) -> planning.Session:
@@ -92,6 +107,7 @@ def to_session(row: PlanSession) -> planning.Session:
         tags=tuple(row.tags),
         why=tuple(row.why),
         indoor=row.indoor,
+        name=row.name or "",
     )
 
 
@@ -102,6 +118,8 @@ class PlanService:
         self.user_id = user_id
         self.today = today
         self.now = now
+        self.blocks = PlanBlocks(db, user_id, today, now)
+        self.races = PlanRaces(db, user_id, today, now)
 
     # --- Goal and profile -----------------------------------------------------
 
@@ -124,13 +142,35 @@ class PlanService:
             days_left=(goal.day - seen_from).days,
         )
 
-    def setup(self) -> PlanSetup:
-        profile = self.profile()
+    def setup(self, lang: str = "de") -> PlanSetup:
+        profile, book = self.profile(), rules()
         return PlanSetup(
             goal=self.goal_read(),
+            block=self.blocks.read(self._block()),
+            races=self.races.ahead(),
             profile=self._profile_read(profile) if profile is not None else None,
-            sports=rules().sports(),
+            sports=book.sports(),
+            race_minutes={
+                sport: {key: book.side_race(sport, key).minutes for key in formats}
+                for sport, formats in book.sports().items()
+            },
+            focuses=[
+                FocusChoice(
+                    focus=focus.value,
+                    weeks=book["focus"][focus.value]["suggested"],
+                    why=RuleRead(**rule_texts.explain(book, book["focus"][focus.value]["rule"], lang)),
+                )
+                for focus in planning.Focus
+            ],
+            block_weeks=book["blocks"]["weeks"],
+            renew_weeks=book["blocks"]["renew_weeks"],
+            suggestion=self.blocks.suggestion(profile),
+            hours_lately=self.blocks.hours_lately(),
         )
+
+    def _block(self) -> PlanBlock | None:
+        """The block of the plan; None on the way to a main race."""
+        return self.blocks.current() if self.goal_read() is None else None
 
     def _profile_read(self, profile: TrainingProfile) -> ProfileRead:
         limit = rules()["targets"]["stale_after_days"]
@@ -149,7 +189,8 @@ class PlanService:
             ],
         )
 
-    def set_goal(self, data: GoalWrite) -> PlanSetup:
+    def set_goal(self, data: GoalWrite, lang: str = "de") -> PlanSetup:
+        """From now on the plan leads there: a block ends, and a race on the way of the same day is the goal now."""
         book = rules()
         if data.format not in book.sports().get(data.sport, []):
             raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "goal_unknown", "Unknown sport or format")
@@ -168,16 +209,57 @@ class PlanService:
             goal.starts_on = monday(self.today)
         goal.sport, goal.format, goal.day = data.sport, data.format, data.day
         goal.name = data.name.strip() or book.format(data.sport, data.format).label
+        self.blocks.stop(monday(self.today))
+        if (race := self.races.on(data.day)) is not None:
+            self.db.delete(race)
         self.db.flush()
         self._refresh()
-        return self.setup()
+        return self.setup(lang)
 
     def remove_goal(self) -> None:
-        """Without a goal there is no plan: what is still ahead goes, what was done stays."""
         goal = self.goal()
-        if goal is None:
-            return
-        self.db.delete(goal)
+        if goal is not None:
+            self.db.delete(goal)
+            self._clear_ahead()
+
+    def set_block(self, data: FocusWrite, lang: str = "de") -> PlanSetup:
+        """From now on (or next week) without a race to aim at. The one that was stays as a race on the way."""
+        goal = self.goal()
+        self.blocks.start(data)
+        if goal is not None and goal.day >= self.today:
+            if self.races.on(goal.day) is None:
+                self.db.add(
+                    PlanRace(
+                        user_id=self.user_id,
+                        sport=goal.sport,
+                        format=goal.format,
+                        day=goal.day,
+                        name=goal.name,
+                        created_at=self.now,
+                    )
+                )
+            self.db.delete(goal)
+        self.db.flush()
+        self._refresh()
+        return self.setup(lang)
+
+    def remove_block(self) -> None:
+        if self._block() is not None:
+            self.blocks.stop(monday(self.today))
+            self._clear_ahead()
+
+    def write_race(self, data: RaceWrite, race_id: int | None = None, lang: str = "de") -> PlanSetup:
+        self.races.write(data, race_id)
+        self._refresh()
+        return self.setup(lang)
+
+    def remove_race(self, race_id: int) -> None:
+        self.db.delete(self.races.get(race_id))
+        self.db.flush()
+        self._refresh()
+
+    def _clear_ahead(self) -> None:
+        """Without a goal or a block there is no plan: what is still ahead goes, what was done stays."""
         for week in self._weeks_from(monday(self.today)):
             matched = self._matched(week)
             for session in list(week.sessions):
@@ -187,7 +269,7 @@ class PlanService:
                 self.db.delete(week)
         self.db.commit()
 
-    def set_profile(self, data: ProfileWrite) -> PlanSetup:
+    def set_profile(self, data: ProfileWrite, lang: str = "de") -> PlanSetup:
         profile = self.profile()
         before = profile.thresholds if profile is not None else {}
         thresholds = {}
@@ -200,60 +282,59 @@ class PlanService:
         if profile is None:
             profile = TrainingProfile(user_id=self.user_id)
             self.db.add(profile)
-        elif profile.hours_now != data.hours_now and (goal := self.goal()) is not None:
+        elif profile.hours_now != data.hours_now:
             # "Now" is another one: the hours grow from this week on
-            goal.starts_on = monday(self.today)
+            if (goal := self.goal()) is not None:
+                goal.starts_on = monday(self.today)
+            if (block := self.blocks.current()) is not None:
+                block.hours = None
         profile.hours_now, profile.hours_peak = data.hours_now, data.hours_peak
         profile.days, profile.long_day = data.days, data.long_day
         profile.means = [entry.model_dump() for entry in data.means]
         profile.thresholds = thresholds
         self.db.flush()
         self._refresh()
-        return self.setup()
+        return self.setup(lang)
 
     def _refresh(self) -> None:
-        """Goal or profile changed: make this week, and the next one if it is there, anew."""
-        season = self.season()
-        if season is None:
-            self.db.commit()
-            return
+        """Something the plan is made from changed: make this week, and the next one if it is there, anew."""
         this_week = monday(self.today)
-        starts = {week.start for week in self._weeks_from(this_week)} | {this_week}
-        inside = {frame.start for frame in season.weeks}
-        for start in sorted(starts):
-            if start in inside:
-                self._make(start, season)
-            else:
-                # The new goal is earlier: nothing is planned after it
-                self._make(start, season, after=True)
+        if self.season() is not None:
+            starts = {week.start for week in self._weeks_from(this_week)} | {this_week}
+            for block in (self._block(), self.blocks.following()):
+                if block is not None and block.starts_on == this_week + WEEK:
+                    # It begins on Monday: there is something to see right away
+                    starts.add(block.starts_on)
+            for start in sorted(starts):
+                # Where the season is over by now (the new goal is earlier) nothing is planned
+                self._make(start, self._season_of(start))
         self.db.commit()
 
     # --- The season -----------------------------------------------------------
 
-    def _means(self, profile: TrainingProfile) -> planning.Profile:
-        return planning.Profile(
-            hours_now=profile.hours_now,
-            hours_peak=profile.hours_peak,
-            days=tuple(profile.days),
-            long_day=profile.long_day,
-            means=tuple(
-                planning.Means(
-                    planning.Modality(entry["modality"]),
-                    months=frozenset(entry["months"]) if entry["months"] else None,
-                    min_sessions=entry["min_sessions"],
-                    max_sessions=entry["max_sessions"],
-                )
-                for entry in profile.means
-            ),
-        )
-
-    def season(self) -> planning.SeasonFrame | None:
-        """The frame from the first week to the goal; None without a goal ahead or without a profile."""
+    def _season_of(self, start: date) -> planning.SeasonFrame | None:
+        """The frame the week from `start` belongs to; None if nothing is planned then."""
         goal, profile = self.goal(), self.profile()
-        if goal is None or profile is None or goal.day < self.today:
+        if profile is None:
             return None
-        aim = planning.Goal(goal.sport, goal.format, goal.day, goal.name)
-        return planning.build_frame(aim, self._means(profile), rules(), goal.starts_on)
+        if goal is not None and goal.day >= self.today:
+            aim = planning.Goal(goal.sport, goal.format, goal.day, goal.name)
+            season = planning.build_frame(aim, to_profile(profile), rules(), goal.starts_on)
+        elif (block := self.blocks.covering(start)) is not None:
+            season = frame_of(block, profile)
+        else:
+            return None
+        return season if any(frame.start == start for frame in season.weeks) else None
+
+    def season(self, start: date | None = None) -> planning.SeasonFrame | None:
+        """What to show for the week from `start`: its own frame, else the running one, else the one
+        that begins next. None without a profile, or with neither a goal nor a block ahead."""
+        this_week = monday(self.today)
+        for week in dict.fromkeys((start or this_week, this_week)):
+            if (season := self._season_of(week)) is not None:
+                return season
+        block, profile = self._block(), self.profile()
+        return frame_of(block, profile) if block is not None and profile is not None else None
 
     def _history(self, start: date) -> planning.History:
         """What was really trained before the week that begins on `start`."""
@@ -270,7 +351,7 @@ class PlanService:
         found = self.db.execute(
             select(Activity.day, Activity.seconds).where(
                 Activity.user_id == self.user_id,
-                Activity.group.in_(_ENDURANCE),
+                Activity.group.in_(ENDURANCE),
                 Activity.day >= start - 3 * WEEK,
                 Activity.day < start,
             )
@@ -309,32 +390,38 @@ class PlanService:
 
     def make(self, start: date) -> None:
         """This week or the next one, on demand."""
-        season = self.season()
-        if season is None:
-            raise AppError(status.HTTP_409_CONFLICT, "plan_not_ready", "Goal and profile come first")
-        if not self._can_make(start, season):
+        if not self._can_make(start):
+            if self.season() is None:
+                raise AppError(status.HTTP_409_CONFLICT, "plan_not_ready", "Goal and profile come first")
             raise AppError(status.HTTP_409_CONFLICT, "week_not_open", "Only this week and the next one")
-        self._make(start, season)
+        self._make(start, self._due_season(start))
         self.db.commit()
 
-    def _can_make(self, start: date, season: planning.SeasonFrame) -> bool:
+    def _can_make(self, start: date) -> bool:
         this_week = monday(self.today)
-        return start in (this_week, this_week + WEEK) and any(frame.start == start for frame in season.weeks)
+        if start not in (this_week, this_week + WEEK) or self.profile() is None:
+            return False
+        return self._season_of(start) is not None or (self.goal_read() is None and self.blocks.goes_on(start))
+
+    def _due_season(self, start: date) -> planning.SeasonFrame | None:
+        """The frame of a week that is to be made: a block until further notice is followed by the next."""
+        season, profile = self._season_of(start), self.profile()
+        if season is None and profile is not None and self.goal_read() is None:
+            if self.blocks.renew(start, profile) is not None:
+                season = self._season_of(start)
+        return season
 
     def make_due(self, hour: int) -> int:
         """What the background job does: this week if it is missing, the next one from Sunday evening on."""
-        season = self.season()
-        if season is None:
-            return 0
         this_week = monday(self.today)
         due = [this_week]
         if self.today.weekday() == 6 and hour >= SUNDAY_HOUR:
             due.append(this_week + WEEK)
         made = 0
         for start in due:
-            if self._can_make(start, season) and self._week(start) is None:
+            if self._week(start) is None and self._can_make(start):
                 try:
-                    self._make(start, season)
+                    self._make(start, self._due_season(start))
                     self.db.commit()
                 except IntegrityError:
                     # The person asked for it at the same moment
@@ -343,8 +430,8 @@ class PlanService:
                 made += 1
         return made
 
-    def _make(self, start: date, season: planning.SeasonFrame, *, after: bool = False) -> None:
-        """Make the week anew around what stays; after=True: the season is over, only what stays stays."""
+    def _make(self, start: date, season: planning.SeasonFrame | None) -> None:
+        """Make the week anew around what stays; without a season only that is left."""
         week = self._week(start)
         kept: list[PlanSession] = []
         matched: dict[int, Activity] = {}
@@ -355,20 +442,21 @@ class PlanService:
                     kept.append(session)
                 else:
                     week.sessions.remove(session)
-        if after:
+        if season is None:
             if week is not None and not kept:
                 self.db.delete(week)
             self.db.flush()
             return
         profile = self.profile()
-        assert profile is not None  # season() is None without one
+        assert profile is not None  # there is no season without one
         book = rules()
         frame = next(frame for frame in season.weeks if frame.start == start)
-        plan = planning.build_week(frame, self._means(profile), book, self._history(start))
+        plan = planning.build_week(frame, to_profile(profile), book, self._history(start), self.races.around(start))
         if week is None:
             week = PlanWeek(user_id=self.user_id, start=start)
             self.db.add(week)
         week.phase, week.recovery = frame.phase.value, frame.recovery
+        week.focus = frame.focus.value if frame.focus is not None else None
         week.notes = list(dict.fromkeys((*frame.notes, *plan.notes)))
         week.rules_version, week.created_at = book.version, self.now
         uids = planning.session_uids(plan, secrets.token_hex(8))
@@ -419,6 +507,7 @@ class PlanService:
             modality=session.modality.value,
             group=_GROUPS[session.modality],
             kind=session.kind.value,
+            name=session.name or None,
             minutes=session.minutes,
             discipline=session.discipline.value if session.discipline else None,
             zone_low=session.zones.low,
@@ -438,16 +527,21 @@ class PlanService:
     def read(self, start: date | None) -> PlanRead:
         start = monday(start or self.today)
         end = start + timedelta(days=6)
-        season, week = self.season(), self._week(start)
+        season, week = self.season(start), self._week(start)
         frames = season.weeks if season is not None else ()
         numbers = {frame.start: frame.index + 1 for frame in frames}
         activities = self.activities(start, end)
         matched = match(week.sessions, activities) if week is not None else {}
         used = {activity.id for activity in matched.values()}
         made = {found.start for found in self._weeks_from(frames[0].start)} if frames else set()
+        race_weeks = {monday(race.day) for race in self.races.rows(frames[0].start)} if frames else set()
         return PlanRead(
             today=self.today,
             goal=self.goal_read(),
+            block=self.blocks.read(self._block()),
+            next_block=self.blocks.read(self.blocks.following()) if self._block() is not None else None,
+            races=self.races.ahead(),
+            suggestion=self._next_block(),
             has_profile=self.profile() is not None,
             season=SeasonRead(
                 current=numbers.get(monday(self.today)),
@@ -457,6 +551,8 @@ class PlanService:
                         phase=frame.phase.value,
                         recovery=frame.recovery,
                         minutes=frame.minutes,
+                        focus=frame.focus.value if frame.focus is not None else None,
+                        side_race=frame.start in race_weeks,
                         race=frame.race_day is not None,
                         made=frame.start in made,
                     )
@@ -469,8 +565,21 @@ class PlanService:
             end=end,
             week=self._week_read(week, numbers.get(start), matched, activities) if week is not None else None,
             extra=[ActivityRow.model_validate(activity) for activity in activities if activity.id not in used],
-            can_make=season is not None and self._can_make(start, season),
+            can_make=self._can_make(start),
         )
+
+    def _next_block(self) -> FocusSuggestion | None:
+        """What could come next, once nothing is planned after this week."""
+        profile = self.profile()
+        if profile is None or self.goal_read() is not None:
+            return None
+        block = self.blocks.current()
+        if self.blocks.following() is not None:
+            return None
+        last = monday(self.today) + WEEK - timedelta(days=1)
+        if block is not None and (block.renews or self.blocks.read(block).end > last):
+            return None
+        return self.blocks.suggestion(profile)
 
     def _week_read(
         self, week: PlanWeek, number: int | None, matched: dict[int, Activity], activities: list[Activity]
@@ -484,6 +593,7 @@ class PlanService:
             end=week.start + timedelta(days=6),
             number=number,
             phase=week.phase,
+            focus=week.focus,
             recovery=week.recovery,
             notes=week.notes,
             sessions=[self.session_row(row, matched) for row in rows],
@@ -500,6 +610,7 @@ class PlanService:
             modality=row.modality,
             group=row.group,
             kind=row.kind,
+            name=row.name,
             minutes=row.minutes,
             reps=row.reps,
             rep_minutes=row.rep_minutes,
@@ -587,6 +698,7 @@ class PlanService:
             **self.session_row(row, matched).model_dump(),
             week_start=row.week.start,
             phase=row.week.phase,
+            focus=row.week.focus,
             recovery=row.week.recovery,
             blocks=[
                 BlockRead(
@@ -616,6 +728,8 @@ class PlanService:
     def change(self, session_id: int, data: SessionChange, lang: str) -> SessionRead:
         row = self._session(session_id)
         if data.day is not None and data.day != row.day:
+            if row.kind == planning.Kind.RACE:
+                raise AppError(status.HTTP_409_CONFLICT, "race_day_fixed", "A race is moved where it was entered")
             if is_done(row, self._matched(row.week)):
                 raise AppError(status.HTTP_409_CONFLICT, "session_done", "What is done stays where it is")
             if not row.week.start <= data.day < row.week.start + WEEK:
@@ -649,14 +763,14 @@ class PlanService:
         return planning.calendar(entries, "Training", lang)
 
 
-_HARD = {planning.Kind.THRESHOLD, planning.Kind.INTERVALS}
+_HARD = {planning.Kind.THRESHOLD, planning.Kind.INTERVALS, planning.Kind.RACE}
 
 
 def make_due_weeks(db: Session, today: date, hour: int, now: datetime) -> int:
     """The weeks that are due for everybody; one person's trouble does not keep the others waiting."""
-    query = select(User.id).join(SeasonGoal, SeasonGoal.user_id == User.id).where(User.is_active)
+    query = select(User.id).join(TrainingProfile, TrainingProfile.user_id == User.id).where(User.is_active)
     made = 0
-    for user_id in db.scalars(query.where(SeasonGoal.day >= today)).all():
+    for user_id in db.scalars(query).all():
         try:
             made += PlanService(db, user_id, today, now).make_due(hour)
         except Exception:
@@ -667,5 +781,5 @@ def make_due_weeks(db: Session, today: date, hour: int, now: datetime) -> int:
 
 def delete_all(db: Session, user_id: int) -> None:
     """Everything of the plan, for a deleted account."""
-    for model in (PlanSession, PlanWeek, SeasonGoal, TrainingProfile):
+    for model in (PlanSession, PlanWeek, PlanBlock, PlanRace, SeasonGoal, TrainingProfile):
         db.execute(delete(model).where(model.user_id == user_id))
