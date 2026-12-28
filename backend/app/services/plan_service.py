@@ -448,10 +448,11 @@ class PlanService:
         self.db.flush()
 
     def _possible(self, start: date, frame: planning.WeekFrame, profile: planning.Profile) -> planning.WeekPlan:
-        """The sessions of a week, as far as an injury and the days after an illness allow them."""
+        """The sessions of a week, as far as an injury, a vacation and the days after an illness allow them."""
         book, history, races = rules(), self.history(start), self.races.around(start)
-        limits = self.health.sports_on(max(start, self.today))
-        left = [m for m in profile.means if limits.get(m.modality, planning.FREE).level is not planning.Allowed.NO]
+        days = [self.health.sports_on(day) for day in self._days_left(start)]
+        # What cannot be done on any day of it; a vacation that takes only some of them comes below
+        left = [m for m in profile.means if any(day.get(m.modality, planning.FREE).possible for day in days)]
         if len(left) == len(profile.means):
             plan = planning.build_week(frame, profile, book, history, races)
         else:
@@ -465,8 +466,28 @@ class PlanService:
                 # Nothing is left to train for this goal: only a race stays, whether to start is the person's call
                 plan = planning.build_week(frame, profile, book, history, races)
                 plan = replace(plan, sessions=tuple(s for s in plan.sessions if s.kind is planning.Kind.RACE), notes=())
+        plan = replace(plan, sessions=self._where_possible(plan.sessions, profile, history))
         usual = self._usual()
         return replace(plan, sessions=tuple(self._gentler(session, usual) for session in plan.sessions))
+
+    def _days_left(self, start: date) -> list[date]:
+        """The days of a week from today on."""
+        return [day for day in (start + timedelta(days=n) for n in range(7)) if day >= self.today] or [start]
+
+    def _where_possible(
+        self, sessions: Iterable[planning.Session], profile: planning.Profile, history: planning.History
+    ) -> tuple[planning.Session, ...]:
+        """On the days of a vacation another sport that can be done there, or nothing. It is not made up for."""
+        out: list[planning.Session] = []
+        for session in sessions:
+            sports = self.health.sports_on(session.day)
+            if session.kind is not planning.Kind.RACE and sports.get(session.modality, planning.FREE).away:
+                other = planning.instead(session, profile, sports, rules(), history.longest_run_min_30d)
+                if other is None or any((s.day, s.modality) == (other.day, other.modality) for s in out):
+                    continue
+                session = replace(other, why=(adapted.WHY,))
+            out.append(session)
+        return tuple(out)
 
     def _gentler(self, session: planning.Session, usual: dict[planning.Modality, float]) -> planning.Session:
         """As easy as the way back from an injury or an illness asks for on that day."""
@@ -481,7 +502,7 @@ class PlanService:
         return softer if softer is session else replace(softer, why=(adapted.WHY,))
 
     def follow_health(self) -> None:
-        """An illness or an injury was entered or changed: weeks after this one that are there are made anew."""
+        """Something was entered or changed about it: weeks after this one that are there are made anew."""
         for week in self._weeks_from(monday(self.today) + WEEK):
             self._make(week.start, self._season_of(week.start))
         self.db.commit()
@@ -651,12 +672,13 @@ class PlanService:
         )
 
     def _health_notes(self, week: PlanWeek) -> list[str]:
-        """What an injury does to this week. Worked out on reading: what is stored tells nothing of it."""
+        """What an injury or a vacation does to this week. Worked out on reading: what is stored tells nothing of it."""
         if week.start + WEEK <= self.today:
             return []
         limits = self.health.sports_on(max(week.start, self.today))
         blocked = [m for m in self.means() if limits.get(m, planning.FREE).level is planning.Allowed.NO]
-        return [f"sport_blocked:{modality.value}" for modality in blocked]
+        away = any(self.health.on_vacation(day) for day in self._days_left(week.start))
+        return [*(f"sport_blocked:{modality.value}" for modality in blocked), *(["vacation"] if away else [])]
 
     def session_row(self, row: PlanSession, matched: dict[int, Activity]) -> SessionRow:
         activity = matched.get(row.id)

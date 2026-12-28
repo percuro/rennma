@@ -10,7 +10,7 @@ async function heading(page: Page) {
 }
 
 /** The sheets of the profile that every instance has. */
-const SETTINGS = ['name', 'language', 'appearance', 'health', 'cycle', 'challenges', 'ill', 'injured', 'garmin', 'keys', 'password', 'devices', 'log', 'data', 'delete'];
+const SETTINGS = ['name', 'language', 'appearance', 'health', 'cycle', 'challenges', 'ill', 'injured', 'vacation', 'garmin', 'keys', 'password', 'devices', 'log', 'data', 'delete'];
 
 for (const scheme of ['light', 'dark'] as const) {
   test(`administration, forms and dialogs without violations in the ${scheme} scheme`, async ({ browser, page, request }) => {

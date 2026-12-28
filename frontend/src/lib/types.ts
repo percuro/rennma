@@ -651,25 +651,28 @@ export type BodyPart =
 /** What an injury allows in a sport */
 export type SportLimit = 'no' | 'easy' | 'free';
 
-/** An illness, an injury or a period, as the person entered it */
+/** An illness, an injury, a vacation or a period, as the person entered it */
 export interface HealthEntry {
   id: number;
-  kind: 'illness' | 'injury' | 'period';
+  kind: 'illness' | 'injury' | 'vacation' | 'period';
   start: string;
   /** The first day without it; null = it still runs */
   well_on: string | null;
-  /** Of a period: its last day, if it was entered */
+  /** Of a vacation its last day; of a period too, if it was entered */
   end: string | null;
   running: boolean;
   days: number;
   severity: Severity | null;
   body_part: BodyPart | null;
   sports: { modality: Modality; level: SportLimit }[];
+  /** Of a vacation: what can be done there; empty = training pauses */
+  possible: Modality[];
 }
 
 export type EntryWrite =
   | { kind: 'illness'; start: string; well_on: string | null; severity: Severity }
   | { kind: 'injury'; start: string; well_on: string | null; body_part: BodyPart | null; sports: { modality: Modality; level: SportLimit }[] }
+  | { kind: 'vacation'; start: string; end: string; possible: Modality[] }
   | { kind: 'period'; start: string; end: string | null };
 
 export interface Health {
@@ -677,7 +680,7 @@ export interface Health {
   cycle: boolean;
   /** What runs first, then the latest */
   entries: HealthEntry[];
-  /** What an injury can be entered for */
+  /** What an injury or a vacation can be entered for */
   sports: Modality[];
   /** Entries this server cannot read any more */
   unreadable: number;
@@ -692,6 +695,8 @@ export interface HealthNow {
   sports: { modality: Modality; level: 'no' | 'easy'; returning: boolean; short: boolean; until: string | null }[];
   body_parts: BodyPart[];
   running: HealthEntry[];
+  /** The one that begins next, however far away */
+  next_vacation: HealthEntry | null;
   /** It has gone on for long: time for a doctor */
   see_doctor: boolean;
   cycle: boolean;
@@ -703,7 +708,7 @@ export interface Challenge {
   key: string;
   text: string;
   topic: Topic;
-  /** What Garmin checks; null = ticked by hand */
+  /** What Garmin checks; null = by hand: ticked, or counted if there is a target */
   measure: 'steps' | 'floors' | 'sleep' | null;
   target: number | null;
   value: number | null;
@@ -731,8 +736,9 @@ export interface Balance {
 }
 
 export interface Challenges {
-  ready: { key: string; text: string; topic: Topic; measured: boolean; on: boolean }[];
-  own: { id: number; text: string; topic: Topic }[];
+  /** `times`: how often a day; 1 = to be ticked */
+  ready: { key: string; text: string; topic: Topic; measured: boolean; on: boolean; times: number }[];
+  own: { id: number; text: string; topic: Topic; times: number }[];
 }
 
 /** A device that is told when the balance is there. */

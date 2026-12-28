@@ -18,6 +18,7 @@ function Entries({ entries, show }: EntriesProps & { entries: HealthEntry[] }) {
   const f = useFormat();
   if (entries.length === 0) return <p className="subtle">{t.health.entriesNone}</p>;
   const days = (entry: HealthEntry) => {
+    if (entry.kind === 'vacation') return `${f.date(entry.start)} – ${f.date(entry.end!)}`;
     // Well again on a day: the last one with it was the day before, but the day itself is what was entered
     const last = entry.kind === 'period' ? entry.end : entry.well_on;
     return entry.running || !last ? (entry.running ? t.health.from(f.date(entry.start)) : f.date(entry.start)) : `${f.date(entry.start)} – ${f.date(last)}`;
@@ -29,7 +30,7 @@ function Entries({ entries, show }: EntriesProps & { entries: HealthEntry[] }) {
   );
 }
 
-/** Illnesses and injuries, the running ones first. */
+/** Illnesses, injuries and vacations, the running ones first. */
 export function HealthEntries({ show }: EntriesProps) {
   const h = useT().health;
   const health = useHealth();
@@ -42,6 +43,7 @@ export function HealthEntries({ show }: EntriesProps) {
       <div className="button-row">
         {!data.entries.some((entry) => entry.kind === 'illness' && entry.running) && <button type="button" className="button" onClick={() => show('ill')}>{h.ill}</button>}
         <button type="button" className="button" onClick={() => show('injured')}>{h.injured}</button>
+        <button type="button" className="button" onClick={() => show('vacation')}>{h.away}</button>
       </div>
     </>
   );

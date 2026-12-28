@@ -1,4 +1,5 @@
 import type { Amount, Evening, Morning, Plan } from '../../lib/types';
+import { toDecide } from '../../lib/balance';
 import { sessionName } from '../../lib/plan';
 import { hours } from '../../lib/training';
 import { useFormat } from '../../hooks/useFormat';
@@ -7,7 +8,7 @@ import { ActivityLine, SportMark } from '../../components/Sport';
 import type { PartProps } from './Balance';
 import { MorningPart, NextSession, Why } from './Morning';
 import { Readings, type Reading } from './Night';
-import { SessionBlock } from './SessionBlock';
+import { AllAway, SessionBlock } from './SessionBlock';
 
 interface EveningProps extends PartProps {
   evening: Evening;
@@ -33,9 +34,9 @@ export function EveningPart({ evening, morning, plan, act, busy }: EveningProps)
       sub: evening.battery_charged === null || evening.battery_drained === null ? null : b.batteryDay(evening.battery_charged, evening.battery_drained),
     },
   ];
-  // Still to be done or decided today, and what an injury concerns later this week
+  // Still to be done or decided today, and what an injury or a vacation concerns later this week
   const open = morning.sessions.filter((one) => one.session.state !== 'done');
-  const firstOpen = [...open, ...morning.later].find((one) => one.options.length > 0 && one.action !== 'keep');
+  const { away, first } = toDecide([...open, ...morning.later]);
   return (
     <>
       {done > 0 ? (
@@ -47,7 +48,8 @@ export function EveningPart({ evening, morning, plan, act, busy }: EveningProps)
         </div>
       )}
       {evening.activities.length > 0 && <ul className="list">{evening.activities.map((activity) => <ActivityLine key={activity.id} activity={activity} />)}</ul>}
-      {open.map((one) => <SessionBlock key={one.session.id} advice={one} first={one === firstOpen} act={act} busy={busy} />)}
+      <AllAway count={away} act={act} busy={busy} />
+      {open.map((one) => <SessionBlock key={one.session.id} advice={one} first={one === first} act={act} busy={busy} />)}
       {readings.some((one) => one.value !== null) && <Readings label={b.day} readings={readings} />}
       {evening.late && <p className="subtle small">{b.late}</p>}
       <Tomorrow evening={evening} plan={plan} />
@@ -55,7 +57,7 @@ export function EveningPart({ evening, morning, plan, act, busy }: EveningProps)
         <div className="later">
           <h3>{b.later}</h3>
           <p className="subtle small">{b.laterHint}</p>
-          {morning.later.map((one) => <SessionBlock key={one.session.id} advice={one} withDay first={one === firstOpen} act={act} busy={busy} />)}
+          {morning.later.map((one) => <SessionBlock key={one.session.id} advice={one} withDay first={one === first} act={act} busy={busy} />)}
         </div>
       )}
       <details className="known">

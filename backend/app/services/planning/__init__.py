@@ -58,6 +58,7 @@ from .rules import Explanation, RaceDay, Rules, RulesError
 from .steps import Block, Role, Step, Workout, build_workout
 from .targets import Measure, Range, Target, Threshold, Thresholds, Zone, target, thresholds_from_garmin
 from .today import Around, hrv_range, suggest, suggest_today, swap_day
+from .vacation import Vacation, with_vacations
 from .week import build_week
 
 __all__ = [
@@ -131,6 +132,7 @@ __all__ = [
     "SportLimit",
     "SportToday",
     "Trained",
+    "Vacation",
     "advise",
     "bedtime",
     "compare",
@@ -146,4 +148,5 @@ __all__ = [
     "swap_day",
     "trained_late",
     "usual_start",
+    "with_vacations",
 ]

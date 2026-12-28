@@ -4,8 +4,8 @@ The rule book suggests (planning/today.py), the person decides with one tap, and
 taken back until the day is over. Targets and calendar follow, since both read the stored session.
 A race is never touched.
 
-Today's sessions are judged by how the person is. The later days of this week only by an injury: how
-somebody will be tomorrow, nobody knows.
+Today's sessions are judged by how the person is. The later days of this week only by an injury and a
+vacation: how somebody will be tomorrow, nobody knows.
 """
 
 from datetime import date, timedelta
@@ -21,10 +21,10 @@ from app.services.history_service import monday
 from app.services.plan_blocks import WEEK, rules
 from app.services.plan_matching import is_done, match, state_of
 from app.services.plan_service import PlanService
-from app.services.planning import Kind
+from app.services.planning import Allowed, Kind, Modality
 from app.services.recovery_service import RecoveryService
 
-# Nothing is known of how the person will be on a later day; only an injury counts for it
+# Nothing is known of how the person will be on a later day; only an injury or a vacation counts for it
 _LATER = planning.Readiness(None, None, None)
 
 
@@ -50,7 +50,7 @@ class AdaptationService:
         return [self._advice(row, matched, self.recovery.known) for row in rows]
 
     def sessions_later(self) -> list[SessionAdvice]:
-        """What an injury concerns on the later days of this week."""
+        """What an injury or a vacation concerns on the later days of this week."""
         sunday = monday(self.today) + WEEK - timedelta(days=1)
         rows, matched = self._rows(self.today + timedelta(days=1), sunday, skipped=True)
         found = [self._advice(row, matched, _LATER) for row in rows if self._concerned(row)]
@@ -60,7 +60,11 @@ class AdaptationService:
         if row.adaptation is not None:
             # What changed places with today's session is told there
             return row.adaptation["action"] != adapted.MOVED
-        return planning.Modality(row.modality) in self.health.sports_on(row.day)
+        found = self.health.sports_on(row.day).get(Modality(row.modality))
+        if row.kind == Kind.RACE:
+            # A race on a vacation was planned with it
+            return found is not None and found.level is not Allowed.FREE
+        return found is not None
 
     def _advice(self, row: PlanSession, matched: dict, known: planning.Readiness) -> SessionAdvice:
         read = self.plan.session_row(row, matched)
@@ -95,7 +99,8 @@ class AdaptationService:
         if found.action == "replace":
             return ["replace", "skip", "keep"]
         # They feel really bad: a hard session can still become an easy one
-        easy_left = known.limit is None and found.session.hard and "sport_blocked" not in found.notes
+        impossible = {"sport_blocked", "away"} & set(found.notes)
+        easy_left = known.limit is None and found.session.hard and not impossible
         return ["easier", "skip", "keep"] if easy_left else ["skip", "keep"]
 
     def _swap(self, row: PlanSession) -> PlanSession | None:
@@ -107,11 +112,21 @@ class AdaptationService:
             other.day
             for other in rows
             if other.week_id == row.week_id
-            and (is_done(other, matched) or other.adaptation is not None or other.state is not None)
+            and (
+                is_done(other, matched)
+                or other.adaptation is not None
+                or other.state is not None
+                or self._away(row, other.day)
+                or self._away(other, row.day)
+            )
         )
         own = next(session for session, other in pairs if other.id == row.id)
         found = planning.swap_day(own, [session for session, _ in pairs], fixed, self.today)
         return next((other for session, other in pairs if session is found), None) if found is not None else None
+
+    def _away(self, row: PlanSession, day: date) -> bool:
+        """Whether a vacation makes the session impossible on that day."""
+        return self.health.sports_on(day).get(Modality(row.modality), planning.FREE).away
 
     # --- What the person makes of it ------------------------------------------
 
@@ -140,6 +155,12 @@ class AdaptationService:
             self._rewrite(row, action, known)
         row.changed_at = self.plan.now
         self.db.commit()
+
+    def accept_vacation(self) -> None:
+        """What is suggested for the sessions of this week that cannot be done on the vacation, for all of them."""
+        for advice in (*self.sessions_today(), *self.sessions_later()):
+            if "away" in advice.notes:
+                self.apply(advice.session.id, "replace" if advice.action == "replace" else "skip")
 
     def _move(self, row: PlanSession, other: PlanSession) -> None:
         for session, partner in ((row, other), (other, row)):

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { BALANCE_KEY } from '../../hooks/useBalance';
 import { render, text } from '../../test/render';
-import { ADVICE, BALANCE, EVENING, ILLNESS, INJURY, PLAN, THRESHOLD } from '../../test/training';
-import type { Advice, Balance, Morning, Plan } from '../../lib/types';
+import { ADVICE, BALANCE, EVENING, ILLNESS, INJURY, PLAN, THRESHOLD, VACATION } from '../../test/training';
+import type { Advice, Balance, Garmin, Morning, Plan } from '../../lib/types';
+import { GARMIN_KEY } from '../../hooks/useGarmin';
 import { BalanceOfTheDay } from './Balance';
 
 const card = (balance: Balance, plan: Plan | null = PLAN) => render(<BalanceOfTheDay plan={plan} show={() => {}} />, [[[...BALANCE_KEY, 'de'], balance]]);
@@ -121,6 +122,38 @@ describe('illness, injury and period', () => {
     expect(primary(html)).toBe(1);
   });
 
+  it('offers a vacation beside them, and says how long it lasts and what is possible there', () => {
+    expect(buttons(card(BALANCE))).toContain('Ich habe Urlaub');
+    const html = card(health({ running: [VACATION] }));
+    expect(text(html)).toContain('Urlaub bis Do 31.12. Dort geht: Laufen.');
+    expect(buttons(html)).toEqual(expect.arrayContaining(['Wieder da', 'Ich bin krank']));
+    expect(buttons(html)).not.toContain('Ich habe Urlaub');
+    expect(text(card(health({ running: [{ ...VACATION, possible: [] }] })))).toContain('Das Training macht so lange Pause.');
+    expect(buttons(card(health({ running: [{ ...VACATION, start: '2026-12-20' }] })))).not.toContain('Wieder da');
+  });
+
+  it('names a vacation that begins soon, but not one of next summer', () => {
+    const ahead = { ...VACATION, running: false, start: '2026-12-27', end: '2027-01-03' };
+    expect(text(card(health({ next_vacation: ahead })))).toContain('Urlaub 27. Dezember');
+    expect(text(card(health({ next_vacation: { ...ahead, start: '2027-07-01', end: '2027-07-14' } })))).not.toContain('Urlaub 1');
+  });
+
+  it('takes one tap for all sessions a vacation concerns, and only from two on', () => {
+    const one = (id: number, day: string) => ({ ...ADVICE, session: { ...THRESHOLD, id, day }, action: 'rest' as const, minutes: null, modality: null, notes: ['away'], options: ['skip', 'keep'] as ('skip' | 'keep')[] });
+    const two = card(morning({ sessions: [one(12, '2026-12-20')], later: [one(14, '2026-12-22')] }));
+    expect(text(two)).toContain('2 Einheiten dieser Woche gehen in deinem Urlaub nicht.');
+    expect(text(two)).toContain('Geht in deinem Urlaub nicht.');
+    expect(buttons(two)).toContain('Alle so übernehmen');
+    expect(primary(two)).toBe(1);
+    // In the evening the card is another one
+    const evening = card({ ...EVENING, morning: { ...EVENING.morning, sessions: [], later: [one(14, '2026-12-22'), one(15, '2026-12-23')] } });
+    expect(buttons(evening).filter((label) => label === 'Alle so übernehmen')).toHaveLength(1);
+    expect(primary(evening)).toBe(1);
+    const single = card(morning({ sessions: [one(12, '2026-12-20')] }));
+    expect(buttons(single)).not.toContain('Alle so übernehmen');
+    expect(primary(single)).toBe(1);
+  });
+
   it('keeps a race and only advises', () => {
     const shown = text(card(morning({ sessions: [{ ...ADVICE, action: 'keep', minutes: null, options: [], notes: ['race_ill_severe'] }] })));
     expect(shown).toContain('Geh so krank nicht an den Start.');
@@ -161,11 +194,45 @@ describe('the evening', () => {
 
 describe('the challenge', () => {
   const part = (values: Partial<Balance['challenge']>) => card({ ...BALANCE, challenge: { ...BALANCE.challenge, offers: [], ...values } });
-  const [steps, breathe] = BALANCE.challenge.offers;
+  const [steps, breathe, drink] = BALANCE.challenge.offers;
+  const place = (html: string) => [html.indexOf('Challenge des Tages'), html.indexOf('Morgenbilanz')];
 
   it('offers three, or none', () => {
     const html = card(BALANCE);
     expect(buttons(html).slice(-4).map((name) => name.split(' ')[0])).toEqual(['8.500', 'Zehn', 'Zu', 'Heute']);
+  });
+
+  it('says of an offer how often a day it is to be done', () => {
+    expect(text(card(BALANCE))).toContain('Zu jeder Mahlzeit ein Glas Wasser Gewohnheit · 3-mal am Tag');
+  });
+
+  it('stands above the balance once it is chosen, below it before', () => {
+    const [offered, below] = place(card(BALANCE));
+    expect(offered).toBeGreaterThan(below);
+    const [chosen, above] = place(part({ chosen: drink }));
+    expect(chosen).toBeLessThan(above);
+  });
+
+  it('is counted with one tap each, back and forth, up to its target', () => {
+    const some = part({ chosen: { ...drink, value: 1 } });
+    expect(text(some)).toContain('1 von 3');
+    expect(some).toContain('--value:33.3');
+    expect(some).toMatch(/aria-label="Eins mehr"><svg/);
+    const none = part({ chosen: { ...drink, value: 0 } });
+    expect(none).toMatch(/aria-label="Eins weniger" disabled=""/);
+    const all = part({ chosen: { ...drink, value: 3, done: true } });
+    expect(text(all)).toContain('3 von 3 · Geschafft');
+    expect(all).toMatch(/aria-label="Eins mehr" disabled=""/);
+    expect(all).not.toContain('role="switch"');
+  });
+
+  it('says how much is missing on the watch, as of when, and asks again on a tap', () => {
+    const garmin = { state: 'ok', busy: false, last_sync_at: '2026-12-18T10:00:00', activities: 3 } as Garmin;
+    const html = (challenge: Balance['challenge']['chosen']) =>
+      render(<BalanceOfTheDay plan={PLAN} show={() => {}} />, [[[...BALANCE_KEY, 'de'], { ...BALANCE, challenge: { ...BALANCE.challenge, offers: [], chosen: challenge } }], [GARMIN_KEY, garmin]]);
+    expect(text(html(steps))).toMatch(/noch 6\.400 · Stand /);
+    expect(html(steps)).toContain('aria-label="Jetzt abgleichen"');
+    expect(html({ ...steps, value: 9000, done: true })).not.toContain('Jetzt abgleichen');
   });
 
   it('is ticked by hand, or follows the watch', () => {
@@ -191,5 +258,9 @@ describe('the challenge', () => {
     const yesterday = text(part({ yesterday: { ...sleep, value: 20400, done: false }, declined: true }));
     expect(yesterday).toContain('Von gestern: Mindestens 7 Stunden schlafen 5:40 von 7:00 h Schlaf Nicht ganz');
     expect(yesterday).toContain('Heute ohne Challenge');
+    // Not before the first question: the night would answer it
+    const asked = card({ ...morning({ asks_feeling: true, feeling: null, night: null, sessions: [] }), challenge: { ...BALANCE.challenge, offers: [], chosen: breathe, yesterday: { ...sleep, value: 20400, done: false } } });
+    expect(text(asked)).toContain('Zehn Minuten ruhig atmen');
+    expect(text(asked)).not.toContain('Von gestern');
   });
 });

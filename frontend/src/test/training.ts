@@ -145,7 +145,7 @@ export const ADVICE: SessionAdvice = {
 /** The morning with a plan: said how it feels, the night is there, one session to decide about */
 export const BALANCE: Balance = {
   today: '2026-12-20', part: 'morning', ask: null,
-  health: { ill: null, ill_days: 0, easy_until: null, sports: [], body_parts: [], running: [], see_doctor: false, cycle: false },
+  health: { ill: null, ill_days: 0, easy_until: null, sports: [], body_parts: [], running: [], next_vacation: null, see_doctor: false, cycle: false },
   morning: {
     asks_feeling: false, feeling: 2, waiting: false,
     night: {
@@ -160,7 +160,7 @@ export const BALANCE: Balance = {
     offers: [
       { key: 'steps', text: '8.500 Schritte', topic: 'everyday', measure: 'steps', target: 8500, value: 2100, done: null },
       { key: 'breathe', text: 'Zehn Minuten ruhig atmen', topic: 'recovery', measure: null, target: null, value: null, done: false },
-      { key: 'drink', text: 'Zu jeder Mahlzeit ein Glas Wasser', topic: 'habit', measure: null, target: null, value: null, done: false },
+      { key: 'drink', text: 'Zu jeder Mahlzeit ein Glas Wasser', topic: 'habit', measure: null, target: 3, value: null, done: false },
     ],
     chosen: null, declined: false, yesterday: null,
   },
@@ -182,24 +182,29 @@ export const EVENING: Balance = {
 
 export const INJURY: HealthEntry = {
   id: 4, kind: 'injury', start: '2026-12-16', well_on: null, end: null, running: true, days: 5, severity: null, body_part: 'knee',
-  sports: [{ modality: 'run', level: 'no' }, { modality: 'bike', level: 'easy' }],
+  sports: [{ modality: 'run', level: 'no' }, { modality: 'bike', level: 'easy' }], possible: [],
 };
 export const ILLNESS: HealthEntry = {
-  id: 3, kind: 'illness', start: '2026-12-19', well_on: null, end: null, running: true, days: 2, severity: 'severe', body_part: null, sports: [],
+  id: 3, kind: 'illness', start: '2026-12-19', well_on: null, end: null, running: true, days: 2, severity: 'severe', body_part: null, sports: [], possible: [],
 };
 export const PERIOD: HealthEntry = {
-  id: 2, kind: 'period', start: '2026-11-28', well_on: null, end: '2026-12-02', running: false, days: 5, severity: null, body_part: null, sports: [],
+  id: 2, kind: 'period', start: '2026-11-28', well_on: null, end: '2026-12-02', running: false, days: 5, severity: null, body_part: null, sports: [], possible: [],
+};
+
+/** Two weeks at the sea, with the running shoes in the bag */
+export const VACATION: HealthEntry = {
+  id: 5, kind: 'vacation', start: '2026-12-18', well_on: null, end: '2026-12-31', running: true, days: 14, severity: null, body_part: null, sports: [], possible: ['run'],
 };
 
 export const HEALTH: Health = { cycle: false, entries: [], sports: ['run', 'bike', 'strength'], unreadable: 0 };
 
 export const CHALLENGES: Challenges = {
   ready: [
-    { key: 'steps', text: 'Etwas mehr Schritte als sonst', topic: 'everyday', measured: true, on: true },
-    { key: 'breathe', text: 'Zehn Minuten ruhig atmen', topic: 'recovery', measured: false, on: true },
-    { key: 'drink', text: 'Zu jeder Mahlzeit ein Glas Wasser', topic: 'habit', measured: false, on: false },
+    { key: 'steps', text: 'Etwas mehr Schritte als sonst', topic: 'everyday', measured: true, on: true, times: 1 },
+    { key: 'breathe', text: 'Zehn Minuten ruhig atmen', topic: 'recovery', measured: false, on: true, times: 1 },
+    { key: 'drink', text: 'Zu jeder Mahlzeit ein Glas Wasser', topic: 'habit', measured: false, on: false, times: 3 },
   ],
-  own: [{ id: 1, text: 'Treppe statt Lift', topic: 'everyday' }],
+  own: [{ id: 1, text: 'Treppe statt Lift', topic: 'everyday', times: 1 }],
 };
 
 /** Weeks without a race: the third of eight, with a race on the way */

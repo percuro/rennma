@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const DIST = new URL('../dist/', import.meta.url).pathname;
-// What index.html loads at once: the entry chunk and the chunks it imports statically
-// 422 instead of 420: what vorzimma asks for when it connects is read before the router starts
-const START_LIMIT_KB = 422;
+// What index.html loads at once: the entry chunk and the chunks it imports statically. 430 instead of 420 since
+// the challenge is followed on Today: it stands first there, and loading it later would make the page jump.
+const START_LIMIT_KB = 430;
 // Vite's own warning limit; no chunk may come near it again
 const CHUNK_LIMIT_KB = 400;
 

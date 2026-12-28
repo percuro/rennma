@@ -25,5 +25,6 @@ describe('the plan in words', () => {
     const notes = weekNotes(['scaled_to_history', 'left_out:run:1', 'substituted', 'specific_unavailable:bike', 'scaled_to_history'], de);
     expect(notes).toHaveLength(2);
     expect(notes[1]).toContain('Rad');
+    expect(weekNotes(['vacation'], de)[0]).toContain('hast du Urlaub');
   });
 });

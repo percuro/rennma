@@ -20,6 +20,8 @@ class OwnChallenge(Base):
     text: Mapped[str] = mapped_column(String(120), nullable=False)
     # "everyday", "recovery" or "habit"
     topic: Mapped[str] = mapped_column(String(16), nullable=False)
+    # How often on the day; 1 = ticked, more = counted
+    times: Mapped[int] = mapped_column(Integer, nullable=False, default=1, server_default="1")
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
@@ -39,7 +41,10 @@ class DayChallenge(Base):
     topic: Mapped[str | None] = mapped_column(String(16), nullable=True)
     # What Garmin checks: "steps", "floors", "sleep" (seconds, of the following night); NULL = ticked by hand
     measure: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # Of the measure; without one how often it is to be done, NULL = once
     target: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Done so far, for those counted by hand
+    count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
     done: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 

@@ -92,7 +92,7 @@ class BalanceService:
     @property
     def gentle(self) -> bool:
         """A day on which nothing asks for more movement."""
-        return self.recovery.level() in ("easy", "rest") or bool(self.health.sports_on(self.today))
+        return self.recovery.level() in ("easy", "rest") or bool(self.health.limits_on(self.today))
 
     # --- Morning --------------------------------------------------------------
 
@@ -273,7 +273,7 @@ class BalanceService:
 
     def _health(self) -> HealthNow:
         ill, running = self.health.illness_on(self.today), [e for e in self.health.read().entries if e.running]
-        limits = self.health.sports_on(self.today)
+        limits = self.health.limits_on(self.today)
         return HealthNow(
             ill=ill.severity.value if ill.ill and ill.severity is not None else None,
             ill_days=ill.days,
@@ -292,6 +292,7 @@ class BalanceService:
             running=running,
             see_doctor=self.health.see_doctor(),
             cycle=self.health.cycle,
+            next_vacation=self.health.next_vacation(),
         )
 
     def read(self) -> BalanceRead:

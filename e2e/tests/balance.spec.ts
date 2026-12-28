@@ -1,4 +1,4 @@
-import { expect, request as newRequest, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, request as newRequest, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { axeViolations, confirmDialog, GARMIN, inDays, joinByInvite, openSetting, picture, sheet, withPlan } from './helpers';
 
 interface Session { id: number; modality: string; kind: string; state: string }
@@ -7,6 +7,7 @@ interface BalanceNow {
   part: 'morning' | 'evening';
   morning: { sessions: { session: Session; options: string[] }[]; later: { session: Session; options: string[] }[] };
   health: { running: { id: number }[] };
+  challenge: { chosen: { value: number | null; done: boolean | null } | null };
 }
 
 const balance = async (request: APIRequestContext) => (await (await request.get('/api/v1/balance?lang=de')).json()) as BalanceNow;
@@ -40,9 +41,16 @@ async function runsEveryDay(request: APIRequestContext) {
   await send('put', 'goal', { sport: 'running', format: '10k', day: inDays(84), name: 'Musterlauf' });
 }
 
+/** Only the named ready ones, so that it is known which are offered. */
+async function onlyChallenges(request: APIRequestContext, keep: string[]) {
+  const { ready } = (await (await request.get('/api/v1/challenges?lang=de')).json()) as { ready: { key: string }[] };
+  for (const { key } of ready) expect((await request.put(`/api/v1/challenges/ready/${key}`, { data: { on: keep.includes(key) } })).ok(), key).toBe(true);
+}
+
 test('first how one feels, then the challenge; both can be changed', async ({ browser, request }) => {
   const { context, page } = await joinByInvite(browser, request, 'Ira');
   await runsEveryDay(page.request);
+  await onlyChallenges(page.request, ['short_way', 'breathe', 'drink']);
   await page.goto('/');
   await expect(card(page)).toBeVisible();
   await openMorning(page);
@@ -55,22 +63,50 @@ test('first how one feels, then the challenge; both can be changed', async ({ br
 
   const challenge = page.getByRole('region', { name: 'Challenge des Tages' });
   if ((await balance(page.request)).part === 'evening') {
-    // The day is nearly over: nothing new for it
+    // The day is nearly over: nothing new for it, but what was chosen in the morning is followed to its end
     await expect(challenge).toHaveCount(0);
+    expect((await page.request.put('/api/v1/balance/challenge', { data: { key: 'drink' } })).ok()).toBe(true);
+    await page.reload();
+    await challenge.getByRole('button', { name: 'Eins mehr' }).click();
+    await expect(challenge.getByRole('status')).toHaveText('1 von 3');
+    await expect(challenge.getByRole('button', { name: 'Andere wählen' })).toHaveCount(0);
+    await picture(page, 'balance-challenge-evening');
   } else {
     // After a bad start there is nothing about being more active
     await expect(challenge.getByText('Alltag', { exact: true })).toHaveCount(0);
-    await expect(challenge.getByRole('listitem')).toHaveCount(4);
+    await expect(challenge.getByRole('listitem')).toHaveCount(3);
     await challenge.getByRole('button', { name: /^Heute keine/ }).click();
     await expect(challenge.getByText('Heute ohne Challenge')).toBeVisible();
     await challenge.getByRole('button', { name: 'Andere wählen' }).click();
-    await challenge.getByRole('button', { name: /Gewohnheit$/ }).first().click();
+    await challenge.getByRole('button', { name: /Erholung$/ }).click();
     const tick = challenge.getByRole('switch');
     await expect(tick).not.toBeChecked();
     await tick.click();
     await expect(tick).toBeChecked();
     expect(await axeViolations(page, 'challenge done')).toEqual([]);
     await picture(page, 'balance-challenge-done');
+
+    // Another one, done several times a day: a tap for each, and it stands above the card
+    await challenge.getByRole('button', { name: 'Andere wählen' }).click();
+    await challenge.getByRole('button', { name: /3-mal am Tag$/ }).click();
+    await expect(challenge.getByRole('status')).toHaveText('0 von 3');
+    const top = async (part: Locator) => (await part.boundingBox())!.y;
+    expect(await top(challenge)).toBeLessThan(await top(card(page)));
+    const more = challenge.getByRole('button', { name: 'Eins mehr' });
+    await more.click();
+    await more.click();
+    await expect(challenge.getByRole('status')).toHaveText('2 von 3');
+    expect(await axeViolations(page, 'challenge counted')).toEqual([]);
+    await picture(page, 'balance-challenge-counted');
+    await more.click();
+    await expect(challenge.getByRole('status')).toHaveText('3 von 3 · Geschafft');
+    await expect(more).toBeDisabled();
+    await challenge.getByRole('button', { name: 'Eins weniger' }).click();
+    await expect(challenge.getByRole('status')).toHaveText('2 von 3');
+    // The taps are shown at once; the server has them too
+    await expect.poll(async () => (await balance(page.request)).challenge.chosen).toMatchObject({ value: 2, done: false });
+    await page.reload();
+    await expect(challenge.getByRole('status')).toHaveText('2 von 3');
   }
 
   // The own impression, said differently
@@ -153,6 +189,56 @@ test('an injury: sport by sport, in the plan at once, and deleted without a trac
   await context.close();
 });
 
+test('a vacation: beside ill and injured, what is possible there, and back early', async ({ browser, request }) => {
+  const { context, page } = await joinByInvite(browser, request, 'Lale');
+  await runsEveryDay(page.request);
+  await page.goto('/');
+  await card(page).getByRole('button', { name: 'Ich habe Urlaub' }).click();
+  // Nothing about the body: no doctor, no diagnosis
+  await expect(sheet(page).getByText(/ärztlich|Diagnose/)).toHaveCount(0);
+  await sheet(page).getByLabel('Erster Tag').fill(inDays(-1));
+  await sheet(page).getByLabel('Letzter Tag').fill(inDays(12));
+  await sheet(page).getByRole('checkbox', { name: 'Rad' }).check();
+  expect(await axeViolations(page, 'sheet of a vacation')).toEqual([]);
+  await picture(page, 'sheet-vacation');
+  await sheet(page).getByRole('button', { name: 'Speichern' }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(card(page).getByText(/^Urlaub bis/)).toBeVisible();
+  await expect(card(page).getByText('Dort geht: Rad.', { exact: false })).toBeVisible();
+  await expect(card(page).getByRole('button', { name: 'Ich habe Urlaub' })).toHaveCount(0);
+
+  // Two sessions of this week or more: one tap for all of them. Later on it says nothing any more
+  const { morning } = await balance(page.request);
+  const concerned = [...morning.sessions, ...morning.later].filter((one) => one.options.includes('replace') || one.options.includes('skip'));
+  await skipFeeling(page);
+  await picture(page, 'balance-vacation');
+  const all = card(page).getByRole('button', { name: 'Alle so übernehmen' });
+  await expect(all).toHaveCount(concerned.length > 1 ? 1 : 0);
+  if (concerned.length > 1) {
+    expect(await axeViolations(page, 'today in a vacation')).toEqual([]);
+    await all.click();
+    await expect(all).toHaveCount(0);
+  }
+  // Other apps are never told why
+  expect((await (await page.request.get('/api/v1/overview/today')).text()).toLowerCase()).not.toMatch(/vacation|urlaub/);
+
+  await card(page).getByRole('button', { name: 'Wieder da' }).click();
+  await expect(card(page).getByText(/^Urlaub bis/)).toHaveCount(0);
+  await expect(card(page).getByRole('button', { name: 'Ich habe Urlaub' })).toBeVisible();
+
+  // One of next month is entered in the profile and stays out of today
+  await page.goto('/profile?open=vacation');
+  await sheet(page).getByLabel('Erster Tag').fill(inDays(40));
+  await sheet(page).getByLabel('Letzter Tag').fill(inDays(47));
+  await sheet(page).getByRole('button', { name: 'Speichern' }).click();
+  await expect(sheet(page).getByLabel('Erster Tag')).toHaveCount(0);
+  await expect.poll(async () => ((await (await page.request.get('/api/v1/health-entries')).json()) as { entries: unknown[] }).entries.length).toBe(2);
+  await page.goto('/');
+  await expect(card(page)).toBeVisible();
+  await expect(card(page).getByText(/^Urlaub/)).toHaveCount(0);
+  await context.close();
+});
+
 test('the period: nowhere to be seen until it is switched on', async ({ browser, request }) => {
   const { context, page } = await joinByInvite(browser, request, 'Nika');
   await runsEveryDay(page.request);
@@ -189,8 +275,10 @@ test('challenges: ready ones switched off, an own one added and deleted', async 
   await expect(ready.first()).not.toBeChecked();
   await sheet(page).getByRole('button', { name: 'Eigene hinzufügen' }).click();
   await sheet(page).getByLabel('Was nimmst du dir vor?').fill('Zwei Liter trinken');
+  await sheet(page).getByLabel('Wie oft am Tag?').selectOption('4');
   await sheet(page).getByRole('button', { name: 'Speichern' }).click();
   await expect(sheet(page).getByText('Zwei Liter trinken')).toBeVisible();
+  await expect(sheet(page).getByText(/4-mal am Tag/)).toBeVisible();
   await picture(page, 'sheet-challenges');
   await page.reload();
   await expect(ready.first()).not.toBeChecked();
@@ -212,6 +300,21 @@ test('with Garmin: the night after the impression, and how hard a session was', 
   await expect(night).toContainText(/\d:\d\d/);
   await expect(card(page).locator('.stat').filter({ hasText: 'Ruhepuls' })).toContainText('sonst');
   await picture(page, 'balance-garmin');
+
+  // Counted by the watch: how far it is, as of when, and the way to ask again
+  await onlyChallenges(request, ['steps']);
+  const chosen = await request.put('/api/v1/balance/challenge', { data: { key: 'steps' } });
+  expect(chosen.ok(), await chosen.text()).toBe(true);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.reload();
+  const challenge = page.getByRole('region', { name: 'Challenge des Tages' });
+  await expect(challenge.getByText(/ von .*Schritte/)).toBeVisible();
+  await expect(challenge.getByText(/Stand /)).toBeVisible();
+  await expect(challenge.getByRole('button', { name: 'Jetzt abgleichen' })).toBeVisible();
+  expect(await axeViolations(page, 'challenge of the watch')).toEqual([]);
+  await picture(page, 'balance-challenge-watch');
+  await request.delete('/api/v1/balance/challenge');
+  await page.emulateMedia({ colorScheme: 'light' });
 
   const { activities } = (await (await request.get('/api/v1/activities?limit=1')).json()) as { activities: { id: number }[] };
   await page.goto(`/activities/${activities[0].id}`);

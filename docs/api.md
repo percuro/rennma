@@ -57,7 +57,7 @@ It answers for today in the instance's time zone (`DEFAULT_TIMEZONE`), or with `
   - `session`: on a day with a planned session `easier` or `rest` when that is suggested, otherwise `null`.
   - `advice`: on a day without one `level` (`rest`, `easy`, `steady`, `hard`), and `sport`, `minutes_from` and `minutes_to`, each of them `null` when there is nothing to say about it.
   - `challenge`: the chosen one in the person's language, or `null`; `done` is `null` until they said whether they did it.
-  - The reason is never in it: neither an illness, an injury or the period, nor anything Garmin measured.
+  - The reason is never in it: neither an illness, an injury, a vacation or the period, nor anything Garmin measured.
 
 ## Several days at once
 

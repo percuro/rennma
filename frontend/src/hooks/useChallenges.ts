@@ -14,7 +14,7 @@ export function useChallenges() {
 
 export type ChallengesChange =
   | { what: 'switch'; key: string; on: boolean }
-  | { what: 'add'; text: string; topic: Topic }
+  | { what: 'add'; text: string; topic: Topic; times: number }
   | { what: 'remove'; id: number };
 
 export function useChangeChallenges() {
@@ -26,7 +26,7 @@ export function useChangeChallenges() {
         case 'switch':
           return apiFetch<Challenges>(`/v1/challenges/ready/${change.key}?lang=${lang}`, { method: 'PUT', body: JSON.stringify({ on: change.on }) });
         case 'add':
-          return apiFetch<Challenges>(`/v1/challenges/own?lang=${lang}`, { method: 'POST', body: JSON.stringify({ text: change.text, topic: change.topic }) });
+          return apiFetch<Challenges>(`/v1/challenges/own?lang=${lang}`, { method: 'POST', body: JSON.stringify({ text: change.text, topic: change.topic, times: change.times }) });
         case 'remove':
           return apiFetch<Challenges>(`/v1/challenges/own/${change.id}?lang=${lang}`, { method: 'DELETE' });
       }

@@ -7,6 +7,8 @@ import { useFeedback } from '../../components/feedback-context';
 import { queryState } from '../../components/queryState';
 
 const TOPICS: Topic[] = ['everyday', 'recovery', 'habit'];
+/** How often a day something of one's own can be counted */
+const MOST_TIMES = 20;
 
 /** What the three of the day are drawn from: ready ones to switch off, and one's own. */
 export function ChallengeChoice() {
@@ -33,7 +35,7 @@ function Lists({ data }: { data: Challenges }) {
           {data.ready.filter((one) => one.topic === topic).map((one) => (
             <label key={one.key} className="check">
               <input type="checkbox" checked={one.on} disabled={change.isPending} onChange={(e) => change.mutate({ what: 'switch', key: one.key, on: e.target.checked })} />
-              <span>{one.text}{one.measured && <span className="subtle small"> · {c.measured}</span>}</span>
+              <span>{one.text}{one.measured && <span className="subtle small"> · {c.measured}</span>}{one.times > 1 && <span className="subtle small"> · {c.timesADay(one.times)}</span>}</span>
             </label>
           ))}
         </fieldset>
@@ -44,7 +46,7 @@ function Lists({ data }: { data: Challenges }) {
           <ul className="list">
             {data.own.map((own) => (
               <li key={own.id} className="row wrap">
-                <span className="main"><span className="title">{own.text}</span><span className="meta">{topics[own.topic]}</span></span>
+                <span className="main"><span className="title">{own.text}</span><span className="meta">{[topics[own.topic], own.times > 1 && c.timesADay(own.times)].filter(Boolean).join(' · ')}</span></span>
                 <button type="button" className="button small" disabled={change.isPending} onClick={() => void remove(own)}>{c.remove}</button>
               </li>
             ))}
@@ -63,9 +65,10 @@ function NewChallenge({ onDone }: { onDone: () => void }) {
   const change = useChangeChallenges();
   const [text, setText] = useState('');
   const [topic, setTopic] = useState<Topic>('habit');
+  const [times, setTimes] = useState(1);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (text.trim()) change.mutate({ what: 'add', text: text.trim(), topic }, { onSuccess: onDone });
+    if (text.trim()) change.mutate({ what: 'add', text: text.trim(), topic, times }, { onSuccess: onDone });
   };
   return (
     <form className="form" onSubmit={submit}>
@@ -77,6 +80,12 @@ function NewChallenge({ onDone }: { onDone: () => void }) {
         <span>{c.topic}</span>
         <select value={topic} onChange={(e) => setTopic(e.target.value as Topic)}>
           {TOPICS.map((one) => <option key={one} value={one}>{t.balance.challenge.topics[one]}</option>)}
+        </select>
+      </label>
+      <label className="field">
+        <span>{c.times}</span>
+        <select value={times} onChange={(e) => setTimes(Number(e.target.value))}>
+          {Array.from({ length: MOST_TIMES }, (_, index) => index + 1).map((n) => <option key={n} value={n}>{n === 1 ? c.once : c.timesADay(n)}</option>)}
         </select>
       </label>
       {change.isError && <p className="error m-0" role="alert">{errorText(change.error)}</p>}

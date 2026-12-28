@@ -22,7 +22,8 @@ export interface PartProps {
 
 /**
  * How the day looks: in the morning what the night says about today's training, in the evening what the
- * day was and what comes tomorrow. One question at a time, one card, and below it the challenge.
+ * day was and what comes tomorrow. One question at a time, one card, and below it the challenges to choose from.
+ * The chosen one moves above it: it is what the page is opened for during the day.
  */
 export function BalanceOfTheDay({ plan, show }: { plan: Plan | null; show: (sheet: string) => void }) {
   const t = useT();
@@ -35,8 +36,13 @@ export function BalanceOfTheDay({ plan, show }: { plan: Plan | null; show: (shee
   const act: Act = (what, said) => change.mutate(what, { onSuccess: () => { if (said) toast(said); } });
   const part = { act, busy: change.isPending };
   const evening = data.part === 'evening' && data.evening !== null;
+  const asking = !evening && data.morning.asks_feeling;
+  const { chosen } = data.challenge;
+  // First how one feels, then what the night was like and what one sets out to do
+  const challenge = <ChallengeOfTheDay challenge={asking ? { ...data.challenge, yesterday: null } : data.challenge} evening={evening} {...part} />;
   return (
     <>
+      {chosen && challenge}
       <section className="card pane balance" aria-labelledby={id}>
         <h2 id={id} className="tile-head">{evening ? <MoonIcon /> : <SunIcon />}{evening ? t.balance.evening : t.balance.morning}</h2>
         {data.ask && <AskNow key={`${data.ask.kind}-${data.ask.entry_id ?? data.ask.activity?.id ?? ''}`} ask={data.ask} balance={data} show={show} {...part} />}
@@ -46,8 +52,7 @@ export function BalanceOfTheDay({ plan, show }: { plan: Plan | null; show: (shee
         {change.isError && <p className="error" role="alert">{errorText(change.error)}</p>}
         <HealthNowPart health={data.health} today={data.today} asked={data.ask} show={show} />
       </section>
-      {/* First how one feels, then what one sets out to do */}
-      {(evening || !data.morning.asks_feeling) && <ChallengeOfTheDay challenge={data.challenge} evening={evening} {...part} />}
+      {!chosen && !asking && challenge}
     </>
   );
 }

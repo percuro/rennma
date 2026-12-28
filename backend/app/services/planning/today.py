@@ -53,7 +53,8 @@ def suggest(session: Session, readiness: Readiness, rules: Rules, around: Around
 
     An illness goes before everything, then comes the athlete's own impression. A low HRV, or a bad
     night with a raised resting heart rate, changes nothing if they feel good; it turns a hard session
-    into an easy one only if the impression is middling or missing. An injury only counts for its sports.
+    into an easy one only if the impression is middling or missing. An injury only counts for its sports,
+    and a vacation for those that cannot be done there; a race during it was planned with it.
     """
     rule, ill = rules["today"]["rule"], rules["illness"]
     feeling, limit = readiness.feeling, readiness.limit
@@ -80,13 +81,15 @@ def suggest(session: Session, readiness: Readiness, rules: Rules, around: Around
         # Nobody runs a race a little easier on advice: it is the athlete's call
         return Suggestion("keep", session, None, (), _baseline(readiness))
 
-    if sport.level is Allowed.NO:
+    if not sport.possible:
+        # On a vacation no rule is needed: the sport cannot be done there
+        why, note = ((), "away") if sport.level is not Allowed.NO else ((injury_rule,), "sport_blocked")
         other = None
         if around.profile is not None:
             other = instead(session, around.profile, around.sports, rules, around.longest_run)
         if other is not None and limit is Limit.EASY and readiness.ill:
             other = soften(other, FREE, rules, most=ill["most_minutes"])
-        return Suggestion("replace" if other else "rest", session, other, (injury_rule,), ("sport_blocked",))
+        return Suggestion("replace" if other else "rest", session, other, why, (note,))
     if limit is Limit.EASY:
         note = "ill_mild" if readiness.ill else "after_illness"
         if strength:

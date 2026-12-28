@@ -32,6 +32,11 @@ MOST_OWN = 50
 _OWN = "own:"
 
 
+def _times(times: int) -> int | None:
+    """What is done once is ticked, not counted."""
+    return times if times > 1 else None
+
+
 class ChallengeService:
     def __init__(self, db: Session, user_id: int, today: date, now: datetime, lang: str):
         self.db = db
@@ -76,7 +81,7 @@ class ChallengeService:
                 text=challenges.text_of(ready.key, targets.get(ready.key), self.lang),
                 topic=ready.topic,
                 measure=ready.measure,
-                target=targets.get(ready.key),
+                target=_times(ready.times) if ready.measure is None else targets.get(ready.key),
                 value=None,
                 done=None,
             )
@@ -85,7 +90,13 @@ class ChallengeService:
         ]
         pool += [
             ChallengeRead(
-                key=f"{_OWN}{own.id}", text=own.text, topic=own.topic, measure=None, target=None, value=None, done=None
+                key=f"{_OWN}{own.id}",
+                text=own.text,
+                topic=own.topic,
+                measure=None,
+                target=_times(own.times),
+                value=None,
+                done=None,
             )
             for own in self._own()
         ]
@@ -107,6 +118,8 @@ class ChallengeService:
             # A night is over once it is there; steps can still come until the end of the day
             still_open = value is None or (row.measure != SLEEP and on >= self.today)
             done = True if reached else None if still_open else False
+        elif row.target is not None:
+            value = row.count
         text = row.text if row.key not in BY_KEY else challenges.text_of(row.key, row.target, self.lang)
         return ChallengeRead(
             key=row.key,
@@ -138,7 +151,7 @@ class ChallengeService:
         if row is None:
             row = DayChallenge(user_id=self.user_id, day=self.today, created_at=self.now)
             self.db.add(row)
-        row.key, row.done = key, False
+        row.key, row.done, row.count = key, False, 0
         row.text = found.text if found is not None and key not in BY_KEY else None
         row.topic = found.topic if found is not None else None
         row.measure = found.measure if found is not None else None
@@ -153,12 +166,22 @@ class ChallengeService:
             self.db.commit()
 
     def tick(self, done: bool) -> None:
+        self._count(None if done else 0)
+
+    def count(self, count: int) -> None:
+        """How often it was done so far, for one that is to be done several times."""
+        self._count(count)
+
+    def _count(self, count: int | None) -> None:
+        """None: as often as it takes. More than that is not counted: there are no points."""
         row = self._chosen(self.today)
         if row is None or row.key is None:
             raise AppError(status.HTTP_404_NOT_FOUND, "no_challenge", "No challenge was chosen today")
         if row.measure is not None:
             raise AppError(status.HTTP_409_CONFLICT, "challenge_measured", "Garmin decides about this one")
-        row.done = done
+        times = row.target or 1
+        row.count = times if count is None else min(count, times)
+        row.done = row.count >= times
         self.db.commit()
 
     # --- Settings -------------------------------------------------------------
@@ -180,11 +203,12 @@ class ChallengeService:
                     text=challenges.text_of(ready.key, None, self.lang),
                     topic=ready.topic,
                     measured=ready.measure is not None,
+                    times=ready.times,
                     on=ready.key not in off,
                 )
                 for ready in READY
             ],
-            own=[OwnChallengeRead(id=own.id, text=own.text, topic=own.topic) for own in self._own()],
+            own=[OwnChallengeRead.model_validate(own, from_attributes=True) for own in self._own()],
         )
 
     def switch(self, key: str, on: bool) -> None:
@@ -202,7 +226,8 @@ class ChallengeService:
         count = self.db.scalar(select(func.count()).where(OwnChallenge.user_id == self.user_id))
         if count >= MOST_OWN:
             raise AppError(status.HTTP_409_CONFLICT, "too_many_challenges", "No more than fifty", most=MOST_OWN)
-        self.db.add(OwnChallenge(user_id=self.user_id, text=text, topic=data.topic, created_at=self.now))
+        own = OwnChallenge(user_id=self.user_id, text=text, topic=data.topic, times=data.times, created_at=self.now)
+        self.db.add(own)
         self.db.commit()
 
     def remove(self, challenge_id: int) -> None:

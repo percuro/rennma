@@ -1,4 +1,4 @@
-"""What a person enters about their health: illness, injury, period (internal; nobody else sees any of it)."""
+"""What a person enters about themselves: illness, injury, period, vacation (internal; nobody else sees any of it)."""
 
 from datetime import date
 from typing import Annotated, Literal
@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.plan import MeansModality
 
-EntryKind = Literal["illness", "injury", "period"]
+EntryKind = Literal["illness", "injury", "period", "vacation"]
 Severity = Literal["mild", "severe"]
 # How much of a sport an injury leaves
 SportLevel = Literal["no", "easy", "free"]
@@ -58,7 +58,16 @@ class PeriodWrite(BaseModel):
     end: date | None = None
 
 
-EntryWrite = Annotated[IllnessWrite | InjuryWrite | PeriodWrite, Field(discriminator="kind")]
+class VacationWrite(BaseModel):
+    kind: Literal["vacation"]
+    start: date
+    # Its last day; both may lie ahead, and it ends by itself
+    end: date
+    # What can be done there; empty: training pauses
+    possible: list[MeansModality] = Field(default=[], max_length=7)
+
+
+EntryWrite = Annotated[IllnessWrite | InjuryWrite | PeriodWrite | VacationWrite, Field(discriminator="kind")]
 
 
 class EntryRead(BaseModel):
@@ -67,14 +76,16 @@ class EntryRead(BaseModel):
     start: date
     # Illness and injury: the first day without it. Null while it lasts
     well_on: date | None
-    # Period: its last day
+    # Period and vacation: the last day
     end: date | None
     running: bool
-    # Up to today, or as long as it lasted
+    # Up to today, or as long as it lasted; of a vacation all of them
     days: int
     severity: Severity | None
     body_part: BodyPart | None
     sports: list[SportLimitEntry]
+    # Vacation: what can be done there
+    possible: list[MeansModality] = []
 
 
 class HealthRead(BaseModel):
@@ -82,7 +93,7 @@ class HealthRead(BaseModel):
     cycle: bool
     # What lasts comes first, then the latest
     entries: list[EntryRead]
-    # The sports an injury can be entered for
+    # The sports an injury or a vacation can be entered for
     sports: list[MeansModality]
     # Entries that cannot be read any more, because the server's key changed
     unreadable: int

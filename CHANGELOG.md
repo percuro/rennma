@@ -3,7 +3,14 @@
 ## 0.1.0-rc.7 (not released)
 
 - **Connected with a tap:** with `VORZIMMA_URL` set, vorzimma, the household's overview, no longer needs a key copied over. It opens rennma, rennma says in words what vorzimma may read, and after *Connect* it goes back. The connection is listed in the profile under the keys for other apps and can be ended there or in vorzimma. It reads what a key could read before, nothing more; see [docs/api.md](docs/api.md#connecting-vorzimma).
+- Fixed: in Safari, a tap on a link that leads out of the app could be undone by the app loading itself again.
 - No migration.
+
+## 0.1.0-rc.6 (not released)
+
+- **Vacation** beside ill and injured: a first and a last day, also ahead of time, and what is possible there. What is not possible is left out or replaced, with one tap for the whole week or session by session; later weeks are planned around it, races stay, and nothing is made up for afterwards. It ends by itself, or with *back again*. It says nothing about your health, and other apps are not told.
+- **The challenge through the day:** once chosen it stands first on *Today*. What is done several times a day is counted with one tap each (*2 of 3*), also your own challenges; for steps and floors it says what is still missing and as of when, with *sync now* beside it.
+- Migration 0008 runs at the start; it only adds.
 
 ## 0.1.0-rc.5 (not released)
 
