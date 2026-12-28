@@ -39,12 +39,12 @@ Alle 21 Abfragen kamen mit 200 zurück, in 200 bis 700 ms. Gelesen wurde nur der
 | Pulszonen | Grenzen der fünf Zonen, Ruhe- und Maximalpuls |
 | Training Readiness | **kein Endpunkt**. Die „Bereitschaft“ wird ein eigener Wert aus Schlafwert, HRV gegen die Basis, Body Battery, Ruhepuls, Belastung der letzten Tage und dem eigenen Eindruck |
 | Geplante Trainings | `…/workouts` zu einer Aktivität war leer; ein Endpunkt für den Trainingskalender ist nicht dokumentiert. Der Plan gehört rennma |
-| Wie weit zurück | Aktivitäten von vor einem, zwei und fünf Jahren kommen (8, 8 und 15 in je einem Monat); ältere haben weniger Felder (keine Zonen, keine Leistung). Schlaf von vor einem Jahr kommt |
+| Wie weit zurück | Aktivitäten von vor einem, zwei und fünf Jahren kommen; ältere haben weniger Felder (keine Zonen, keine Leistung). Schlaf von vor einem Jahr kommt |
 | Grenzen | keine Kopfzeilen dazu in den Antworten; bei einer Abfrage je Sekunde keine Ablehnung |
 
 Folgen für den Entwurf:
 
-- **Sportarten:** In den letzten fünf Aktivitäten standen vier Arten (Bouldern, Rad indoor, Skating, Kraft), nicht Laufen, Rad und Kraft wie im Beispiel. Die Diagrammfarben stehen deshalb für **Gruppen**. Entscheidung des Nutzers (20.12.2026): **Rad**, **Laufen** (mit Langlauf und Trailrunning), **Schwimmen**, **Kraft**, alles Übrige **Sonstiges**. Garmins `activityType.typeKey` wird einer Gruppe zugeordnet (über `parentTypeId` fällt z. B. `indoor_cycling` unter Rad); das Icon bleibt das der einzelnen Art.
+- **Sportarten:** Garmin kennt sehr viele Arten, weit mehr als Laufen, Rad und Kraft wie im Beispiel. Die Diagrammfarben stehen deshalb für **Gruppen**. Entscheidung des Nutzers (20.12.2026): **Rad**, **Laufen** (mit Langlauf und Trailrunning), **Schwimmen**, **Kraft**, alles Übrige **Sonstiges**. Garmins `activityType.typeKey` wird einer Gruppe zugeordnet (über `parentTypeId` fällt z. B. `indoor_cycling` unter Rad); das Icon bleibt das der einzelnen Art.
 - **Farben** (Designsprache `v7`): Schwimmen `--series-1` (Blau), Rad `--series-2` (Orange), Laufen `--series-3` (Grün), Kraft `--series-4` (Purpur); „Sonstiges“ ist schraffiert (`.other`) statt grau, weil Grau bei Rot-Grün-Schwäche wie das Grün aussieht. Eine fünfte Farbe gibt es nicht: Im dunklen Schema besteht keine die Prüfung gegen alle anderen.
 - **Belastung:** Garmins Trainingsbelastung je Aktivität taugt besser als Stunden; Stunden bleiben die zweite Zahl.
 - **Aktivität:** Zonen und Kennzahlen ohne FIT; die Tabelle der Runden erst, wenn die FIT-Datei gelesen wird.
