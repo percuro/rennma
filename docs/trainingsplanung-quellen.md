@@ -164,7 +164,7 @@ Der Text jeder Regel steht hier so, wie er im Regelwerk steht.
 - `illness_rest` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `schwellnus2022`, `weidner1998`
   Bei Fieber, Husten in der Brust, Gliederschmerzen oder Magen-Darm ist Pause. Bei Schnupfen oder Halsweh höchstens kurz und locker: Bei einem Schnupfenvirus verlängerte mäßiges Training die Beschwerden nicht, geprüft an nur 50 Personen. Welche Belastung bei leichter Erkrankung sicher ist, weiß laut IOC-Konsens niemand genau.
 - `illness_return` · Konvention aus der Praxis, nicht belegt · Quellen: `schwellnus2022`, `snyders2022`
-  Nach leichter Krankheit kommen zwei lockere Tage, nach starker so viele, wie sie gedauert hat, höchstens sieben. Erst dann wieder hart. Belegt ist, stufenweise und nach Beschwerden zurückzukommen; eine feste Zahl von Tagen nennt der IOC-Konsens nicht, diese hier ist unsere.
+  Nach leichter Krankheit kommen zwei lockere Tage, nach starker so viele, wie sie gedauert hat, mindestens zwei und höchstens sieben. Erst dann wieder hart. Belegt ist, stufenweise und nach Beschwerden zurückzukommen; eine feste Zahl von Tagen nennt der IOC-Konsens nicht, diese hier ist unsere.
 - `injury_sport` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `ardern2016`, `menges2026`
   Eine Verletzung sperrt nur die Sportart, die du nennst. Deine Form sinkt dadurch nicht. Was geht, bleibt locker im Plan: Rad statt Laufen brachte bei Gesunden keinen belegten Nachteil für die Ausdauer, aber nur in sieben kleinen Studien.
 - `injury_pain` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `silbernagel2007`, `smith2017`

@@ -58,6 +58,13 @@ class Focus(StrEnum):
     RETURN = "return"
 
 
+class Limit(StrEnum):
+    """What an illness, or the days after it, leaves possible."""
+
+    EASY = "easy"
+    REST = "rest"
+
+
 HARD_KINDS = frozenset({Kind.THRESHOLD, Kind.INTERVALS, Kind.RACE})
 RUN_LIKE = frozenset({Modality.RUN, Modality.TRAIL})
 
@@ -271,19 +278,28 @@ class Readiness:
 
     feeling: their own impression, 1 (bad) to 5 (very good); None if not given.
     hrv_week_mean and hrv_range: the mean of the last nights against the athlete's own normal range.
-    Both None while there is no baseline yet.
+    Both None while there is no baseline yet. hrv_doubtful: a low one may come from the cycle.
+    night_poor: a short night and a raised resting heart rate, both together.
+    hard_yesterday: what was trained yesterday counts as hard, planned or not.
+    limit: from an illness; ill tells whether it is still there or just over.
     """
 
     feeling: int | None = None
     hrv_week_mean: float | None = None
     hrv_range: tuple[float, float] | None = None
+    hrv_doubtful: bool = False
+    night_poor: bool = False
+    hard_yesterday: bool = False
+    limit: Limit | None = None
+    ill: bool = False
 
 
 @dataclass(frozen=True)
 class Suggestion:
     """What to do with today's session. The plan itself is never changed by this.
 
-    action: "keep", "easier" (do `replacement` instead), "rest", or "none" (nothing planned).
+    action: "keep", "easier" (do `replacement` instead), "replace" (`replacement` is another sport),
+    "rest", or "none" (nothing planned).
     notes: codes such as "hrv_low_feeling_good".
     """
 

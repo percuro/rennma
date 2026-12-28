@@ -255,7 +255,7 @@ evidence = "derivation"
 sources = ["schwellnus2022", "weidner1998"]
 
 [rules.illness_return]
-text = "Nach leichter Krankheit kommen zwei lockere Tage, nach starker so viele, wie sie gedauert hat, höchstens sieben. Erst dann wieder hart. Belegt ist, stufenweise und nach Beschwerden zurückzukommen; eine feste Zahl von Tagen nennt der IOC-Konsens nicht, diese hier ist unsere."
+text = "Nach leichter Krankheit kommen zwei lockere Tage, nach starker so viele, wie sie gedauert hat, mindestens zwei und höchstens sieben. Erst dann wieder hart. Belegt ist, stufenweise und nach Beschwerden zurückzukommen; eine feste Zahl von Tagen nennt der IOC-Konsens nicht, diese hier ist unsere."
 evidence = "convention"
 sources = ["schwellnus2022", "snyders2022"]
 
@@ -867,7 +867,7 @@ rule = "illness_rest"
 return_rule = "illness_return"
 # Leicht krank: höchstens so lange, Minuten
 most_minutes = 30
-# Lockere Tage danach; nach starker Krankheit so viele wie Krankheitstage, höchstens severe_max
+# Lockere Tage danach; nach starker Krankheit so viele wie Krankheitstage, mindestens mild_days, höchstens severe_max
 mild_days = 2
 severe_max = 7
 # Ab so vielen Tagen: Angebot, den Plan neu zu rechnen, und Hinweis auf ärztlichen Rat
@@ -900,11 +900,14 @@ max_spread_days = 9
 # Bis dahin gilt diese Länge; so viele Tage über der eigenen Länge ist die Hälfte unbekannt
 default_days = 28
 overdue_days = 7
+# Aus so vielen der letzten Zyklen kommen Länge und Regelmäßigkeit
+last_cycles = 6
 # Was als Länge eines Zyklus gilt: darunter und darüber fehlt wohl ein Eintrag
 shortest_days = 18
 longest_days = 45
-# So viele Nächte derselben Hälfte braucht der Vergleich
+# So viele Nächte derselben Hälfte braucht der Vergleich, und so viele davon in der letzten Woche
 min_nights = 14
+week_nights = 3
 
 [advice]
 rule = "advice_open"
@@ -917,6 +920,8 @@ min_sessions = 6
 # Dauer als Anteil der üblichen (Median): locker, zügig und hart
 easy = [0.75, 1.15]
 harder = [0.7, 1.0]
+# Puls bei „zügig“: dieser untere Anteil des Bereichs zwischen den beiden Schwellen; darüber beginnt hart
+steady_share = 0.5
 round_to = 5
 least_minutes = 20
 # Bei zu wenig Verlauf
