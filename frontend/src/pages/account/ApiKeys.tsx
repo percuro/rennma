@@ -6,13 +6,14 @@ import { queryState } from '../../components/queryState';
 import { API_KEYS_KEY, useApiKeys } from '../../hooks/useApiKeys';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../i18n';
+import { useApiKeysT } from '../../i18n/apiKeys';
 import { apiFetch, errorText } from '../../lib/api';
 import type { ApiKey, ApiKeyCreated } from '../../lib/types';
 
 /** Keys for other apps (a start page, a shortcut): read the training days, nothing else. */
 export function ApiKeys() {
   const t = useT();
-  const k = t.apiKeys;
+  const k = useApiKeysT();
   const f = useFormat();
   const { confirm } = useFeedback();
   const queryClient = useQueryClient();
@@ -71,7 +72,7 @@ export function ApiKeys() {
 
 function NewKey({ onCreated, onCancel }: { onCreated: (key: ApiKeyCreated) => void; onCancel: () => void }) {
   const t = useT();
-  const k = t.apiKeys;
+  const k = useApiKeysT();
   const queryClient = useQueryClient();
   const [label, setLabel] = useState('');
   const [expiry, setExpiry] = useState('');

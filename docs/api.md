@@ -99,9 +99,27 @@ Every session that is not left out is an all-day event with its stretches and ta
 
 `/today`, `/plan` and `/activities/<id>` with the `id` of an entry in `done`. See [Opened from another app](oidc.md#opened-from-another-app-viaprovider) for `?via=provider`.
 
+## Connecting vorzimma
+
+From 0.1.0-rc.7. With `VORZIMMA_URL` set, vorzimma can ask for its key itself instead of having one copied over. The person starts in vorzimma, rennma opens and says in words what vorzimma may read; one tap later both are connected. The key is an ordinary one with **read**: listed in the profile under the host of `VORZIMMA_URL`, revoked there or in vorzimma.
+
+How it works, for the curious and for other start pages:
+
+1. The start page opens `/connect#state=…&code_challenge=…&scopes=read` in the browser: `state` is random (16 to 128 characters of `A–Z a–z 0–9 _ -`), `code_challenge` the base64url SHA-256 of a secret it keeps (as in PKCE, `S256`). Both are in the fragment, so no server and no log sees them. With `?via=provider` before the `#`, someone logged out goes straight to the login provider.
+2. The person agrees. The browser goes to `VORZIMMA_URL/connected#code=…&state=…`, or with `#error=declined&state=…`. The address is the configured one, never one from the request.
+3. The start page's server collects the key, once and within two minutes:
+
+```sh
+curl -X POST https://training.example.org/api/v1/connect/token -H "Content-Type: application/json" \
+  -d '{"code": "…", "code_verifier": "…"}'
+# 201 {"token": "ak_…", "scopes": ["read"], "account": "Alex"}
+```
+
+A wrong secret uses the code up. Scopes this version does not know are left out, so an older rennma can be connected with a newer start page. `DELETE /api/v1/connect/token` with the key itself revokes it: that is how a start page ends the connection from its side.
+
 ## Stability
 
-`GET /health`, `GET /v1/overview/today`, `GET /v1/overview/days`, `GET /v1/overview/workouts` and `GET /v1/plan/calendar.ics` are stable: fields are only added, never removed or changed, and a test compares them with the first release on every change. Everything else under `/api/v1` serves the web app and may change in any release; a key cannot reach it anyway.
+`GET /health`, `GET /v1/overview/today`, `GET /v1/overview/days`, `GET /v1/overview/workouts` and `GET /v1/plan/calendar.ics` are stable: fields are only added, never removed or changed, and a test compares them with the first release on every change. Everything else under `/api/v1` serves the web app and may change in any release; a key cannot reach it, except for `DELETE /connect/token`, with which it ends itself.
 
 ## Errors
 
@@ -109,9 +127,12 @@ Errors come as `{"detail": {"code": "…", "params": {…}, "message": "…"}}`.
 
 | Status | Code | Meaning |
 |---|---|---|
+| 400 | `connect_code_invalid` | Wrong, used or expired code, or the wrong secret for it: start again |
 | 401 | `token_invalid` | Unknown, revoked or expired key, or the account is deactivated |
 | 403 | `token_not_allowed` | A key cannot use this address |
 | 403 | `token_missing_scope` | The key may not do this (`params.scope`) |
+| 404 | `connect_off` | `VORZIMMA_URL` is not set |
+| 422 | `connect_nothing_known` | None of the scopes asked for exists here |
 | 422 | `date_out_of_range` | `date` is neither today nor tomorrow (`params.today`) |
 | 422 | `invalid_range` | `to` is before `from` |
 | 422 | `range_too_long` | More than 62 days at once |

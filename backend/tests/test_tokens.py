@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.models.api_token import ApiToken
 from app.services.auth_service import utcnow
-from app.services.token_service import TOKEN_ROUTES, TOKENS_PER_ACCOUNT, token_rate_limiter
+from app.services.token_service import ANY_SCOPE, TOKEN_ROUTES, TOKENS_PER_ACCOUNT, token_rate_limiter
 from tests.support import PASSWORD, UsersSetupMixin
 
 TODAY = "/v1/overview/today"
@@ -17,11 +17,6 @@ TODAY = "/v1/overview/today"
 
 def code(response) -> str:
     return response.json()["detail"]["code"]
-
-
-# No change is reachable with a key, so the CSRF check keeps refusing changes without a browser
-# first; reading routes refuse a key themselves
-REFUSED = ("token_not_allowed", "csrf_rejected")
 
 
 def all_routes() -> set[tuple[str, str]]:
@@ -79,6 +74,9 @@ class TokenTest(UsersSetupMixin, unittest.TestCase):
         anonymous = self.env.client(None)
         for method, template in sorted(all_routes()):
             path = re.sub(r"\{(\w+)\}", "1", template)
+            if TOKEN_ROUTES.get((method, template)) == ANY_SCOPE:
+                # It would end the key; tests/test_connect.py does that
+                continue
             body = {} if method in ("POST", "PUT", "PATCH") else None
             response = self.call(token, method, path, json=body)
             if TOKEN_ROUTES.get((method, template)) == "read":
@@ -89,7 +87,7 @@ class TokenTest(UsersSetupMixin, unittest.TestCase):
             elif anonymous.request(method, path, json=body).status_code == 401:
                 # Everything else that needs an account stays closed, whatever it is
                 self.assertEqual(response.status_code, 403, (method, template, response.text))
-                self.assertIn(code(response), REFUSED, (method, template))
+                self.assertEqual(code(response), "token_not_allowed", (method, template))
 
     def test_never_the_account_the_garmin_key_or_the_keys(self):
         token = self.make()
@@ -106,7 +104,7 @@ class TokenTest(UsersSetupMixin, unittest.TestCase):
         ):
             response = self.call(token, method, path, json={})
             self.assertEqual(response.status_code, 403, path)
-            self.assertEqual(code(response), "token_not_allowed" if method == "GET" else "csrf_rejected", path)
+            self.assertEqual(code(response), "token_not_allowed", path)
 
     def test_revoked_expired_unknown_and_deleted_keys_are_refused(self):
         revoked = self.make()

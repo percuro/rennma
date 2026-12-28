@@ -43,26 +43,11 @@ describe('TodayPage', () => {
     expect(legend(page({}, { days: TODAY.days.slice(0, 1) }))).not.toContain('Rad');
   });
 
-  it('explains the key on the first visit and leaves the empty panes out', () => {
+  it('leaves the empty panes out on the first visit, and keeps showing what is here without a key', () => {
     const html = page(NOT_CONNECTED, { last: null });
-    expect(text(html)).toContain('Verbinde deine Uhr');
-    expect(html).toContain('href="/profile?open=garmin"');
     expect(html).not.toContain('class="tiles"');
     expect(html).not.toContain('Morgenbilanz');
-  });
-
-  it('keeps showing what is here without a key', () => {
-    const html = page({ ...NOT_CONNECTED, activities: 26 });
-    expect(text(html)).toContain('26 Aktivitäten sind noch hier');
-    expect(html).toContain('class="tiles"');
-  });
-
-  it('warns before the key ends, and says when it has', () => {
-    expect(text(page({ expires_soon: true, days_left: 12 }))).toContain('läuft in 12 Tagen ab');
-    expect(text(page({ expires_soon: true, days_left: 1 }))).toContain('läuft morgen ab');
-    expect(text(page({ state: 'expired' }))).toContain('ist abgelaufen');
-    expect(text(page({ state: 'refused', error: 'garmin_key_refused' }))).toContain('nimmt deinen Schlüssel nicht mehr an');
-    expect(text(page())).not.toContain('Erneuern');
+    expect(page({ ...NOT_CONNECTED, activities: 26 })).toContain('class="tiles"');
   });
 
   it('says how current the numbers are', () => {

@@ -27,6 +27,7 @@ test('from the goal to the sessions of the week', async ({ browser, request }) =
   await page.getByRole('checkbox', { name: 'Laufen' }).check();
   await next.click();
   const days = page.getByRole('group', { name: 'An welchen Tagen geht es?' });
+  await expect(days).toBeVisible();
   while (await days.getByRole('button', { pressed: false }).count()) await days.getByRole('button', { pressed: false }).first().click();
   // Back and forth: nothing that was typed in is lost
   await page.getByRole('main').getByRole('link', { name: 'Zurück' }).click();

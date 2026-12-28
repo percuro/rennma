@@ -12,7 +12,7 @@ import { useToday } from '../hooks/useTraining';
 import { useT } from '../i18n';
 import { Columns, Legend } from '../components/Columns';
 import { GoalCard } from '../components/GoalCard';
-import { GarminNotice, SyncLine } from '../components/GarminState';
+import { SyncLine } from '../components/GarminState';
 import { ChartIcon, ClockIcon, PulseIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';
 import { SportMark } from '../components/Sport';
@@ -20,7 +20,8 @@ import { Tile } from '../components/Tile';
 import { partsInWords } from '../components/chart-words';
 import { BalanceOfTheDay } from './today/Balance';
 
-// Opened now and then, not needed at the start: its own chunk
+// Seen now and then, not needed at the start: chunks of their own
+const GarminNotice = lazy(() => loadChunk(() => import('../components/GarminNotice')).then((m) => ({ default: m.GarminNotice })));
 const EntrySheet = lazy(() => loadChunk(() => import('../components/EntryForm')).then((m) => ({ default: m.EntrySheet })));
 
 /** The balance of the day first, then the goal and the running week. Without a plan, the last session. */
@@ -42,7 +43,7 @@ export function TodayPage() {
         <p className="kicker">{t.today.weekNumber(weekNumber(day))}</p>
         <h1 data-title={t.today.title}>{f.long(day)}</h1>
       </div>
-      <GarminNotice />
+      {garmin.data && (garmin.data.state !== 'ok' || garmin.data.expires_soon) && <Suspense fallback={null}><GarminNotice /></Suspense>}
       {(!empty || planned) && <BalanceOfTheDay plan={planned} show={show} />}
       {plan.data && <GoalCard plan={plan.data} second={empty} />}
       {!empty && <SyncLine />}

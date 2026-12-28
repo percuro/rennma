@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-rc.7 (not released)
+
+- **Connected with a tap:** with `VORZIMMA_URL` set, vorzimma, the household's overview, no longer needs a key copied over. It opens rennma, rennma says in words what vorzimma may read, and after *Connect* it goes back. The connection is listed in the profile under the keys for other apps and can be ended there or in vorzimma. It reads what a key could read before, nothing more; see [docs/api.md](docs/api.md#connecting-vorzimma).
+- No migration.
+
 ## 0.1.0-rc.5 (not released)
 
 - **Notifications:** in the morning as soon as the night is there (at the latest at 9:00), in the evening at 20:30; both times can be changed. Turned on per device in the profile, morning and evening apart, off until then. They say the same to everybody, without values and without reasons. On an iPhone only with rennma on the home screen. **Not tried on a real phone yet.** See [docs/notifications.md](docs/notifications.md).

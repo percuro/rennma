@@ -59,9 +59,9 @@ class ApiContractTest(unittest.TestCase):
                     self.assertIn(INTERNAL_NOTE, operation["description"], (method, path))
         self.assertEqual(stable, set(STABLE_ROUTES))
 
-    def test_a_key_reaches_only_stable_routes(self):
-        self.assertEqual(set(TOKEN_ROUTES), STABLE_ROUTES - {("GET", "/health")})
-        self.assertEqual(KEY_READABLE_INTERNAL, frozenset())
+    def test_a_key_reaches_only_stable_routes_and_its_own_end(self):
+        self.assertEqual(set(TOKEN_ROUTES) - KEY_READABLE_INTERNAL, STABLE_ROUTES - {("GET", "/health")})
+        self.assertEqual(KEY_READABLE_INTERNAL, frozenset({("DELETE", "/v1/connect/token")}))
 
     def test_the_stable_schema_has_only_stable_operations_and_their_components(self):
         schema = current()

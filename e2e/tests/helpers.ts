@@ -53,6 +53,8 @@ export async function joinByInvite(browser: Browser, request: APIRequestContext,
   await fillAccount(page, name, username);
   await page.getByRole('button', { name: 'Zugang anlegen' }).click();
   await expect(page.getByRole('link', { name: 'Profil', exact: true })).toBeVisible();
+  // WebKit reports the change of address a moment later; a goto() right now would run into it
+  await page.waitForURL((url) => url.pathname === '/');
   return { context, page, username };
 }
 

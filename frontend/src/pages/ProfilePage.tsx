@@ -27,6 +27,7 @@ import { useOpenSheet, useSheetAfterReturn } from '../hooks/useOpenSheet';
 import { useSession } from '../hooks/useSession';
 import { useSignedOut } from '../hooks/useSignedOut';
 import { useT } from '../i18n';
+import { useApiKeysT } from '../i18n/apiKeys';
 import { apiFetch, apiUrl, errorText } from '../lib/api';
 import { storedAppearance } from '../lib/appearance';
 import { entryStatus } from '../lib/balance';
@@ -127,6 +128,7 @@ function Connections({ show }: GroupProps) {
   const g = t.garmin;
   const f = useFormat();
   const garmin = useGarmin().data;
+  const k = useApiKeysT();
   const keys = useApiKeys().data;
   const renew = garmin && (garmin.state === 'expired' || garmin.state === 'refused' || (garmin.state === 'ok' && garmin.expires_soon));
   const state = garmin && {
@@ -144,7 +146,7 @@ function Connections({ show }: GroupProps) {
         badge={renew && <span className="badge warn"><AlertIcon />{g.renew}</span>}
         onOpen={() => show('garmin')}
       />
-      <SettingRow icon={<KeyIcon />} title={t.apiKeys.title} value={keys && t.apiKeys.count(keys.length)} onOpen={() => show('keys')} />
+      <SettingRow icon={<KeyIcon />} title={k.title} value={keys && k.count(keys.length)} onOpen={() => show('keys')} />
     </SettingGroup>
   );
 }
@@ -207,6 +209,7 @@ const linkedAs = (me: Session) => me.oidc?.email ?? me.oidc?.preferred_username 
 /** The sheet of that name; nothing for a name that is unknown or not for this person. */
 function OpenSheet({ name, error, show, onClose }: GroupProps & { name: string; error: ReactNode; onClose: () => void }) {
   const t = useT();
+  const k = useApiKeysT();
   const { profile: p, account: a, garmin: g } = t;
   const me = useSession();
   const meta = useMeta().data;
@@ -238,7 +241,7 @@ function OpenSheet({ name, error, show, onClose }: GroupProps & { name: string; 
       });
     }
     case 'keys':
-      return sheet(t.apiKeys.title, t.apiKeys.sheetTitle, <ApiKeys />, { text: t.apiKeys.intro });
+      return sheet(k.title, k.sheetTitle, <ApiKeys />, { text: k.intro });
     case 'email':
       if (!hasEmail(meta, me)) return null;
       return sheet(a.email, me.email ? a.emailCurrent(me.email) : a.emailNone, <EmailForm />, { text: a.emailHint });

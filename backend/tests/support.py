@@ -19,6 +19,7 @@ from app.main import app
 from app.models.user import OidcIdentity, User
 from app.repositories.auth_repository import AuthRepository
 from app.services.auth_service import AuthService
+from app.services.connect_service import grants
 from app.services.garmin_service import key_rate_limiter
 from app.services.invitation_service import invitation_rate_limiter, reset_account_limiter, reset_ip_limiter
 from app.services.login_rate_limiter import login_rate_limiter
@@ -94,6 +95,7 @@ class ApiTestEnvironment:
             test_rate_limiter,
         ):
             limiter.reset()
+        grants.reset()
 
         def _db():
             db = self.SessionLocal()

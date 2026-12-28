@@ -9,7 +9,7 @@ import { useDna } from '../hooks/useRecovery';
 import { useWide } from '../hooks/useWide';
 import { useT } from '../i18n';
 import { Legend } from '../components/Columns';
-import { GarminNotice } from '../components/GarminState';
+import { GarminNotice } from '../components/GarminNotice';
 import { Helix } from '../components/Helix';
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';

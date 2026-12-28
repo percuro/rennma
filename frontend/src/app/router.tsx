@@ -3,6 +3,7 @@ import { AppLayout } from '../components/AppLayout';
 import { Loading, PageFailed } from '../components/Status';
 import { TodayPage } from '../pages/TodayPage';
 import { lazyPage } from './lazy';
+import { takeConnectRequest } from '../lib/connect';
 import { takeEntryMarks } from '../lib/entry';
 
 // Today is what people open, so it is in the main chunk. Every other page is its own chunk,
@@ -22,6 +23,7 @@ const page = {
   activity: lazyPage(() => import('../pages/ActivityPage'), (m) => m.ActivityPage),
   profile: lazyPage(() => import('../pages/ProfilePage'), (m) => m.ProfilePage),
   admin: lazyPage(() => import('../pages/AdminPage'), (m) => m.AdminPage),
+  connect: lazyPage(() => import('../pages/ConnectPage'), (m) => m.ConnectPage),
 };
 
 // Pages without the app's frame: one-time links (token in the fragment) and registration
@@ -29,6 +31,8 @@ const standalone = { HydrateFallback: Loading, errorElement: <PageFailed /> };
 
 // Before the router reads the address
 takeEntryMarks();
+// …and what the overview asks for when it wants to be connected (lib/connect.ts)
+takeConnectRequest();
 
 export const router = createBrowserRouter([
   { path: '/invite', lazy: page.invite, ...standalone },
@@ -57,6 +61,7 @@ export const router = createBrowserRouter([
           { path: 'activities/:id', lazy: page.activity },
           { path: 'profile', lazy: page.profile },
           { path: 'admin', lazy: page.admin },
+          { path: 'connect', lazy: page.connect },
           { path: '*', element: <Navigate to="/" replace /> },
         ],
       },

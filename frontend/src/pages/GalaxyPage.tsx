@@ -4,7 +4,7 @@ import { useSession } from '../hooks/useSession';
 import { useWorkouts } from '../hooks/useTraining';
 import { useT } from '../i18n';
 import { HISTORY_PATH } from '../lib/galaxyAddress';
-import { GarminNotice } from '../components/GarminState';
+import { GarminNotice } from '../components/GarminNotice';
 import { ChevronLeftIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';
 import '../styles/galaxy.css';

@@ -10,6 +10,7 @@ from app.api.routers.admin import router as admin_router
 from app.api.routers.auth import router as auth_router
 from app.api.routers.balance import router as balance_router
 from app.api.routers.challenges import router as challenges_router
+from app.api.routers.connect import router as connect_router
 from app.api.routers.entries import router as entries_router
 from app.api.routers.garmin import router as garmin_router
 from app.api.routers.health import router as health_router
@@ -25,7 +26,7 @@ from app.config import APP_NAME, api_docs_enabled
 from app.middleware.body_limit import limit_body
 from app.middleware.csrf import enforce_csrf
 from app.services.auth_service import SESSION_COOKIE_NAME
-from app.services.token_service import TOKEN_ROUTES
+from app.services.token_service import ANY_SCOPE, TOKEN_ROUTES
 
 # API docs only on request (API_DOCS=true); not public in production
 _docs = api_docs_enabled()
@@ -47,6 +48,8 @@ app.include_router(setup_router, prefix="/v1/setup", tags=["setup"])
 app.include_router(auth_router, prefix="/v1/auth", tags=["auth"])
 app.include_router(oidc_router, prefix="/v1/auth/oidc", tags=["auth"])
 app.include_router(invitations_router, prefix="/v1/invites", tags=["invitations"])
+# Not under `protected`: the overview's server collects its key without a session
+app.include_router(connect_router, prefix="/v1/connect", tags=["connect"])
 protected = [Depends(require_user)]
 app.include_router(account_router, prefix="/v1/account", tags=["account"], dependencies=protected)
 app.include_router(garmin_router, prefix="/v1/garmin", tags=["garmin"], dependencies=protected)
@@ -81,8 +84,12 @@ def build_openapi() -> dict:
             scope = TOKEN_ROUTES.get((method.upper(), path))
             if scope is None:
                 continue
-            operation["security"] = [{"session": []}, {"apiKey": [scope]}]
-            note = f"Key for other apps: scope `{scope}`."
+            if scope == ANY_SCOPE:
+                operation["security"] = [{"apiKey": []}]
+                note = "Key for other apps: any."
+            else:
+                operation["security"] = [{"session": []}, {"apiKey": [scope]}]
+                note = f"Key for other apps: scope `{scope}`."
             operation["description"] = f"{operation.get('description', '').strip()}\n\n{note}".strip()
     app.openapi_schema = schema
     return schema
