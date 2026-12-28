@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 # Build the image and run every end-to-end test against it, on this machine.
 #
-#   e2e/local.sh                 both browsers; each in three parts, all six at the same time (about a minute)
+#   e2e/local.sh                 both browsers; each in three parts, as many at the same time as the machine can take
 #   e2e/local.sh chromium        one of them (chromium or webkit)
 #   e2e/local.sh all tests/garmin.spec.ts   only these tests (further arguments go to Playwright)
+#   E2E_JOBS=2 e2e/local.sh      so many parts at the same time, whatever the machine has
 #   ENGINE=docker e2e/local.sh   with Docker instead of Podman
 #   STUBS_PORT=5611 e2e/local.sh when port 5601 is taken
 #   E2E_SERVER_LOG=server e2e/local.sh   keep what the instances logged: server-chromium-garmin.log …
 #   E2E_SHOTS=/some/folder e2e/local.sh  chromium tests/design.spec.ts   pictures of every page
 #   E2E_TIMEZONE=Asia/Tokyo e2e/local.sh all tests/balance.spec.ts       the evening before noon (a zone with the same date)
 #
+# A part with its browser, its tests and its instance needs about 1.2 GB and up to three
+# processors; with more at the same time, tests run into their time limits.
 # Every part has an instance of its own (ports 8000 to 8050); Dex (5556) and the stand-in for Garmin
 # (e2e/stubs/garmin.py) run on the host network. Chromium runs from e2e/node_modules; WebKit runs
 # inside the Playwright container, so it also works on systems where WebKit cannot start.
@@ -34,7 +37,13 @@ groups=(garmin design rest)
 # Single files are not worth three instances
 [ $# -gt 0 ] && groups=(rest)
 parts=()
-for browser in "${browsers[@]}"; do for group in "${groups[@]}"; do parts+=("$browser-$group"); done; done
+# Both browsers in turn: several WebKits side by side wait for each other
+for group in "${groups[@]}"; do for browser in "${browsers[@]}"; do parts+=("$browser-$group"); done; done
+free_mb="$(awk '/^MemAvailable/ { print int($2 / 1024) }' /proc/meminfo 2> /dev/null || echo 4800)"
+by_memory=$((free_mb / 1200))
+by_cpu=$(($(nproc 2> /dev/null || echo 6) / 3))
+at_once="${E2E_JOBS:-$((by_memory < by_cpu ? by_memory : by_cpu))}"
+[ "$at_once" -ge 1 ] || at_once=1
 root="$(cd "$(dirname "$0")/.." && pwd)"
 work="$(mktemp -d)"
 name="app-e2e-$$"
@@ -44,10 +53,9 @@ stubs="stubs-e2e-$$"
 label=":z"
 
 cleanup() {
-  for part in "${parts[@]}"; do
-    if [ -n "${E2E_SERVER_LOG:-}" ]; then "$engine" logs "$name-$part" > "$E2E_SERVER_LOG-$part.log" 2>&1 || true; fi
-    "$engine" rm -f "$name-$part" > /dev/null 2>&1 || true
-  done
+  # Interrupted: the browsers go first, then what they look at
+  for job in $(jobs -rp); do pkill -TERM -P "$job" || true; done
+  for part in "${parts[@]}"; do "$engine" rm -f "$name-$part" > /dev/null 2>&1 || true; done
   "$engine" rm -f "$dex" "$stubs" > /dev/null 2>&1 || true
   rm -rf "$work"
 }
@@ -61,10 +69,15 @@ trap cleanup EXIT
 # offset of the zone as POSIX writes it (+09:00 is -09:00), because this image knows no zones by name.
 offset="$(TZ="$E2E_TIMEZONE" date +%:z | tr '+-' '-+')"
 "$engine" run -d --name "$stubs" --network host -e "TZ=LOC$offset" -v "$root/e2e/stubs:/stubs:ro,z" \
-  python:3.13.17-slim python /stubs/garmin.py "$stubs_port" > /dev/null
+  python:3.13.18-slim python /stubs/garmin.py "$stubs_port" > /dev/null
 
 start_instance() {
   local part="$1" base="http://localhost:${port[$1]}"
+  # Something else would answer for the instance, or keep it from starting
+  if (exec 3<> "/dev/tcp/127.0.0.1/${port[$part]}") 2> /dev/null; then
+    echo "Port ${port[$part]} is taken by another program" >&2
+    return 1
+  fi
   mkdir -m 777 "$work/mail-$part"
   "$engine" run -d --name "$name-$part" --network host -e PUBLIC_URL="$base" \
     -e SECRETS_KEY="$(head -c 32 /dev/urandom | base64 | tr '+/' '-_')" -e GARMIN_URL="http://127.0.0.1:$stubs_port" \
@@ -110,25 +123,34 @@ run_tests() {
   [ $# -gt 0 ] || mapfile -t -O "${#options[@]}" options < <(files_of "${part##*-}")
   export E2E_SETUP_TOKEN E2E_BASE_URL="http://localhost:${port[$part]}" E2E_OIDC=1 E2E_GARMIN="http://127.0.0.1:$stubs_port"
   export E2E_MAIL_DIR="$work/mail-$part" E2E_STATE=".auth/$part.json"
+  start_instance "$part" || return 1
   E2E_SETUP_TOKEN="$(setup_token "$part")" || return 1
   if [[ "$part" = chromium-* ]]; then
-    npx playwright test --project=chromium "${options[@]}"
+    node_modules/.bin/playwright test --project=chromium "${options[@]}"
   else
     "$engine" run --rm --network host --ipc=host -v "$root:/work$label" -v "$work:$work$label" -w /work/e2e \
       -e E2E_SETUP_TOKEN -e E2E_BASE_URL -e E2E_OIDC -e E2E_MAIL_DIR -e E2E_GARMIN -e E2E_STATE -e E2E_TIMEZONE \
-      "mcr.microsoft.com/playwright:v$version-noble" npx playwright test --project=iphone-webkit "${options[@]}"
+      "mcr.microsoft.com/playwright:v$version-noble" node_modules/.bin/playwright test --project=iphone-webkit "${options[@]}"
   fi
 }
 
-for part in "${parts[@]}"; do start_instance "$part"; done
-declare -A job
+run_part() {
+  local part="$1" status=0
+  run_tests "$@" > "$work/$part.txt" 2>&1 || status=$?
+  if [ -n "${E2E_SERVER_LOG:-}" ]; then "$engine" logs "$name-$part" > "$E2E_SERVER_LOG-$part.log" 2>&1 || true; fi
+  "$engine" rm -f "$name-$part" > /dev/null 2>&1 || true
+  echo "$status" > "$work/$part.status"
+}
+
+echo "${#parts[@]} parts, $at_once at the same time"
 for part in "${parts[@]}"; do
-  run_tests "$part" "$@" > "$work/$part.txt" 2>&1 &
-  job[$part]=$!
+  while [ "$(jobs -rp | wc -l)" -ge "$at_once" ]; do wait -n; done
+  run_part "$part" "$@" &
 done
-status=0
+wait
+failed=0
 for part in "${parts[@]}"; do
-  wait "${job[$part]}" || status=$?
   echo "== $part"; cat "$work/$part.txt"
+  [ "$(cat "$work/$part.status" 2> /dev/null)" = 0 ] || failed=1
 done
-exit "$status"
+exit "$failed"
