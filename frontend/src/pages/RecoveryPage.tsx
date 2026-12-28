@@ -2,6 +2,7 @@ import { type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import type { DayValues, Recovery } from '../lib/types';
 import { errorText } from '../lib/api';
+import { noteTexts, suggestionText } from '../lib/balance';
 import { sessionName } from '../lib/plan';
 import { hours } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
@@ -9,6 +10,7 @@ import { useGarmin } from '../hooks/useGarmin';
 import { useFeeling, useRecovery } from '../hooks/useRecovery';
 import { useT } from '../i18n';
 import { Columns } from '../components/Columns';
+import { Feeling } from '../components/Feeling';
 import { GarminNotice, SyncLine } from '../components/GarminState';
 import { BoltIcon, HeartIcon, MoonIcon, PulseIcon } from '../components/Icons';
 import { DnaIcon } from '../components/DnaIcon';
@@ -59,15 +61,7 @@ function Readiness({ data }: { data: Recovery }) {
         <p className="txt">{level ? r.levels[level] : r.unknown}</p>
         <p className="subtle">{basedOn.length > 0 ? r.basedOn(basedOn.map((what) => r.bases[what])) : r.unknownHint}</p>
       </div>
-      <div role="group" aria-label={r.feel}>
-        <p className="m-0" aria-hidden="true">{r.feel}</p>
-        <div className="grade">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button key={n} type="button" className="chip" aria-pressed={felt === n} aria-label={`${n}: ${r.feelings[n - 1]}`} disabled={feeling.isPending} onClick={() => feeling.mutate(felt === n ? null : n)}>{n}</button>
-          ))}
-        </div>
-        <p className="grade-ends" aria-hidden="true"><span>{r.feelings[0]}</span><span>{r.feelings[4]}</span></p>
-      </div>
+      <Feeling value={felt} disabled={feeling.isPending} onPick={(n) => feeling.mutate(felt === n ? null : n)} />
       {feeling.isError && <p className="error" role="alert">{errorText(feeling.error)}</p>}
       {data.suggestion && <Suggestion suggestion={data.suggestion} />}
       <p className="subtle small">{r.basis}</p>
@@ -78,13 +72,14 @@ function Readiness({ data }: { data: Recovery }) {
 function Suggestion({ suggestion }: { suggestion: NonNullable<Recovery['suggestion']> }) {
   const t = useT();
   const r = t.recovery;
-  const { action, session, minutes, notes } = suggestion;
+  const { session, notes } = suggestion;
   const name = `${sessionName(session, t)}, ${hours(session.minutes * 60)} h`;
+  const text = suggestionText(suggestion, t);
   return (
     <div className="suggestion" role="status">
-      <p><strong>{action === 'easier' ? r.easier(hours((minutes ?? 0) * 60)) : r.actions[action]}</strong></p>
+      {text && <p><strong>{text}</strong></p>}
       <p className="subtle">{r.planned(name)}</p>
-      {notes.map((note) => r.notes[note]).filter(Boolean).map((note) => <p key={note} className="subtle small">{note}</p>)}
+      {noteTexts(notes, t).map((note) => <p key={note} className="subtle small">{note}</p>)}
       <p><Link to={`/plan/sessions/${session.id}`} className="button" viewTransition>{r.toSession}</Link></p>
     </div>
   );

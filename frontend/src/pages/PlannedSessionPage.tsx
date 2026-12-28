@@ -2,10 +2,12 @@ import { useState, type CSSProperties } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import type { SessionDetail } from '../lib/types';
 import { apiUrl, errorText } from '../lib/api';
+import { adaptationText } from '../lib/balance';
 import { addDays, mondayOf } from '../lib/dates';
 import { modalityName, sessionKind, sessionSport } from '../lib/plan';
 import { duration, hours } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
+import { useChangeBalance } from '../hooks/useBalance';
 import { useChangeSession, usePlannedSession } from '../hooks/usePlan';
 import { useSession } from '../hooks/useSession';
 import { useT } from '../i18n';
@@ -53,6 +55,7 @@ function Session({ session }: { session: SessionDetail }) {
           </p>
         </div>
       </div>
+      <Adapted session={session} />
       <Actions session={session} />
       {session.activity && (
         <>
@@ -74,6 +77,27 @@ function Session({ session }: { session: SessionDetail }) {
         </section>
       )}
     </>
+  );
+}
+
+/** Changed after the balance of a day: what it was before, and the way back. */
+function Adapted({ session }: { session: SessionDetail }) {
+  const t = useT();
+  const f = useFormat();
+  const a = t.balance.adapted;
+  const { toast } = useFeedback();
+  const change = useChangeBalance();
+  const text = adaptationText(session, t, f);
+  // "Stays as planned" is an answer on "Today" and nothing to say here
+  if (!text || session.adaptation!.action === 'kept') return null;
+  return (
+    <div className="adapted">
+      <p className="subtle m-0">{text}</p>
+      {session.adaptation!.can_undo && (
+        <button type="button" className="button small" disabled={change.isPending} onClick={() => change.mutate({ path: `sessions/${session.id}`, method: 'DELETE' }, { onSuccess: () => toast(a.undone) })}>{a.undo}</button>
+      )}
+      {change.isError && <p className="error" role="alert">{errorText(change.error)}</p>}
+    </div>
   );
 }
 

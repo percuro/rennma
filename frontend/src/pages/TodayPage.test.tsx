@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { BALANCE_KEY } from '../hooks/useBalance';
 import { GARMIN_KEY } from '../hooks/useGarmin';
 import { PLAN_KEY } from '../hooks/usePlan';
-import { RECOVERY_KEY } from '../hooks/useRecovery';
 import { render, text } from '../test/render';
-import { GARMIN, NO_PLAN, NOT_CONNECTED, PLAN, RECOVERY, TODAY } from '../test/training';
+import { BALANCE, GARMIN, NO_PLAN, NOT_CONNECTED, PLAN, TODAY } from '../test/training';
 import type { Garmin, Plan, Today } from '../lib/types';
 import { TodayPage } from './TodayPage';
 
 const page = (garmin: Partial<Garmin> = {}, today: Partial<Today> = {}, plan: Plan = NO_PLAN) =>
   render(<TodayPage />, [
     [GARMIN_KEY, { ...GARMIN, ...garmin }], [['training', 'today'], { ...TODAY, ...today }],
-    [[...PLAN_KEY, 'week', 'now'], plan], [RECOVERY_KEY, RECOVERY],
+    [[...PLAN_KEY, 'week', 'now'], plan], [[...BALANCE_KEY, 'de'], BALANCE],
   ]);
 
 describe('TodayPage', () => {
@@ -29,13 +29,12 @@ describe('TodayPage', () => {
     expect(text(page({}, { weeks: TODAY.weeks.map((week) => ({ ...week, load: null })) }))).toContain('hat Garmin keine Belastung');
   });
 
-  it('puts the goal first, then today’s session, how ready one is, the volume and the load', () => {
+  it('starts with the balance of the day, then the goal, the volume and the load', () => {
     const shown = text(page({}, {}, PLAN));
-    expect(shown).toMatch(/Saisonziel Musterlauf .* 21 Tage/);
-    expect(shown).toContain('Heute geplant');
-    expect(shown).toContain('Bereitschaft Besser locker');
-    expect(shown).toContain('von 3:05 geplanten');
-    expect(page({}, {}, PLAN).match(/class="tile[ "]/g)).toHaveLength(4);
+    const order = ['Morgenbilanz', 'Challenge des Tages', 'Musterlauf', 'von 3:05 geplanten', '376 diese Woche'].map((words) => shown.indexOf(words));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(order[0]).toBeGreaterThan(0);
+    expect(page({}, {}, PLAN).match(/class="tile[ "]/g)).toHaveLength(2);
   });
 
   it('names in the legend only what was done', () => {
@@ -49,6 +48,7 @@ describe('TodayPage', () => {
     expect(text(html)).toContain('Verbinde deine Uhr');
     expect(html).toContain('href="/profile?open=garmin"');
     expect(html).not.toContain('class="tiles"');
+    expect(html).not.toContain('Morgenbilanz');
   });
 
   it('keeps showing what is here without a key', () => {

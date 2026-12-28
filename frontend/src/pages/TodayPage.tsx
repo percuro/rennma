@@ -1,24 +1,25 @@
 import type { Plan, Today } from '../lib/types';
 import { weekNumber } from '../lib/dates';
-import { sessionKind, sessionName, sessionSport } from '../lib/plan';
 import { distance, duration, hours, kindName } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useGarmin } from '../hooks/useGarmin';
+import { useOpenSheet } from '../hooks/useOpenSheet';
 import { usePlan } from '../hooks/usePlan';
 import { useSession } from '../hooks/useSession';
-import { useRecovery } from '../hooks/useRecovery';
 import { useToday } from '../hooks/useTraining';
 import { useT } from '../i18n';
 import { Columns, Legend } from '../components/Columns';
+import { EntrySheet } from '../components/EntryForm';
 import { GoalCard } from '../components/GoalCard';
 import { GarminNotice, SyncLine } from '../components/GarminState';
-import { CalendarIcon, ChartIcon, CheckIcon, ClockIcon, HeartIcon, PulseIcon } from '../components/Icons';
+import { ChartIcon, ClockIcon, PulseIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';
 import { SportMark } from '../components/Sport';
 import { Tile } from '../components/Tile';
 import { partsInWords } from '../components/chart-words';
+import { BalanceOfTheDay } from './today/Balance';
 
-/** The goal, today's session, how ready one is, and the running week. Without a plan, the last session. */
+/** The balance of the day first, then the goal and the running week. Without a plan, the last session. */
 export function TodayPage() {
   const t = useT();
   const f = useFormat();
@@ -26,6 +27,7 @@ export function TodayPage() {
   const garmin = useGarmin();
   const today = useToday();
   const plan = usePlan();
+  const [open, show] = useOpenSheet();
   const planned = plan.data?.week ? plan.data : null;
   const day = today.data?.date ?? me.today;
   // Nothing connected and nothing here: no charts without a single number
@@ -37,73 +39,19 @@ export function TodayPage() {
         <h1 data-title={t.today.title}>{f.long(day)}</h1>
       </div>
       <GarminNotice />
+      {(!empty || planned) && <BalanceOfTheDay plan={planned} show={show} />}
       {plan.data && <GoalCard plan={plan.data} second={empty} />}
       {!empty && <SyncLine />}
-      {(!empty || planned) && queryState([today], !!today.data)}
-      {today.data && (!empty || planned) && (
+      {!empty && queryState([today], !!today.data)}
+      {today.data && !empty && (
         <div className="tiles">
-          {planned && <TodaysSession plan={planned} />}
-          <Form />
-          {!empty && <Volume data={today.data} plan={planned} />}
-          {!empty && <Load data={today.data} />}
-          {!empty && !planned && <LastSession data={today.data} />}
+          <Volume data={today.data} plan={planned} />
+          <Load data={today.data} />
+          {!planned && <LastSession data={today.data} />}
         </div>
       )}
+      {open && <EntrySheet key={open} name={open} onClose={() => show(null)} />}
     </>
-  );
-}
-
-/** What the plan has for today; on a day of rest, what comes next. */
-function TodaysSession({ plan }: { plan: Plan }) {
-  const t = useT();
-  const f = useFormat();
-  const w = t.plan.today;
-  const sessions = plan.week!.sessions.filter((session) => session.state !== 'skipped');
-  const here = sessions.filter((session) => session.day === plan.today);
-  const now = here.find((session) => session.state !== 'done') ?? here[0];
-  const others = here.filter((session) => session !== now && session.state !== 'done').length;
-  const next = sessions.find((session) => session.day > plan.today);
-  const icon = <CalendarIcon />;
-  if (!now) {
-    return (
-      <Tile order={0} className="broad" title={w.title} icon={icon} to="/plan" opens={w.toPlan}>
-        <div>
-          <p className="txt">{w.rest}</p>
-          {next && <p className="sub">{w.restHint(f.long(next.day).split(/[, ]/)[0], sessionName(next, t))}</p>}
-        </div>
-      </Tile>
-    );
-  }
-  const name = sessionSport(now, t);
-  return (
-    <Tile order={0} className="broad" title={w.title} icon={icon} to={`/plan/sessions/${now.id}`} opens={w.opens(name)}>
-      <div>
-        <p className="txt">{name}</p>
-        <p className="sub">{[sessionKind(now, t), others > 0 && w.more(others), now.state !== 'done' && here.some((session) => session.state === 'done') && w.partly].filter(Boolean).join(' · ')}</p>
-      </div>
-      <div className="with-sport">
-        <SportMark group={now.group} />
-        <p className="fig second"><b>{hours((now.activity?.seconds ?? now.minutes * 60))}</b> <small>{t.today.hoursUnit}</small></p>
-        {now.state === 'done' && <span className="badge ok"><CheckIcon />{w.done}</span>}
-      </div>
-    </Tile>
-  );
-}
-
-/** How ready the person is; as long as nobody knows, the question. */
-function Form() {
-  const t = useT();
-  const w = t.recovery.tile;
-  const readiness = useRecovery().data?.readiness;
-  return (
-    <Tile order={1} className="broad" title={w.title} icon={<HeartIcon />} to="/recovery" opens={w.opens}>
-      {readiness && (
-        <div>
-          <p className="txt">{readiness.level ? t.recovery.short[readiness.level] : w.ask}</p>
-          <p className="sub">{readiness.level ? t.recovery.basedOn(readiness.based_on.map((what) => t.recovery.bases[what])) : w.askHint}</p>
-        </div>
-      )}
-    </Tile>
   );
 }
 
@@ -111,7 +59,7 @@ function Volume({ data, plan }: { data: Today; plan: Plan | null }) {
   const t = useT();
   const f = useFormat();
   return (
-    <Tile order={2} className="broad" title={t.today.volume} icon={<ChartIcon />} to="/history" opens={t.today.toHistory(t.today.volume)}>
+    <Tile order={0} className="broad" title={t.today.volume} icon={<ChartIcon />} to="/history" opens={t.today.toHistory(t.today.volume)}>
       <div className="headline">
         <p className="fig"><b>{hours(data.seconds)}</b> <small>{t.today.hoursUnit}</small></p>
         <p className="sub">{plan ? t.plan.today.planned(hours(plan.week!.minutes_planned * 60)) : data.seconds > 0 ? t.today.volumeReading : t.today.volumeNone}</p>
@@ -138,7 +86,7 @@ function Load({ data }: { data: Today }) {
   const now = data.weeks[data.weeks.length - 1];
   const known = data.weeks.some((week) => week.load !== null);
   return (
-    <Tile order={3} className="broad" title={t.today.load} icon={<PulseIcon />} to="/history?span=12w" opens={t.today.toHistory(t.today.load)}>
+    <Tile order={1} className="broad" title={t.today.load} icon={<PulseIcon />} to="/history?span=12w" opens={t.today.toHistory(t.today.load)}>
       {known ? (
         <>
           <div>
@@ -168,7 +116,7 @@ function LastSession({ data }: { data: Today }) {
   const f = useFormat();
   const { last } = data;
   return (
-    <Tile order={4} className="broad" title={t.today.last} icon={<ClockIcon />} to={last ? `/activities/${last.id}` : undefined} opens={last ? t.today.toActivity(kindName(last, t)) : undefined}>
+    <Tile order={2} className="broad" title={t.today.last} icon={<ClockIcon />} to={last ? `/activities/${last.id}` : undefined} opens={last ? t.today.toActivity(kindName(last, t)) : undefined}>
       {last ? (
         <>
           <div>

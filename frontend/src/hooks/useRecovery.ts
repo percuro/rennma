@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
 import type { Dna, DnaSpan, Recovery } from '../lib/types';
+import { BALANCE_KEY } from './useBalance';
 import { TRAINING_KEY } from './useTraining';
 
 export const RECOVERY_KEY = [...TRAINING_KEY, 'recovery'] as const;
@@ -20,6 +21,10 @@ export function useFeeling() {
   return useMutation({
     mutationFn: (feeling: number | null) =>
       apiFetch<Recovery>('/v1/recovery/feeling', { method: 'PUT', body: JSON.stringify({ feeling }) }),
-    onSuccess: (recovery) => queryClient.setQueryData(RECOVERY_KEY, recovery),
+    onSuccess: (recovery) => {
+      queryClient.setQueryData(RECOVERY_KEY, recovery);
+      // The balance on the overview rests on the same answer
+      return queryClient.invalidateQueries({ queryKey: BALANCE_KEY });
+    },
   });
 }

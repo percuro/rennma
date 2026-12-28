@@ -1,4 +1,4 @@
-import type { Activity, ActivityRow, Bucket, Dna, Garmin, History, Plan, PlannedSession, PlanSetup, Recovery, Review, Rung, SeasonWeek, SessionDetail, Today } from '../lib/types';
+import type { Activity, ActivityRow, Balance, Bucket, Challenges, Dna, Garmin, Health, HealthEntry, History, Plan, PlannedSession, PlanSetup, Recovery, Review, Rung, SeasonWeek, SessionAdvice, SessionDetail, Today } from '../lib/types';
 
 /** Invented training of one week in December 2026; the 20th is a Sunday. */
 
@@ -13,7 +13,7 @@ export const NOT_CONNECTED: Garmin = {
 };
 
 export const RUN: ActivityRow = {
-  id: 7, type_key: 'running', group: 'run', started_local: '2026-12-17T17:42:00', seconds: 2400, meters: 7100,
+  id: 7, type_key: 'running', group: 'run', started_local: '2026-12-17T17:42:00', seconds: 2400, meters: 7100, exertion: null,
 };
 
 export const RUN_DETAIL: Activity = {
@@ -22,7 +22,7 @@ export const RUN_DETAIL: Activity = {
 };
 
 export const OLD_RIDE: Activity = {
-  id: 9, type_key: 'cycling', group: 'bike', started_local: '2019-06-02T09:05:00', seconds: 5400, meters: 41000,
+  id: 9, type_key: 'cycling', group: 'bike', started_local: '2019-06-02T09:05:00', seconds: 5400, meters: 41000, exertion: null,
   moving_seconds: 5000, climb_meters: null, heart_rate: null, max_heart_rate: null, zones: null,
   load: null, power: null, normalized_power: null, sets: null, reps: null,
 };
@@ -72,7 +72,7 @@ export const HISTORY: History = {
 
 const session = (id: number, day: string, values: Partial<PlannedSession>): PlannedSession => ({
   id, day, modality: 'run', group: 'run', kind: 'easy', name: null, minutes: 45, reps: 0, rep_minutes: 0,
-  indoor: false, tags: [], state: 'planned', moved: false, activity: null, ...values,
+  indoor: false, tags: [], state: 'planned', moved: false, activity: null, adaptation: null, ...values,
 });
 
 export const THRESHOLD = session(12, '2026-12-20', { kind: 'threshold', minutes: 50, reps: 2, rep_minutes: 11 });
@@ -126,12 +126,79 @@ export const DETAIL: SessionDetail = {
 export const RECOVERY: Recovery = {
   today: '2026-12-20',
   readiness: { level: 'easy', feeling: 2, based_on: ['feeling', 'hrv'] },
-  suggestion: { action: 'easier', session: THRESHOLD, minutes: 40, notes: ['feeling_low'] },
+  suggestion: { action: 'easier', session: THRESHOLD, minutes: 40, modality: 'run', notes: ['feeling_low'] },
   hrv: { week_mean: 57.6, low: 52.2, high: 63.8, nights: 27, needed: 14, learning: false },
   days: TODAY.days.map(({ start }, index) => ({
     day: start, sleep_seconds: 25200 + index * 300, sleep_score: 80, hrv: 55 + index, resting_heart_rate: 50 - (index % 3),
     battery_low: 21, battery_high: 88, battery_last: 64,
   })),
+};
+
+const READINESS_RULE = { rule: 'readiness', text: 'Der eigene Eindruck geht vor.', evidence: 'gut belegt', sources: [{ cite: 'Muster 2016', doi: '10.1000/2' }] };
+
+/** A hard session on a morning that feels bad */
+export const ADVICE: SessionAdvice = {
+  session: THRESHOLD, action: 'easier', minutes: 40, modality: 'run', notes: ['feeling_low'],
+  options: ['easier', 'move', 'keep'], move_to: '2026-12-19', why: [READINESS_RULE],
+};
+
+/** The morning with a plan: said how it feels, the night is there, one session to decide about */
+export const BALANCE: Balance = {
+  today: '2026-12-20', part: 'morning', ask: null,
+  health: { ill: null, ill_days: 0, easy_until: null, sports: [], body_parts: [], running: [], see_doctor: false, cycle: false },
+  morning: {
+    asks_feeling: false, feeling: 2, waiting: false,
+    night: {
+      sleep_seconds: 20400, sleep_score: 61, usual_sleep: 27000, sleep_short: true, hrv: 48, hrv_week: 57.6, hrv_low: 52.2, hrv_high: 63.8,
+      resting_heart_rate: 53, usual_heart_rate: 48.4, heart_rate_high: true, battery: 58, cycle: null,
+    },
+    readiness: { level: 'easy', feeling: 2, based_on: ['feeling'] },
+    has_plan: true, sessions: [ADVICE], later: [], advice: null, why: [READINESS_RULE],
+  },
+  evening: null,
+  challenge: {
+    offers: [
+      { key: 'steps', text: '8.500 Schritte', topic: 'everyday', measure: 'steps', target: 8500, value: 2100, done: null },
+      { key: 'breathe', text: 'Zehn Minuten ruhig atmen', topic: 'recovery', measure: null, target: null, value: null, done: false },
+      { key: 'drink', text: 'Zu jeder Mahlzeit ein Glas Wasser', topic: 'habit', measure: null, target: null, value: null, done: false },
+    ],
+    chosen: null, declined: false, yesterday: null,
+  },
+};
+
+/** The same day in the evening, with the session done */
+export const EVENING: Balance = {
+  ...BALANCE, part: 'evening',
+  morning: { ...BALANCE.morning, sessions: [] },
+  evening: {
+    activities: [{ ...RUN, started_local: '2026-12-20T17:42:00' }], minutes_done: 40, minutes_planned: 50,
+    steps: { value: 9120, usual: 7800.4 }, floors: { value: 6, usual: null }, stress: { value: null, usual: 31 },
+    battery_last: 24, battery_charged: 41, battery_drained: 62, tomorrow_planned: true,
+    tomorrow: [session(13, '2026-12-21', { modality: 'bike', group: 'bike', minutes: 60 })],
+    bedtime: { at: '22:30', wake: '06:15', sleep_minutes: 465 }, late: false, why: [],
+  },
+};
+
+export const INJURY: HealthEntry = {
+  id: 4, kind: 'injury', start: '2026-12-16', well_on: null, end: null, running: true, days: 5, severity: null, body_part: 'knee',
+  sports: [{ modality: 'run', level: 'no' }, { modality: 'bike', level: 'easy' }],
+};
+export const ILLNESS: HealthEntry = {
+  id: 3, kind: 'illness', start: '2026-12-19', well_on: null, end: null, running: true, days: 2, severity: 'severe', body_part: null, sports: [],
+};
+export const PERIOD: HealthEntry = {
+  id: 2, kind: 'period', start: '2026-11-28', well_on: null, end: '2026-12-02', running: false, days: 5, severity: null, body_part: null, sports: [],
+};
+
+export const HEALTH: Health = { cycle: false, entries: [], sports: ['run', 'bike', 'strength'], unreadable: 0 };
+
+export const CHALLENGES: Challenges = {
+  ready: [
+    { key: 'steps', text: 'Etwas mehr Schritte als sonst', topic: 'everyday', measured: true, on: true },
+    { key: 'breathe', text: 'Zehn Minuten ruhig atmen', topic: 'recovery', measured: false, on: true },
+    { key: 'drink', text: 'Zu jeder Mahlzeit ein Glas Wasser', topic: 'habit', measured: false, on: false },
+  ],
+  own: [{ id: 1, text: 'Treppe statt Lift', topic: 'everyday' }],
 };
 
 /** Weeks without a race: the third of eight, with a race on the way */

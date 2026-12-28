@@ -172,6 +172,32 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 .suggestion { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-m); background: var(--wash-1); }
 .tile .spark, .tile .level { margin-top: auto; }
 
+/* ---------- The balance of the day ---------- */
+.balance p { margin: 0; }
+.balance .grade, .grade.ten { margin-block: var(--space-2) var(--space-1); }
+/* Eleven numbers: two rows on a phone, each wide enough for a finger */
+.grade.ten { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.balance .stats.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.balance .stat .none { font-size: var(--text-sm); font-weight: 400; color: var(--muted); }
+.balance .stat .sub { margin: 0; }
+.balance h3 { margin: 0; font-size: var(--text-md); }
+.balance .link-button { padding-block: var(--space-2); }
+.ask { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-m); background: var(--wash-2); }
+.suggestion .with-sport, .tomorrow .with-sport { display: flex; align-items: center; gap: var(--space-3); }
+.what { flex: 1; min-width: 0; }
+.what > a { color: inherit; font-weight: 600; }
+.what > .small { display: block; }
+.later, .tomorrow, .health-now, .condition { display: grid; gap: var(--space-2); }
+.health-now { padding-top: var(--space-3); border-top: 1px solid var(--hair); }
+.adapted { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
+.group .level { display: block; margin-top: var(--space-2); }
+.limits { display: grid; gap: var(--space-2); }
+.limit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem); align-items: center; gap: var(--space-3); }
+@media (min-width: 37.5rem) {
+  .grade.ten { grid-template-columns: repeat(11, minmax(0, 1fr)); }
+  .balance .stats.compact { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 /* ---------- The training DNA ---------- */
 /* Two strands, a rung for every day. The drawing gives the length, the weeks beside it share it */
 .dna { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-4); }

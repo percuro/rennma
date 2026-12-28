@@ -161,6 +161,8 @@ export interface ActivityRow {
   started_local: string;
   seconds: number;
   meters: number | null;
+  /** How hard it felt, 0 to 10; null = not said */
+  exertion: number | null;
 }
 
 /** null = Garmin has no value for it */
@@ -368,6 +370,18 @@ export interface PlannedSession {
   state: 'planned' | 'done' | 'skipped' | 'missed';
   moved: boolean;
   activity: ActivityRow | null;
+  /** What the person made of it after the balance of the day */
+  adaptation: Adaptation | null;
+}
+
+/** What a session was before; can_undo: it can still be taken back */
+export interface Adaptation {
+  action: 'easier' | 'moved' | 'replaced' | 'skipped' | 'kept';
+  modality: Modality;
+  kind: SessionKind;
+  minutes: number;
+  day: string;
+  can_undo: boolean;
 }
 
 export interface SeasonWeek {
@@ -436,6 +450,8 @@ export interface SessionDetail extends PlannedSession {
 }
 
 export type Level = 'good' | 'easy' | 'rest';
+/** What the readiness of a day rests on */
+export type Basis = 'illness' | 'feeling' | 'hrv' | 'night';
 
 /** What the watch measured on a day; null = Garmin has no value for it */
 export interface DayValues {
@@ -452,8 +468,8 @@ export interface DayValues {
 export interface Recovery {
   today: string;
   /** level: null = nothing to go by yet */
-  readiness: { level: Level | null; feeling: number | null; based_on: ('feeling' | 'hrv')[] };
-  suggestion: { action: 'keep' | 'easier' | 'rest'; session: PlannedSession; minutes: number | null; notes: string[] } | null;
+  readiness: { level: Level | null; feeling: number | null; based_on: Basis[] };
+  suggestion: { action: 'keep' | 'easier' | 'replace' | 'rest'; session: PlannedSession; minutes: number | null; modality: Modality | null; notes: string[] } | null;
   /** low, high: the person's own normal range, null while there are fewer than `needed` nights */
   hrv: { week_mean: number | null; low: number | null; high: number | null; nights: number; needed: number; learning: boolean };
   /** Seven days, today last */
@@ -523,4 +539,198 @@ export interface Workout {
   /** 0 to 4; null without a heart rate */
   intensity: number | null;
   load: number | null;
+}
+
+export type SessionAction = 'easier' | 'move' | 'replace' | 'skip' | 'keep';
+
+/** A planned session, what the rules suggest for it, and what can be tapped */
+export interface SessionAdvice {
+  session: PlannedSession;
+  action: 'keep' | 'easier' | 'replace' | 'rest';
+  /** easier, replace: how long the easy one is, and in which sport */
+  minutes: number | null;
+  modality: Modality | null;
+  notes: string[];
+  /** Empty: nothing to decide */
+  options: SessionAction[];
+  /** move: the day it would change places with */
+  move_to: string | null;
+  why: Rule[];
+}
+
+/** null = Garmin has no value, or there are too few nights to say what is usual */
+export interface Night {
+  sleep_seconds: number | null;
+  sleep_score: number | null;
+  usual_sleep: number | null;
+  sleep_short: boolean;
+  hrv: number | null;
+  hrv_week: number | null;
+  hrv_low: number | null;
+  hrv_high: number | null;
+  resting_heart_rate: number | null;
+  usual_heart_rate: number | null;
+  heart_rate_high: boolean;
+  battery: number | null;
+  /** by_half: compared with nights of the same half of the cycle. doubtful: it may come from the cycle */
+  cycle: 'by_half' | 'doubtful' | null;
+}
+
+/** How intense today may be, for a day without a plan */
+export interface Advice {
+  level: 'rest' | 'easy' | 'steady' | 'hard';
+  minutes_from: number | null;
+  minutes_to: number | null;
+  modality: Modality | null;
+  group: SportGroup | null;
+  heart_rate_from: number | null;
+  heart_rate_to: number | null;
+  effort_from: number | null;
+  effort_to: number | null;
+  /** Filled only if an injury leaves some of them out */
+  sports: Modality[];
+  notes: string[];
+  why: Rule[];
+}
+
+export interface Morning {
+  /** The own impression comes first: until it is given or skipped, the night stays closed */
+  asks_feeling: boolean;
+  feeling: number | null;
+  /** Garmin does not have the night yet */
+  waiting: boolean;
+  night: Night | null;
+  readiness: Recovery['readiness'];
+  has_plan: boolean;
+  sessions: SessionAdvice[];
+  /** Later sessions of this week that an injury concerns */
+  later: SessionAdvice[];
+  /** Only without a plan for this week */
+  advice: Advice | null;
+  why: Rule[];
+}
+
+/** Against the person's own mean of the last four weeks */
+export interface Amount {
+  value: number | null;
+  usual: number | null;
+}
+
+export interface Evening {
+  activities: ActivityRow[];
+  minutes_done: number;
+  /** null without a plan */
+  minutes_planned: number | null;
+  steps: Amount;
+  floors: Amount;
+  stress: Amount;
+  battery_last: number | null;
+  battery_charged: number | null;
+  battery_drained: number | null;
+  /** There is a plan for tomorrow; without sessions it is a day off */
+  tomorrow_planned: boolean;
+  tomorrow: PlannedSession[];
+  /** Clock times, "22:30" */
+  bedtime: { at: string; wake: string; sleep_minutes: number } | null;
+  /** Training ended less than four hours before the usual time to fall asleep */
+  late: boolean;
+  why: Rule[];
+}
+
+/** The one question that is put now */
+export interface Ask {
+  kind: 'still_ill' | 'injury_changed' | 'pain' | 'block_sport' | 'replan' | 'exertion';
+  entry_id: number | null;
+  modality: Modality | null;
+  activity: ActivityRow | null;
+}
+
+export type Severity = 'mild' | 'severe';
+export type BodyPart =
+  | 'foot' | 'ankle' | 'achilles' | 'lower_leg' | 'knee' | 'thigh' | 'hip' | 'back' | 'neck' | 'shoulder' | 'arm' | 'hand' | 'other';
+/** What an injury allows in a sport */
+export type SportLimit = 'no' | 'easy' | 'free';
+
+/** An illness, an injury or a period, as the person entered it */
+export interface HealthEntry {
+  id: number;
+  kind: 'illness' | 'injury' | 'period';
+  start: string;
+  /** The first day without it; null = it still runs */
+  well_on: string | null;
+  /** Of a period: its last day, if it was entered */
+  end: string | null;
+  running: boolean;
+  days: number;
+  severity: Severity | null;
+  body_part: BodyPart | null;
+  sports: { modality: Modality; level: SportLimit }[];
+}
+
+export type EntryWrite =
+  | { kind: 'illness'; start: string; well_on: string | null; severity: Severity }
+  | { kind: 'injury'; start: string; well_on: string | null; body_part: BodyPart | null; sports: { modality: Modality; level: SportLimit }[] }
+  | { kind: 'period'; start: string; end: string | null };
+
+export interface Health {
+  /** Periods are entered and used */
+  cycle: boolean;
+  /** What runs first, then the latest */
+  entries: HealthEntry[];
+  /** What an injury can be entered for */
+  sports: Modality[];
+  /** Entries this server cannot read any more */
+  unreadable: number;
+}
+
+/** What holds today; empty for somebody who is well */
+export interface HealthNow {
+  ill: Severity | null;
+  ill_days: number;
+  /** After an illness: the last easy day */
+  easy_until: string | null;
+  sports: { modality: Modality; level: 'no' | 'easy'; returning: boolean; short: boolean; until: string | null }[];
+  body_parts: BodyPart[];
+  running: HealthEntry[];
+  /** It has gone on for long: time for a doctor */
+  see_doctor: boolean;
+  cycle: boolean;
+}
+
+export type Topic = 'everyday' | 'recovery' | 'habit';
+
+export interface Challenge {
+  key: string;
+  text: string;
+  topic: Topic;
+  /** What Garmin checks; null = ticked by hand */
+  measure: 'steps' | 'floors' | 'sleep' | null;
+  target: number | null;
+  value: number | null;
+  /** null = not to be said yet */
+  done: boolean | null;
+}
+
+export interface Balance {
+  today: string;
+  part: 'morning' | 'evening';
+  ask: Ask | null;
+  health: HealthNow;
+  morning: Morning;
+  /** From the evening on */
+  evening: Evening | null;
+  challenge: {
+    /** Until something is chosen: up to three */
+    offers: Challenge[];
+    chosen: Challenge | null;
+    /** "None today" was the answer */
+    declined: boolean;
+    /** Of yesterday, if last night decided about it */
+    yesterday: Challenge | null;
+  };
+}
+
+export interface Challenges {
+  ready: { key: string; text: string; topic: Topic; measured: boolean; on: boolean }[];
+  own: { id: number; text: string; topic: Topic }[];
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../lib/api';
 import type { Focus, Plan, PlanSetup, Review, SessionDetail } from '../lib/types';
 import { useI18n } from '../i18n';
+import { BALANCE_KEY } from './useBalance';
 import { TRAINING_KEY } from './useTraining';
 
 // Below the key of the training: a sync can tick off a session
@@ -70,7 +71,10 @@ export function useChangeSetup() {
       }
     },
     // Also after a failure: what came before it is saved
-    onSettled: () => queryClient.invalidateQueries({ queryKey: PLAN_KEY }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: BALANCE_KEY });
+      return queryClient.invalidateQueries({ queryKey: PLAN_KEY });
+    },
   });
 }
 
@@ -92,6 +96,7 @@ export function useChangeSession(id: number) {
       apiFetch<SessionDetail>(`/v1/plan/sessions/${id}?lang=${lang}`, { method: 'PATCH', body: JSON.stringify(change) }),
     onSuccess: (session) => {
       queryClient.setQueryData([...PLAN_KEY, 'session', id, lang], session);
+      void queryClient.invalidateQueries({ queryKey: BALANCE_KEY });
       return queryClient.invalidateQueries({ queryKey: PLAN_KEY });
     },
   });
@@ -101,6 +106,9 @@ export function useMakeWeek() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (start: string) => apiFetch<Plan>('/v1/plan/weeks', { method: 'POST', body: JSON.stringify({ start }) }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: PLAN_KEY }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: BALANCE_KEY });
+      return queryClient.invalidateQueries({ queryKey: PLAN_KEY });
+    },
   });
 }

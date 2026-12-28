@@ -66,6 +66,7 @@ export function weekNotes(notes: string[], t: Messages): string[] {
       case 'specific_unavailable': return n.unavailable(sport);
       case 'dropped': return n.dropped(sport);
       case 'min_not_met': return n.minNotMet(sport);
+      case 'sport_blocked': return n.blocked(sport);
       case 'side_race_before': return n.raceBefore;
       case 'side_race_after': return n.raceAfter;
       default: return null;

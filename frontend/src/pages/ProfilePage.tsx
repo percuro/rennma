@@ -2,9 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { APP_NAME } from '../app/brand';
 import { AppearanceChoice } from '../components/AppearanceChoice';
+import { EntrySheet } from '../components/EntryForm';
 import { useFeedback } from '../components/feedback-context';
 import {
-  AlertIcon, ContrastIcon, DevicesIcon, DownloadIcon, GlobeIcon, KeyIcon, LinkIcon, LockIcon, LogoutIcon, MailIcon, ShieldIcon, SlidersIcon,
+  AlertIcon, ChecklistIcon, ContrastIcon, DevicesIcon, DownloadIcon, GlobeIcon, HeartIcon, KeyIcon, LinkIcon, LockIcon, LogoutIcon, MailIcon,
+  RepeatIcon, ShieldIcon, SlidersIcon,
   TrashIcon, UserIcon, WatchIcon,
 } from '../components/Icons';
 import { LegalLinks } from '../components/LegalLinks';
@@ -13,9 +15,11 @@ import { SettingGroup, SettingRow } from '../components/SettingRow';
 import { Sheet } from '../components/Sheet';
 import { useApiKeys } from '../hooks/useApiKeys';
 import { useCallbackParams } from '../hooks/useCallbackParams';
+import { useChallenges } from '../hooks/useChallenges';
 import { useDevices } from '../hooks/useDevices';
 import { useFormat } from '../hooks/useFormat';
 import { useGarmin } from '../hooks/useGarmin';
+import { useHealth } from '../hooks/useHealth';
 import { useMeta } from '../hooks/useMeta';
 import { useOidcLabel } from '../hooks/useOidcLabel';
 import { useOpenSheet, useSheetAfterReturn } from '../hooks/useOpenSheet';
@@ -24,12 +28,15 @@ import { useSignedOut } from '../hooks/useSignedOut';
 import { useT } from '../i18n';
 import { apiFetch, apiUrl, errorText } from '../lib/api';
 import { storedAppearance } from '../lib/appearance';
+import { entryStatus } from '../lib/balance';
 import { callbackErrorText } from '../lib/oidc';
 import { ApiKeys } from './account/ApiKeys';
+import { ChallengeChoice } from './account/Challenges';
 import { DeleteAccount } from './account/DeleteAccount';
 import { Devices } from './account/Devices';
 import { EmailForm } from './account/Email';
 import { GarminDetails } from './account/Garmin';
+import { CycleSwitch, HealthEntries } from './account/HealthEntries';
 import { PasswordForm } from './account/Password';
 import { LanguageChoice, NameForm } from './account/Personal';
 import { ProviderLink } from './account/SignIn';
@@ -63,6 +70,7 @@ export function ProfilePage() {
       <div className="settings">
         <div>
           <Personal show={show} />
+          <WellBeing show={show} />
           <Connections show={show} />
         </div>
         <div>
@@ -72,7 +80,7 @@ export function ProfilePage() {
       </div>
       <p className="subtle version">{APP_NAME} {__APP_VERSION__}</p>
       <LegalLinks />
-      {open && <OpenSheet name={open} error={error} onClose={close} />}
+      {open && <OpenSheet name={open} error={error} show={show} onClose={close} />}
     </>
   );
 }
@@ -89,6 +97,22 @@ function Personal({ show }: GroupProps) {
       <SettingRow icon={<UserIcon />} title={p.name} value={me.display_name} onOpen={() => show('name')} />
       <SettingRow icon={<GlobeIcon />} title={p.language} value={me.locale ? p.languages[me.locale] : p.languageAuto} onOpen={() => show('language')} />
       <SettingRow icon={<ContrastIcon />} title={p.appearance} value={p.appearances[storedAppearance()]} onOpen={() => show('appearance')} />
+    </SettingGroup>
+  );
+}
+
+/** What the balance of the day goes by: what was entered, and what the challenges are drawn from. */
+function WellBeing({ show }: GroupProps) {
+  const t = useT();
+  const h = t.health;
+  const health = useHealth().data;
+  const challenges = useChallenges().data;
+  const running = health?.entries.filter((entry) => entry.running) ?? [];
+  return (
+    <SettingGroup title={h.group}>
+      <SettingRow icon={<HeartIcon />} title={h.title} value={health && (running.map((entry) => entryStatus(entry, t)).join(' · ') || h.nothing)} onOpen={() => show('health')} />
+      <SettingRow icon={<RepeatIcon />} title={h.cycle} value={health && h.cycleStates[health.cycle ? 'on' : 'off']} onOpen={() => show('cycle')} />
+      <SettingRow icon={<ChecklistIcon />} title={t.challenges.title} value={challenges && t.challenges.count(challenges.ready.filter((one) => one.on).length, challenges.own.length)} onOpen={() => show('challenges')} />
     </SettingGroup>
   );
 }
@@ -176,7 +200,7 @@ const hasEmail = (meta: ReturnType<typeof useMeta>['data'], me: Session) => !!(m
 const linkedAs = (me: Session) => me.oidc?.email ?? me.oidc?.preferred_username ?? null;
 
 /** The sheet of that name; nothing for a name that is unknown or not for this person. */
-function OpenSheet({ name, error, onClose }: { name: string; error: ReactNode; onClose: () => void }) {
+function OpenSheet({ name, error, show, onClose }: GroupProps & { name: string; error: ReactNode; onClose: () => void }) {
   const t = useT();
   const { profile: p, account: a, garmin: g } = t;
   const me = useSession();
@@ -193,6 +217,12 @@ function OpenSheet({ name, error, onClose }: { name: string; error: ReactNode; o
       return sheet(p.language, p.languageTitle, <LanguageChoice />);
     case 'appearance':
       return sheet(p.appearance, p.appearanceTitle, <AppearanceChoice label={p.appearance} options={p.appearances} />, { text: p.appearanceHint });
+    case 'health':
+      return sheet(t.health.title, t.health.entries, <HealthEntries show={show} />, { text: t.health.private });
+    case 'cycle':
+      return sheet(t.health.cycle, t.health.cycleTitle, <CycleSwitch show={show} />, { text: t.health.private });
+    case 'challenges':
+      return sheet(t.challenges.title, t.challenges.sheetTitle, <ChallengeChoice />, { text: t.challenges.text });
     case 'garmin': {
       const state = garmin.data?.state;
       const title = state === 'ok' ? g.connectedTitle : state === 'none' ? g.connectTitle : state ? g.renewTitle : g.title;
@@ -225,6 +255,7 @@ function OpenSheet({ name, error, onClose }: { name: string; error: ReactNode; o
     case 'delete':
       return sheet(a.deleteTitle, a.deleteQuestion, <DeleteAccount />, { text: a.deleteIntro });
     default:
-      return null;
+      // Entries of illness, injury and period: the same sheets as on "Today"
+      return <EntrySheet key={name} name={name} onClose={onClose} />;
   }
 }

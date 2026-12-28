@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, Navigate, useLocation, useParams } from 'react-router-dom';
 import type { Activity } from '../lib/types';
 import type { Format } from '../lib/format';
@@ -7,6 +7,7 @@ import { distance, duration, kindName, speed } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
 import { useActivity } from '../hooks/useTraining';
 import { useT, type Messages } from '../i18n';
+import { Exertion } from '../components/Exertion';
 import { ChevronLeftIcon } from '../components/Icons';
 import { queryState } from '../components/queryState';
 import { SportMark } from '../components/Sport';
@@ -49,6 +50,7 @@ function readings(activity: Activity, t: Messages, f: Format): [string, string][
     [a.normalizedPower, activity.normalized_power === null ? null : `${f.number(activity.normalized_power)} W`],
     [a.sets, activity.sets === null ? null : f.number(activity.sets)],
     [a.reps, activity.reps === null ? null : f.number(activity.reps)],
+    [t.balance.exertion.title, activity.exertion === null ? null : t.balance.exertion.of(activity.exertion)],
   ];
   return all.filter((entry): entry is [string, string] => entry[1] !== null);
 }
@@ -83,11 +85,26 @@ function Session({ activity }: { activity: Activity }) {
         ))}
       </dl>
       {lacking.length > 0 && <p className="subtle small">{t.activity.missing(lacking.join(', '))}</p>}
+      <Felt activity={activity} />
       <section className="card pane">
         <div className="pane-head"><h2>{t.activity.zones}</h2></div>
         {activity.zones ? <Zones zones={activity.zones} /> : <p className="foot">{t.activity.noZones}</p>}
       </section>
     </>
+  );
+}
+
+/** The own impression of a session: said once, changed whenever it was wrong. */
+function Felt({ activity }: { activity: Activity }) {
+  const e = useT().balance.exertion;
+  const change = useT().balance.change;
+  const [open, setOpen] = useState(false);
+  if (!open) return <p><button type="button" className="button small" onClick={() => setOpen(true)}>{activity.exertion === null ? e.rate : `${e.title}: ${change}`}</button></p>;
+  return (
+    <section className="card pane">
+      <Exertion id={activity.id} value={activity.exertion} onDone={() => setOpen(false)} />
+      <p className="subtle small">{e.hint}</p>
+    </section>
   );
 }
 

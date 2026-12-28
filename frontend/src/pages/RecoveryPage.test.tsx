@@ -15,9 +15,9 @@ describe('RecoveryPage', () => {
     const shown = text(page());
     expect(shown).toContain('Heute besser locker');
     expect(shown).toContain('Beruht auf deinem Eindruck und deiner HRV der letzten sieben Nächte.');
-    expect(shown).toContain('Statt der harten Einheit: 0:40 h locker. Geplant ist Laufen Schwelle');
-    expect(shown).toContain('Der Plan ändert sich nie von selbst');
-    expect(shown).toContain('stehen zur Orientierung da und gehen nicht ein');
+    expect(shown).toContain('Heute besser 0:40 h locker. Geplant ist Laufen Schwelle');
+    expect(shown).toContain('Der Plan ändert sich erst, wenn du es antippst.');
+    expect(shown).toContain('Body Battery steht nur zur Orientierung da.');
   });
 
   it('asks as long as nothing is known', () => {
