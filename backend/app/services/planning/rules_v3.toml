@@ -1,0 +1,1248 @@
+# Regelwerk der Trainingsplanung, Version 1.3.
+#
+# Jede Regel hat einen Text (so steht er unter „Warum diese Einheit?“), eine Evidenzstufe und Quellen.
+# Die Zahlen darunter sind die Stellschrauben; jeder Abschnitt nennt mit `rule` die Regel, zu der er gehört.
+# Was die Quellen sagen und wie weit sie gelesen sind: docs/trainingsplanung-quellen.md.
+# Eine Änderung an Zahlen oder Texten bekommt eine neue Version in einer neuen Datei; ein Plan merkt sich seine
+# Version. Die Fassungen 1.1 und 1.2 stehen unverändert in rules_v1.toml und rules_v2.toml.
+#
+# 1.3 (28.12.2026): Bilanz am Morgen und am Abend, Krankheit, Verletzung, Zyklus, Empfehlung ohne Plan und Challenge
+# (Regeln ab impression_first, Abschnitte ab [night]). An den Plänen selbst ändert sich nichts.
+
+version = "1.3"
+date = "2026-12-28"
+
+[evidence]
+meta_analysis = "Meta-Analyse"
+rct = "kontrollierte Studie"
+observational = "Beobachtung"
+review = "Übersichtsarbeit"
+derivation = "Ableitung aus den Quellen, selbst nicht geprüft"
+convention = "Konvention aus der Praxis, nicht belegt"
+
+# ---------------------------------------------------------------------------------------------------------
+# Regeln
+# ---------------------------------------------------------------------------------------------------------
+
+[rules.tid_mostly_low]
+text = "Der größte Teil der Ausdauerzeit ist locker. Wer mehr trainiert, trainiert vor allem mehr Lockeres."
+evidence = "observational"
+sources = ["seiler2010", "muniz2024", "sperlich2023", "haugen2022", "munoz2014"]
+
+[rules.tid_presets]
+text = "Zwei Verteilungen stehen zur Wahl: pyramidal (mehr mittlere als hohe Intensität) und polarisiert (mehr hohe als mittlere). Schwellenlastig ist keine davon. Die Anteile sind Voreinstellungen innerhalb der Spannen aus der Literatur."
+evidence = "derivation"
+sources = ["kenneally2018", "rosenblat2019", "stoggl2014", "oliveira2024", "knopp2024", "solli2017", "cejuela2022"]
+
+[rules.tid_phase_shift]
+text = "Im Aufbau pyramidal, in den letzten Wochen vor einem kürzeren Wettkampf polarisiert. Vor langen Wettkämpfen bleibt es pyramidal."
+evidence = "rct"
+sources = ["filipas2022", "casado2022", "cejuela2022", "sperlich2023"]
+
+[rules.phases_layout]
+text = "Die Saison gliedert sich vom Wettkampf rückwärts in Tapering, spezifischen Abschnitt, Aufbau und Grundlage. Die Längen sind Gewohnheit, kein Befund."
+evidence = "convention"
+sources = ["kiely2012", "molmen2019"]
+
+[rules.progression_weekly_ramp]
+text = "Der Umfang wächst höchstens um ein Zehntel je Woche. Belegt ist das nicht; es hält den Anstieg ruhig. Verletzungen hängen in den Daten am einzelnen Lauf, nicht an der Wochensumme."
+evidence = "convention"
+sources = ["buist2008", "nielsen2014", "frandsen2025"]
+
+[rules.progression_recovery_week]
+text = "Jede vierte Woche ist eine Entlastungswoche mit einem Viertel weniger Umfang. Für Ausdauersport fand sich dazu keine Studie; abschaltbar."
+evidence = "convention"
+sources = []
+
+[rules.progression_from_actual]
+text = "Verpasstes wird nicht nachgeholt. Die nächste Woche geht von dem aus, was zuletzt wirklich trainiert wurde. Absichtliches Überziehen vor dem Tapering bringt nichts, wenn es in Überlastung endet."
+evidence = "derivation"
+sources = ["aubry2014"]
+
+[rules.hard_days]
+text = "Höchstens zwei bis drei harte Tage je Woche und nie zwei hintereinander: harte Tage hart, lockere Tage locker."
+evidence = "observational"
+sources = ["seiler2010", "casado2022", "haugen2022", "vesterinen2016"]
+
+[rules.run_single_session_spike]
+text = "Kein Lauf ist mehr als ein Zehntel länger als der längste Lauf der letzten 30 Tage. In einer Kohorte von 5.205 Läufern war die Verletzungsrate darüber 1,5- bis 2,3-mal so hoch."
+evidence = "observational"
+sources = ["frandsen2025"]
+
+[rules.run_continuity]
+text = "Ist Laufen Teil des Ziels, bleiben auch im Winter mindestens zwei Läufe je Woche im Plan, damit der lange Lauf später ohne Sprung wachsen kann."
+evidence = "derivation"
+sources = ["frandsen2025", "talsnes2020"]
+
+[rules.taper_volume]
+text = "In den letzten ein bis zwei Wochen sinkt der Umfang schrittweise um 41 bis 60 %. Intensität und Zahl der Einheiten bleiben."
+evidence = "meta_analysis"
+sources = ["bosquet2007", "wang2023", "smyth2021"]
+
+[rules.transfer_classes]
+text = "Wie viel ein Trainingsmittel für eine Zieldisziplin zählt: spezifisch (dasselbe), nah (Rad und Laufen füreinander), allgemein (Langlaufen für Laufen und Rad) oder gar nicht (Schwimmen und alles andere)."
+evidence = "derivation"
+sources = ["tanaka1994", "millet2002", "millet2009", "menges2026", "talsnes2020"]
+
+[rules.transfer_caps]
+text = "Andere Sportarten ersetzen nur lockere Einheiten, nie harte samt ihrem Aufwärmen, und je näher der Wettkampf, desto weniger. Die Anteile folgen dem Muster aus dem Langlauf: in der Grundlage etwa die Hälfte spezifisch, vor dem Wettkampf 80 bis 90 %."
+evidence = "derivation"
+sources = ["solli2017", "sandbakk2017", "torvik2021", "talsnes2020"]
+
+[rules.transfer_swim_specific]
+text = "Schwimmen wird durch nichts ersetzt und ersetzt nichts: Es gibt kaum Übertragung in die eine oder andere Richtung."
+evidence = "observational"
+sources = ["tanaka1994", "millet2002"]
+
+[rules.transfer_specific_unavailable]
+text = "Steht die Sportart der Zieldisziplin in diesem Zeitraum nicht zur Verfügung, übernimmt die nächstliegende ihre Zeit ganz. Das hält die Ausdauer, nicht die Technik."
+evidence = "derivation"
+sources = ["tanaka1994", "talsnes2020"]
+
+[rules.triathlon_split]
+text = "Die Zeit verteilt sich nach Distanz auf Schwimmen, Rad und Laufen. Die Anteile sind eine Voreinstellung."
+evidence = "convention"
+sources = ["millet2002", "etxebarria2019"]
+
+[rules.triathlon_brick]
+text = "Im spezifischen Abschnitt folgt einmal je Woche ein kurzer Lauf direkt auf das Rad: Der Wechsel kostet Laufökonomie, und daran gewöhnt man sich."
+evidence = "review"
+sources = ["millet2000"]
+
+[rules.trail_downhill]
+text = "Bergab ist das Besondere am Trail. Wer es dosiert übt, verträgt es besser; im Aufbau und im spezifischen Abschnitt hat deshalb eine Einheit je Woche bewusst Bergab-Anteil."
+evidence = "review"
+sources = ["bontemps2020", "vernillo2017", "ehrstrom2018"]
+
+[rules.strength_sessions]
+text = "Krafttraining mit hohen Lasten verbessert Ökonomie und Leistung in Laufen, Rad, Langlauf und Schwimmen. Zwei Einheiten je Woche im Aufbau, eine vor dem Wettkampf."
+evidence = "meta_analysis"
+sources = ["berryman2018", "llanos2024a", "llanos2024b", "llanos2025", "ronnestad2014"]
+
+[rules.today_readiness]
+text = "Vor einer harten Einheit zählt zuerst der eigene Eindruck: Ist er schlecht, heißt der Vorschlag heute locker. Eine HRV der letzten Woche unter dem eigenen Bereich ändert nur dann etwas, wenn der Eindruck fehlt oder mittelmäßig ist."
+evidence = "rct"
+sources = ["nuuttila2022", "vesterinen2016", "manresa2021", "duking2021", "plews2013", "saw2016", "dial2025"]
+
+[rules.session_shape]
+text = "Dauer, Aufwärmen und die Länge der Intervalle sind übliche Werte, keine Befunde."
+evidence = "convention"
+sources = []
+
+[rules.rest_day]
+text = "Sind alle sieben Tage möglich, bleibt einer frei. Der Tag vor dem Wettkampf bleibt frei."
+evidence = "convention"
+sources = []
+
+[rules.target_ranges]
+text = "Zielwerte sind Spannen, keine Punkte. Feste Prozentsätze treffen die Schwellen Einzelner schlecht, und auch gemessene Schwellen streuen. Passt der Zielwert nicht zum Gefühl, zählt das Gefühl."
+evidence = "observational"
+sources = ["iannetta2020", "borszcz2018", "inglis2020", "mackey2021", "jones2019"]
+
+[rules.target_effort]
+text = "Der Eindruck auf der Skala von 0 bis 10: locker bis 4, Schwelle 5 bis 6, Intervalle ab 7. Bei Langläufern ergab das dieselbe Verteilung wie der Puls."
+evidence = "observational"
+sources = ["seiler2006", "stoggl2015"]
+
+[rules.target_heart_rate]
+text = "Locker heißt unter 90 % des Schwellenpulses, Schwelle 90 bis 100 %. Ohne Schwellenpuls gelten Garmins Zonen: 1 und 2 locker, 3 Schwelle, 4 und 5 Intervalle. Bei Intervallen bis fünf Minuten hinkt der Puls nach und ist nur ein Hinweis."
+evidence = "derivation"
+sources = ["tonnessen2014", "stoggl2015", "muniz2024"]
+
+[rules.target_pace]
+text = "Lauftempo aus dem Schwellentempo: locker bis 82 %, Schwelle 92 bis 100 %, Intervalle darüber. Nur mit einer Schwelle aus dem letzten halben Jahr."
+evidence = "derivation"
+sources = ["muniz2024", "smyth2020", "jones2019"]
+
+[rules.target_power]
+text = "Watt aus der FTP, nur wo gemessen wird: locker bis 75 %, Schwelle 85 bis 95 %, Intervalle 105 bis 120 %. Die Schwelle endet unter 100 %, weil die FTP im Mittel über der Leistung liegt, die sich wirklich im Gleichgewicht halten lässt."
+evidence = "derivation"
+sources = ["inglis2020", "borszcz2018", "mackey2021"]
+
+[rules.target_swim]
+text = "Schwimmtempo aus der kritischen Schwimmgeschwindigkeit: Schwelle 90 bis 96 %, weil sie über dem wirklichen Gleichgewicht liegt. Ohne sie zählt nur der Eindruck; Puls gibt es im Wasser keinen."
+evidence = "derivation"
+sources = ["dekerle2005", "wakayoshi1992"]
+
+[rules.target_terrain]
+text = "Trail und Langlauf bekommen kein Tempo: Es hängt dort am Gelände und am Schnee. Es gelten Puls und Eindruck. Garmin liefert nur einen Satz Pulszonen für alle Sportarten; auf dem Rad liegt der Puls meist niedriger als beim Laufen."
+evidence = "derivation"
+sources = ["millet2009"]
+
+[rules.block_length]
+text = "Ohne Rennen plant die App einen Abschnitt von 4, 8, 12 oder 16 Wochen. In den Studien zeigen sich Wirkungen nach 4 bis 12 Wochen; die letzte Woche ist leichter, damit sie ankommen."
+evidence = "derivation"
+sources = ["wen2019", "bacon2013", "sylta2016"]
+
+[rules.block_lead_in]
+text = "Schwelle und VO2max stehen höchstens acht Wochen im Mittelpunkt, so lange dauern die Studien dazu. Was davor an Zeit bleibt, ist Grundlage."
+evidence = "derivation"
+sources = ["helgerud2007", "seiler2013", "neal2013"]
+
+[rules.block_renewal]
+text = "Bis auf weiteres heißt: Alle zwölf Wochen beginnt ein neuer Abschnitt, ausgehend von dem, was du zuletzt wirklich trainiert hast. Der Wechsel der Schwerpunkte ist Gewohnheit; in einer Studie mit 63 Radfahrenden machte die Reihenfolge keinen Unterschied."
+evidence = "convention"
+sources = ["sylta2016"]
+
+[rules.focus_base]
+text = "Grundlage: viel Lockeres, dazu wenig Mittleres und Hartes, und der Umfang wächst langsam. Freizeitsportliche profitieren in einer Meta-Analyse eher von dieser pyramidalen Verteilung, Leistungssportliche eher von der polarisierten. Einen reinen Grundlagenblock über Wochen hat keine der Studien geprüft."
+evidence = "derivation"
+sources = ["rosenblat2025", "seiler2010"]
+
+[rules.focus_threshold]
+text = "Schwelle: zwei Einheiten je Woche im mittleren Bereich, der Umfang bleibt. Wer wenig trainiert ist, hebt die Schwelle damit gut; bei gut Trainierten war Polarisiertes in einer kleinen Studie überlegen."
+evidence = "derivation"
+sources = ["londeree1997", "neal2013", "seiler2013"]
+
+[rules.focus_vo2max]
+text = "VO2max: zwei, bei viel Umfang drei Einheiten je Woche mit Intervallen von drei bis fünf Minuten, sonst locker. Lange Intervalle mit mindestens 15 Minuten Belastung heben die maximale Sauerstoffaufnahme am meisten."
+evidence = "meta_analysis"
+sources = ["bacon2013", "wen2019", "helgerud2007", "seiler2013"]
+
+[rules.focus_maintain]
+text = "Form halten: ein Drittel weniger Zeit, aber die harten Einheiten bleiben hart. So hielt sich die maximale Sauerstoffaufnahme in Studien bis zu 15 Wochen; mit weniger Intensität ging sie zurück. Die lange Ausdauer lässt trotzdem etwas nach."
+evidence = "review"
+sources = ["spiering2021", "hickson1981", "hickson1982", "hickson1985", "madsen1993"]
+
+[rules.focus_return]
+text = "Wiedereinstieg: zwei Wochen nur locker mit etwa 60 % des gewohnten Umfangs, dann eine mittlere Einheit je Woche, bis der alte Umfang erreicht ist. Nach zwei bis drei Wochen Pause fehlen 4 bis 7 % der maximalen Sauerstoffaufnahme, nach acht Wochen etwa 16 %. Wie man am besten zurückkommt, hat niemand geprüft."
+evidence = "derivation"
+sources = ["coyle1984", "houmard1992", "zheng2022"]
+
+[rules.focus_suggestion]
+text = "Der Vorschlag folgt festen Regeln: nach Rennen oder Pause der Wiedereinstieg, nach viel Hartem Grundlage, nach Wochen mit fast nur Lockerem VO2max, sonst abwechselnd. Er ist eine Meinung aus deinen letzten Wochen, kein Befund."
+evidence = "convention"
+sources = ["sylta2016"]
+
+[rules.side_race_taper]
+text = "Vor einem Nebenrennen werden wenige Tage leichter: kürzer und nichts Hartes. Untersucht sind sieben Tage mit deutlich weniger Umfang; kürzere, wie hier vor kurzen Rennen, sind davon abgeleitet. Der Aufbau läuft weiter."
+evidence = "derivation"
+sources = ["shepley1992", "houmard1994", "spilsbury2021", "bosquet2007"]
+
+[rules.side_race_load]
+text = "Das Rennen zählt als harte Einheit und mit seiner ganzen Dauer zur Woche; dafür fällt eine andere harte Einheit weg. Wie hart welche Strecke ist, ist geschätzt."
+evidence = "convention"
+sources = []
+
+[rules.side_race_recovery]
+text = "Nach einem Nebenrennen kommen lockere, kürzere Tage: zwei nach 5 km, fünf nach einem Halbmarathon, vierzehn nach einem Marathon. Nach hügeligen 20 km waren Läuferinnen und Läufer nach vier Tagen noch nicht ganz erholt, nach einem Marathon nach sieben. Für Rad, Schwimmen und Langlauf sind die Tage geschätzt."
+evidence = "derivation"
+sources = ["macchi2021", "sherman1984", "petersen2007", "stanley2013"]
+
+[rules.impression_first]
+text = "Erst kommt deine Einschätzung, dann stehen die Werte der Nacht da. Das eigene Befinden bildet Belastung besser ab als Messwerte, und eine Zahl zur Nacht färbt, wie man sich danach fühlt. Gezeigt ist das an Menschen mit Schlafstörung."
+evidence = "derivation"
+sources = ["saw2016", "gavriloff2018"]
+
+[rules.night_short]
+text = "Eine kurze Nacht und ein erhöhter Ruhepuls machen eine harte Einheit nur zusammen leichter, und nur, wenn deine Einschätzung fehlt oder mittelmäßig ist. Nach höchstens sechs Stunden Schlaf war die Leistung im Schnitt um gut sieben Prozent geringer, am Morgen kaum. Beim Ruhepuls allein ist der Zusammenhang schwach."
+evidence = "derivation"
+sources = ["craven2022", "nuuttila2024"]
+
+[rules.shown_only]
+text = "Body Battery und Stress stehen da, entscheiden aber nichts. In einer Studie mit 781 Studierenden passte der Stresswert von Garmin bei den meisten nicht zum eigenen Empfinden."
+evidence = "derivation"
+sources = ["siepe2025"]
+
+[rules.exertion_counts]
+text = "Was du mit 7 von 10 oder mehr bewertest, zählt als harter Tag, auch wenn der Puls es nicht zeigt, etwa bei Kraft. Die Skala ist gut geprüft, die Grenze bei 7 ist unsere."
+evidence = "derivation"
+sources = ["haddad2017"]
+
+[rules.illness_rest]
+text = "Bei Fieber, Husten in der Brust, Gliederschmerzen oder Magen-Darm ist Pause. Bei Schnupfen oder Halsweh höchstens kurz und locker: Bei einem Schnupfenvirus verlängerte mäßiges Training die Beschwerden nicht, geprüft an nur 50 Personen. Welche Belastung bei leichter Erkrankung sicher ist, weiß laut IOC-Konsens niemand genau."
+evidence = "derivation"
+sources = ["schwellnus2022", "weidner1998"]
+
+[rules.illness_return]
+text = "Nach leichter Krankheit kommen zwei lockere Tage, nach starker so viele, wie sie gedauert hat, höchstens sieben. Erst dann wieder hart. Belegt ist, stufenweise und nach Beschwerden zurückzukommen; eine feste Zahl von Tagen nennt der IOC-Konsens nicht, diese hier ist unsere."
+evidence = "convention"
+sources = ["schwellnus2022", "snyders2022"]
+
+[rules.injury_sport]
+text = "Eine Verletzung sperrt nur die Sportart, die du nennst. Deine Form sinkt dadurch nicht. Was geht, bleibt locker im Plan: Rad statt Laufen brachte bei Gesunden keinen belegten Nachteil für die Ausdauer, aber nur in sieben kleinen Studien."
+evidence = "derivation"
+sources = ["ardern2016", "menges2026"]
+
+[rules.injury_pain]
+text = "Etwas Schmerz beim Training heißt nicht aufhören, deutlicher Schmerz schon. Mit Schmerzkontrolle weiter zu laufen schadete bei Beschwerden der Achillessehne nicht; das waren 38 Personen mit genau dieser Verletzung."
+evidence = "derivation"
+sources = ["silbernagel2007", "smith2017"]
+
+[rules.injury_return]
+text = "Zurück geht es in Stufen: erst eine Woche mit etwa der halben üblichen Dauer, hart frühestens nach zwei Wochen ohne deutliche Schmerzen. Nach weniger als einer Woche Pause genügen drei lockere Tage. Dass es stufenweise gehen soll, ist Konsens; die Fristen sind unsere."
+evidence = "convention"
+sources = ["ardern2016"]
+
+[rules.cycle_form]
+text = "Die Periode senkt die Form nicht von selbst. Im Schnitt ist der Unterschied in der Leistung sehr klein und schlecht belegt, von Mensch zu Mensch sehr verschieden. Beschwerden zählen deshalb über deine Einschätzung. Training nach Zyklusphase gibt es hier nicht, dafür reichen die Belege nicht."
+evidence = "derivation"
+sources = ["mcnulty2020", "colenso2023"]
+
+[rules.cycle_compare]
+text = "In der zweiten Zyklushälfte ist die HRV im Schnitt niedriger, ohne dass man schlechter erholt ist. Nach drei eingetragenen Zyklen wird deshalb mit derselben Zyklushälfte verglichen. Bis dahin macht eine niedrige HRV in dieser Zeit allein nichts leichter. Wo die Hälften beginnen, ist geschätzt."
+evidence = "derivation"
+sources = ["schmalenberger2019", "dejager2026"]
+
+[rules.advice_open]
+text = "Ohne Plan gilt: hart frühestens am dritten Tag nach der letzten harten Einheit, höchstens zwei bis drei harte je Woche, sonst zügig oder locker. Nach Hartem braucht das vegetative Nervensystem mindestens 48 Stunden. Bei wenig Verlauf bleibt es bei locker."
+evidence = "derivation"
+sources = ["seiler2010", "stanley2013", "casado2022"]
+
+[rules.advice_minutes]
+text = "Die Dauer kommt aus deinen Einheiten der letzten vier Wochen: um deine übliche herum, bei Zügigem und Hartem eher kürzer. Nach sechs Tagen Training hintereinander heißt es Pause."
+evidence = "convention"
+sources = []
+
+[rules.late_training]
+text = "Endet anstrengendes Training weniger als vier Stunden vor dem Schlafen, beginnt der Schlaf im Schnitt später, ist kürzer, und die HRV der Nacht ist niedriger. Bei mindestens vier Stunden Abstand zeigte sich das nicht. Beobachtet an 14.689 Personen, kein Versuch."
+evidence = "observational"
+sources = ["leota2025"]
+
+[rules.bedtime]
+text = "Die Schlafenszeit ist deine übliche Aufstehzeit minus dein üblicher Schlaf, mindestens aber sieben Stunden. Für Erwachsene gelten sieben bis neun Stunden als passend."
+evidence = "derivation"
+sources = ["hirshkowitz2015"]
+
+[rules.challenge_choice]
+text = "Drei Vorschläge, du wählst, und sie gelten gleich heute. Selbst gewählte Ziele, die sofort beginnen, brachten in einem Versuch rund 1.400 Schritte mehr am Tag. Teilgenommen haben Menschen mit erhöhtem Herzrisiko, also nur bedingt übertragbar."
+evidence = "derivation"
+sources = ["patel2021"]
+
+# ---------------------------------------------------------------------------------------------------------
+# Stellschrauben
+# ---------------------------------------------------------------------------------------------------------
+
+[tid]
+rule = "tid_presets"
+# Anteile der Ausdauerzeit unter der ersten Schwelle, zwischen den Schwellen, über der zweiten
+[tid.presets]
+pyramidal = { low = 0.80, mid = 0.15, high = 0.05 }
+polarized = { low = 0.80, mid = 0.05, high = 0.15 }
+# "format": was das Format des Ziels unter specific_tid nennt
+[tid.by_phase]
+general = "pyramidal"
+build = "pyramidal"
+specific = "format"
+taper = "format"
+
+[phases]
+rule = "phases_layout"
+specific_weeks = 6
+build_weeks = 8
+
+[progression]
+rule = "progression_weekly_ramp"
+max_weekly_increase = 0.10
+recovery_enabled = true
+recovery_every = 4
+recovery_factor = 0.75
+# Regel progression_from_actual: nach Wochen mit wenig oder nichts beginnt der Wiedereinstieg bei diesem Anteil der
+# geplanten Woche und wächst dann wieder um höchstens ein Zehntel
+restart_share = 0.5
+
+[hard_days]
+rule = "hard_days"
+max_default = 3
+max_low_volume = 2
+low_volume_below_hours = 6.0
+
+[run]
+rule = "run_single_session_spike"
+spike_factor = 1.10
+window_days = 30
+# ohne Lauf in den letzten 30 Tagen: so lang darf der erste sein
+unknown_history_cap_min = 60
+# Regel run_continuity
+min_sessions = 2
+
+[taper]
+rule = "taper_volume"
+# Umfang je Woche gegenüber der letzten vollen Woche; die letzte Zahl ist die Wettkampfwoche (ohne den Wettkampf)
+[taper.factors]
+1 = [0.55]
+2 = [0.65, 0.45]
+
+[transfer]
+rule = "transfer_classes"
+# Trail und Laufen, klassisch und Skating: höchstens dieser Anteil des Lockeren im zweiten Mittel
+secondary_share = 0.5
+# Regel transfer_caps: je Minute Belastung gehört so viel Lockeres (Aufwärmen, Pausen, Auslaufen) zur harten
+# Einheit und bleibt damit in der eigenen Sportart
+hard_overhead = 1.0
+[transfer.specific]
+run = ["run", "trail"]
+trail = ["trail", "run"]
+bike = ["bike"]
+swim = ["swim"]
+xc = ["xc_classic", "xc_skate"]
+[transfer.classes.run]
+bike = "near"
+xc_classic = "general"
+xc_skate = "general"
+[transfer.classes.trail]
+bike = "near"
+xc_classic = "general"
+xc_skate = "general"
+[transfer.classes.bike]
+run = "near"
+trail = "near"
+xc_classic = "general"
+xc_skate = "general"
+[transfer.classes.swim]
+[transfer.classes.xc]
+run = "near"
+trail = "near"
+bike = "general"
+# Regel transfer_caps: höchster Anteil des lockeren Umfangs einer Disziplin in anderen Sportarten
+[transfer.caps.total]
+general = 0.50
+build = 0.30
+specific = 0.15
+taper = 0.0
+[transfer.caps.near]
+general = 0.50
+build = 0.30
+specific = 0.15
+taper = 0.0
+[transfer.caps.general]
+general = 0.50
+build = 0.20
+specific = 0.0
+taper = 0.0
+
+# Minuten: kürzeste sinnvolle Einheit, übliche lockere, längste lockere, längste lange; Ein- und Auslaufen
+[modalities]
+rule = "session_shape"
+[modalities.run]
+min = 30
+typical = 50
+easy_max = 75
+long_cap = 150
+warmup = 15
+cooldown = 10
+[modalities.trail]
+min = 40
+typical = 60
+easy_max = 90
+long_cap = 240
+warmup = 15
+cooldown = 10
+[modalities.bike]
+min = 45
+typical = 75
+easy_max = 120
+long_cap = 300
+warmup = 15
+cooldown = 10
+[modalities.swim]
+min = 30
+typical = 45
+easy_max = 75
+long_cap = 0
+warmup = 10
+cooldown = 5
+[modalities.xc_classic]
+min = 45
+typical = 75
+easy_max = 120
+long_cap = 240
+warmup = 15
+cooldown = 10
+[modalities.xc_skate]
+min = 45
+typical = 75
+easy_max = 120
+long_cap = 240
+warmup = 15
+cooldown = 10
+
+[sessions]
+rule = "session_shape"
+max_per_day = 2
+round_to = 5
+# in den Tapering-Wochen werden Einheiten kürzer, aber nicht kürzer als dieser Anteil der sonst kürzesten
+shortest_scale = 0.67
+# Belastungszeit einer harten Einheit, Minuten
+min_high_work = 8
+max_high_work = 28
+min_mid_work = 15
+max_mid_work = 40
+# Länge einer Wiederholung: üblich, und die Spanne, wenn die übliche nicht aufgeht
+high_rep_minutes = 4
+mid_rep_minutes = 10
+high_rep_range = [3, 5]
+mid_rep_range = [8, 15]
+# Pause als Anteil der Belastung
+high_recovery_ratio = 0.5
+mid_recovery_ratio = 0.2
+# lange Einheit: Anteil am Wochenumfang der Sportart, Mindestdauer, ab welchem Gewicht der Disziplin
+long_share = 0.40
+long_min = 60
+long_min_weight = 0.3
+rest_day_if_all_days = true
+
+[strength]
+rule = "strength_sessions"
+minutes = 40
+[strength.sessions]
+general = 2
+build = 2
+specific = 1
+taper = 1
+race_week = 0
+
+[triathlon]
+rule = "triathlon_brick"
+brick_phases = ["specific"]
+brick_minutes = 25
+
+[trail]
+rule = "trail_downhill"
+downhill_phases = ["build", "specific"]
+
+[today]
+rule = "today_readiness"
+# eigener Eindruck von 1 (schlecht) bis 5 (sehr gut)
+feeling_low = 2
+feeling_good = 4
+# HRV: Mittel der letzten 7 Nächte gegen Mittel ± 0,5 Standardabweichungen der letzten 28
+hrv_window_days = 7
+hrv_baseline_days = 28
+hrv_band_sd = 0.5
+
+# Zielwerte: [unten, oben] je Bereich, als Anteil der Schwelle. low = locker, mid = Schwelle, high = Intervalle.
+[targets]
+rule = "target_ranges"
+# eine Schwelle für Tempo oder Watt, die älter ist, wird nicht mehr verwendet
+stale_after_days = 182
+[targets.effort]
+rule = "target_effort"
+low = [2, 4]
+mid = [5, 6]
+high = [7, 9]
+[targets.heart_rate]
+rule = "target_heart_rate"
+# Anteil des Schwellenpulses. Bei Spitzenathleten endet „locker“ bei etwa 93 % davon; hier steht weniger, weil die
+# erste Schwelle bei weniger Trainierten tiefer liegen dürfte
+low = [0.70, 0.90]
+mid = [0.90, 1.00]
+high = [1.00, 1.10]
+[targets.pace]
+rule = "target_pace"
+low = [0.65, 0.82]
+mid = [0.92, 1.00]
+high = [1.02, 1.10]
+[targets.power]
+rule = "target_power"
+low = [0.55, 0.75]
+mid = [0.85, 0.95]
+high = [1.05, 1.20]
+[targets.swim]
+rule = "target_swim"
+low = [0.75, 0.88]
+mid = [0.90, 0.96]
+high = [1.00, 1.06]
+
+# ---------------------------------------------------------------------------------------------------------
+# Zielsportarten: Disziplinen mit Gewicht je Format. Die Gewichte sind Voreinstellungen (Regel triathlon_split).
+# ---------------------------------------------------------------------------------------------------------
+
+[goals.triathlon]
+label = "Triathlon"
+[goals.triathlon.formats.sprint]
+label = "Sprint"
+weights = { swim = 0.20, bike = 0.45, run = 0.35 }
+taper_weeks = 1
+specific_tid = "polarized"
+[goals.triathlon.formats.olympic]
+label = "Olympisch"
+weights = { swim = 0.20, bike = 0.45, run = 0.35 }
+taper_weeks = 2
+specific_tid = "polarized"
+[goals.triathlon.formats.middle]
+label = "Mitteldistanz"
+weights = { swim = 0.15, bike = 0.50, run = 0.35 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+[goals.triathlon.formats.long]
+label = "Langdistanz"
+weights = { swim = 0.15, bike = 0.52, run = 0.33 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+
+[goals.running]
+label = "Laufen"
+[goals.running.formats.5k]
+label = "5 km"
+weights = { run = 1.0 }
+taper_weeks = 1
+specific_tid = "polarized"
+[goals.running.formats.10k]
+label = "10 km"
+weights = { run = 1.0 }
+taper_weeks = 1
+specific_tid = "polarized"
+[goals.running.formats.half]
+label = "Halbmarathon"
+weights = { run = 1.0 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+[goals.running.formats.marathon]
+label = "Marathon"
+weights = { run = 1.0 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+
+[goals.cycling]
+label = "Radfahren"
+[goals.cycling.formats.road]
+label = "Straße, Radmarathon"
+weights = { bike = 1.0 }
+taper_weeks = 1
+specific_tid = "pyramidal"
+
+[goals.xc_skiing]
+label = "Langlaufen"
+[goals.xc_skiing.formats.distance]
+label = "Distanz bis 30 km"
+weights = { xc = 1.0 }
+taper_weeks = 1
+specific_tid = "polarized"
+[goals.xc_skiing.formats.marathon]
+label = "Skimarathon"
+weights = { xc = 1.0 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+
+[goals.trail_running]
+label = "Trailrunning"
+[goals.trail_running.formats.short]
+label = "bis Marathon"
+weights = { trail = 1.0 }
+taper_weeks = 1
+specific_tid = "pyramidal"
+[goals.trail_running.formats.long]
+label = "Ultra"
+weights = { trail = 1.0 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+
+[goals.swimming]
+label = "Schwimmen"
+[goals.swimming.formats.open_water]
+label = "Freiwasser"
+weights = { swim = 1.0 }
+taper_weeks = 2
+specific_tid = "pyramidal"
+
+# ---------------------------------------------------------------------------------------------------------
+# Abschnitte ohne Rennen
+# ---------------------------------------------------------------------------------------------------------
+
+[blocks]
+rule = "block_length"
+# Zur Wahl; immer ein Vielfaches des Abstands der Entlastungswochen, damit die letzte Woche die leichtere ist
+weeks = [4, 8, 12, 16]
+# „Bis auf weiteres“: so lang ist ein Abschnitt, bis er sich erneuert
+renew_weeks = 12
+# Wie sich die Zeit einer Sportart verteilt, wenn kein Rennen das sagt
+[blocks.formats]
+triathlon = "olympic"
+running = "10k"
+cycling = "road"
+xc_skiing = "distance"
+trail_running = "short"
+swimming = "open_water"
+
+# Je Schwerpunkt:
+#   phase       wie viel andere Sportarten übernehmen dürfen: ohne Rennen so viel wie in der Grundlage einer Saison
+#   suggested   Wochen, die die App vorschlägt
+#   core_weeks  so lange höchstens; ist der Abschnitt länger, geht `lead` voraus oder folgt `then`
+#   start, end  Umfang gegen die Stunden derzeit; weekly: Anstieg je Woche, gemessen an den Stunden derzeit
+#   stages      ab welcher Woche welche Verteilung und wie viele harte Tage: [unter 6 Stunden, sonst];
+#               gentle: keine lange Einheit, und keine länger als üblich
+[focus.base]
+label = "Grundlage"
+rule = "focus_base"
+phase = "general"
+suggested = 12
+core_weeks = 16
+start = 1.0
+weekly = 0.025
+end = 1.3
+strength = 2
+[[focus.base.stages]]
+from_week = 1
+tid = { low = 0.85, mid = 0.10, high = 0.05 }
+hard = [1, 2]
+
+[focus.threshold]
+label = "Schwelle"
+rule = "focus_threshold"
+phase = "general"
+suggested = 8
+core_weeks = 8
+lead = "base"
+start = 1.0
+weekly = 0.0
+end = 1.0
+strength = 1
+[[focus.threshold.stages]]
+from_week = 1
+tid = { low = 0.80, mid = 0.20, high = 0.0 }
+hard = [2, 2]
+
+[focus.vo2max]
+label = "VO2max"
+rule = "focus_vo2max"
+phase = "general"
+suggested = 8
+core_weeks = 8
+lead = "base"
+start = 1.0
+weekly = 0.0
+end = 1.0
+strength = 1
+[[focus.vo2max.stages]]
+from_week = 1
+tid = { low = 0.85, mid = 0.0, high = 0.15 }
+hard = [2, 3]
+
+[focus.maintain]
+label = "Form halten"
+rule = "focus_maintain"
+phase = "general"
+suggested = 8
+core_weeks = 16
+start = 0.65
+weekly = 0.0
+end = 0.65
+strength = 1
+[[focus.maintain.stages]]
+from_week = 1
+tid = { low = 0.85, mid = 0.0, high = 0.15 }
+hard = [2, 2]
+
+[focus.return]
+label = "Wiedereinstieg"
+rule = "focus_return"
+phase = "general"
+suggested = 4
+core_weeks = 8
+then = "base"
+start = 0.6
+weekly = 0.08
+end = 1.0
+strength = 1
+# Nach Wochen ohne Training beginnt der Weg zurück hier nicht noch einmal bei der Hälfte: der Abschnitt ist er schon
+restart_share = 0.85
+[[focus.return.stages]]
+from_week = 1
+tid = { low = 1.0, mid = 0.0, high = 0.0 }
+hard = [0, 0]
+gentle = true
+[[focus.return.stages]]
+from_week = 3
+tid = { low = 0.88, mid = 0.12, high = 0.0 }
+hard = [1, 1]
+
+[suggestion]
+rule = "focus_suggestion"
+# So viele Tage nach einem Hauptrennen heißt der Vorschlag Wiedereinstieg: kurzes Rennen, langes
+after_race_days = [14, 28]
+long_race_minutes = 180
+# Weniger als dieser Anteil der gewohnten Stunden in den letzten drei Wochen gilt als Pause, bis zum zweiten als wenig Zeit
+break_share = 0.4
+less_share = 0.7
+# Anteil der Zeit über der ersten Schwelle in den letzten sechs Wochen
+look_back_weeks = 6
+easy_below = 0.08
+hard_above = 0.25
+
+# ---------------------------------------------------------------------------------------------------------
+# Nebenrennen
+# ---------------------------------------------------------------------------------------------------------
+
+# minutes   übliche Dauer, wenn nichts eingetragen ist
+# zones     Anteil locker, mittel, hoch: geschätzt
+# before    die Tage davor, der letzte ist der Tag vor dem Rennen: Anteil einer üblichen lockeren Einheit, 0 = frei
+# after     die Tage danach, ebenso
+[side_races]
+rule = "side_race_taper"
+load_rule = "side_race_load"
+recovery_rule = "side_race_recovery"
+[side_races.running.5k]
+minutes = 30
+zones = { low = 0.0, mid = 0.1, high = 0.9 }
+before = [0.7, 0.7]
+after = [0.6, 0.8]
+[side_races.running.10k]
+minutes = 60
+zones = { low = 0.0, mid = 0.5, high = 0.5 }
+before = [0.7, 0.7, 0.6]
+after = [0.5, 0.7, 0.8]
+[side_races.running.half]
+minutes = 125
+zones = { low = 0.0, mid = 0.9, high = 0.1 }
+before = [0.8, 0.7, 0.7, 0]
+after = [0, 0.5, 0.6, 0.7, 0.8]
+[side_races.running.marathon]
+minutes = 255
+zones = { low = 0.4, mid = 0.6, high = 0.0 }
+before = [0.8, 0.7, 0.6, 0.5, 0.5, 0.4, 0]
+after = [0, 0, 0, 0.4, 0.4, 0.5, 0.5, 0.5, 0.6, 0.6, 0.7, 0.7, 0.8, 0.8]
+[side_races.triathlon.sprint]
+minutes = 80
+zones = { low = 0.0, mid = 0.6, high = 0.4 }
+before = [0.7, 0.6]
+after = [0.6, 0.8]
+[side_races.triathlon.olympic]
+minutes = 165
+zones = { low = 0.0, mid = 0.8, high = 0.2 }
+before = [0.7, 0.7, 0.6]
+after = [0.4, 0.6, 0.7, 0.8]
+[side_races.triathlon.middle]
+minutes = 345
+zones = { low = 0.5, mid = 0.5, high = 0.0 }
+before = [0.8, 0.7, 0.6, 0.6, 0]
+after = [0, 0.4, 0.5, 0.6, 0.6, 0.7, 0.8]
+[side_races.triathlon.long]
+minutes = 720
+zones = { low = 0.8, mid = 0.2, high = 0.0 }
+before = [0.8, 0.7, 0.6, 0.5, 0.5, 0.4, 0]
+after = [0, 0, 0, 0.4, 0.4, 0.5, 0.5, 0.5, 0.6, 0.6, 0.7, 0.7, 0.8, 0.8]
+[side_races.cycling.road]
+minutes = 240
+zones = { low = 0.6, mid = 0.3, high = 0.1 }
+before = [0.7, 0.6]
+after = [0.5, 0.7]
+[side_races.xc_skiing.distance]
+minutes = 75
+zones = { low = 0.0, mid = 0.5, high = 0.5 }
+before = [0.7, 0.6]
+after = [0.6, 0.8]
+[side_races.xc_skiing.marathon]
+minutes = 210
+zones = { low = 0.2, mid = 0.7, high = 0.1 }
+before = [0.7, 0.7, 0.6]
+after = [0.5, 0.6, 0.8]
+[side_races.trail_running.short]
+minutes = 180
+zones = { low = 0.4, mid = 0.5, high = 0.1 }
+before = [0.8, 0.7, 0.7, 0]
+after = [0, 0.5, 0.6, 0.7, 0.8]
+[side_races.trail_running.long]
+minutes = 480
+zones = { low = 0.8, mid = 0.2, high = 0.0 }
+before = [0.8, 0.7, 0.6, 0.5, 0.5, 0.4, 0]
+after = [0, 0, 0, 0.4, 0.4, 0.5, 0.5, 0.5, 0.6, 0.6, 0.7, 0.7, 0.8, 0.8]
+[side_races.swimming.open_water]
+minutes = 60
+zones = { low = 0.0, mid = 0.8, high = 0.2 }
+before = [0.7, 0.6]
+after = [0.7]
+
+# ---------------------------------------------------------------------------------------------------------
+# Bilanz am Morgen und am Abend, Krankheit, Verletzung, Zyklus, Empfehlung ohne Plan
+# ---------------------------------------------------------------------------------------------------------
+
+[night]
+rule = "night_short"
+# Kurz ist eine Nacht unter so vielen Stunden oder so weit unter dem eigenen Schnitt
+short_hours = 6.0
+below_usual_hours = 1.5
+# Erhöht ist ein Ruhepuls über Schnitt + so viele Standardabweichungen und mindestens so viele Schläge darüber
+pulse_sd = 1.0
+pulse_beats = 3
+# So viele Nächte braucht der eigene Schnitt
+min_nights = 14
+
+[exertion]
+rule = "exertion_counts"
+hard_from = 7
+
+[illness]
+rule = "illness_rest"
+return_rule = "illness_return"
+# Leicht krank: höchstens so lange, Minuten
+most_minutes = 30
+# Lockere Tage danach; nach starker Krankheit so viele wie Krankheitstage, höchstens severe_max
+mild_days = 2
+severe_max = 7
+# Ab so vielen Tagen: Angebot, den Plan neu zu rechnen, und Hinweis auf ärztlichen Rat
+replan_days = 7
+doctor_days = 7
+
+[injury]
+rule = "injury_sport"
+pain_rule = "injury_pain"
+return_rule = "injury_return"
+# Unter so vielen Tagen Pause genügen easy_days lockere Tage
+short_break_days = 7
+easy_days = 3
+# Sonst: so viele Tage nichts Hartes, davon die ersten short_days nur mit diesem Anteil der üblichen Dauer
+return_days = 14
+short_days = 7
+share = 0.5
+# So oft die Frage, ob sich etwas geändert hat; ab so vielen Tagen der Hinweis auf ärztlichen Rat
+ask_days = 7
+doctor_days = 14
+
+[cycle]
+rule = "cycle_compare"
+form_rule = "cycle_form"
+# Die zweite Hälfte sind die letzten so vielen Tage des Zyklus
+second_half_days = 14
+# So viele ganze Zyklen, bevor mit derselben Hälfte verglichen wird; so weit dürfen ihre Längen auseinander liegen
+min_cycles = 3
+max_spread_days = 9
+# Bis dahin gilt diese Länge; so viele Tage über der eigenen Länge ist die Hälfte unbekannt
+default_days = 28
+overdue_days = 7
+# Was als Länge eines Zyklus gilt: darunter und darüber fehlt wohl ein Eintrag
+shortest_days = 18
+longest_days = 45
+# So viele Nächte derselben Hälfte braucht der Vergleich
+min_nights = 14
+
+[advice]
+rule = "advice_open"
+minutes_rule = "advice_minutes"
+# Hart frühestens so viele Tage nach der letzten harten Einheit
+hard_after_days = 3
+# Verlauf, aus dem die Dauer kommt, und wie viele Einheiten darin genug sind
+history_days = 28
+min_sessions = 6
+# Dauer als Anteil der üblichen (Median): locker, zügig und hart
+easy = [0.75, 1.15]
+harder = [0.7, 1.0]
+round_to = 5
+least_minutes = 20
+# Bei zu wenig Verlauf
+few_minutes = [20, 40]
+# So viele Trainingstage hintereinander, dann Pause
+days_in_row = 6
+
+[evening]
+rule = "late_training"
+bedtime_rule = "bedtime"
+gap_hours = 4
+least_sleep_hours = 7.0
+round_to = 15
+# So viele Nächte braucht die übliche Aufstehzeit; ab split_from getrennt nach Arbeitstagen und Wochenende
+min_nights = 7
+split_from = 4
+
+[challenges]
+rule = "challenge_choice"
+offered = 3
+# Ziele aus dem eigenen Schnitt der letzten vier Wochen; so viele Tage muss er haben
+steps_factor = 1.1
+steps_round = 500
+steps_least = 3000
+floors_more = 2
+min_days = 7
+sleep_hours = 7.0
+
+# ---------------------------------------------------------------------------------------------------------
+# Quellen (nur begutachtete Zeitschriften). Befunde, Grenzen und Lesestand: docs/trainingsplanung-quellen.md
+# ---------------------------------------------------------------------------------------------------------
+
+[sources.seiler2010]
+cite = "Seiler S. What is best practice for training intensity and duration distribution in endurance athletes? Int J Sports Physiol Perform 2010;5:276–291"
+doi = "10.1123/ijspp.5.3.276"
+[sources.muniz2024]
+cite = "Muniz-Pumares D, Hunter B, Meyler S, Maunder E, Smyth B. The training intensity distribution of marathon runners across performance levels. Sports Med 2025;55:1023–1035"
+doi = "10.1007/s40279-024-02137-7"
+[sources.sperlich2023]
+cite = "Sperlich B, Matzka M, Holmberg HC. The proportional distribution of training by elite endurance athletes at different intensities during different phases of the season. Front Sports Act Living 2023;5:1258585"
+doi = "10.3389/fspor.2023.1258585"
+[sources.haugen2022]
+cite = "Haugen T, Sandbakk Ø, Seiler S, Tønnessen E. The training characteristics of world-class distance runners. Sports Med Open 2022;8:46"
+doi = "10.1186/s40798-022-00438-7"
+[sources.munoz2014]
+cite = "Muñoz I, Cejuela R, Seiler S, Larumbe E, Esteve-Lanao J. Training-intensity distribution during an Ironman season. Int J Sports Physiol Perform 2014;9:332–339"
+doi = "10.1123/ijspp.2012-0352"
+[sources.kenneally2018]
+cite = "Kenneally M, Casado A, Santos-Concejero J. The effect of periodization and training intensity distribution on middle- and long-distance running performance: a systematic review. Int J Sports Physiol Perform 2018;13:1114–1121"
+doi = "10.1123/ijspp.2017-0327"
+[sources.rosenblat2019]
+cite = "Rosenblat MA, Perrotta AS, Vicenzino B. Polarized vs. threshold training intensity distribution on endurance sport performance: a systematic review and meta-analysis. J Strength Cond Res 2019;33:3491–3500"
+doi = "10.1519/jsc.0000000000002618"
+[sources.stoggl2014]
+cite = "Stöggl T, Sperlich B. Polarized training has greater impact on key endurance variables than threshold, high intensity, or high volume training. Front Physiol 2014;5:33"
+doi = "10.3389/fphys.2014.00033"
+[sources.oliveira2024]
+cite = "Silva Oliveira P, Boppre G, Fonseca H. Comparison of polarized versus other types of endurance training intensity distribution on athletes' endurance performance: a systematic review with meta-analysis. Sports Med 2024;54:2071–2095"
+doi = "10.1007/s40279-024-02034-z"
+[sources.knopp2024]
+cite = "Knopp M, Appelhans D, Schönfelder M, Seiler S, Wackerhage H. Quantitative analysis of 92 12-week sub-elite marathon training plans. Sports Med Open 2024;10:50"
+doi = "10.1186/s40798-024-00717-5"
+[sources.solli2017]
+cite = "Solli GS, Tønnessen E, Sandbakk Ø. The training characteristics of the world's most successful female cross-country skier. Front Physiol 2017;8:1069"
+doi = "10.3389/fphys.2017.01069"
+[sources.cejuela2022]
+cite = "Cejuela R, Sellés-Pérez S. Road to Tokyo 2020 Olympic Games: training characteristics of a world class male triathlete. Front Physiol 2022;13:835705"
+doi = "10.3389/fphys.2022.835705"
+[sources.filipas2022]
+cite = "Filipas L, Bonato M, Gallo G, Codella R. Effects of 16 weeks of pyramidal and polarized training intensity distributions in well-trained endurance runners. Scand J Med Sci Sports 2022;32:498–511"
+doi = "10.1111/sms.14101"
+[sources.casado2022]
+cite = "Casado A, González-Mohíno F, González-Ravé JM, Foster C. Training periodization, methods, intensity distribution, and volume in highly trained and elite distance runners: a systematic review. Int J Sports Physiol Perform 2022;17:820–833"
+doi = "10.1123/ijspp.2021-0435"
+[sources.kiely2012]
+cite = "Kiely J. Periodization paradigms in the 21st century: evidence-led or tradition-driven? Int J Sports Physiol Perform 2012;7:242–250"
+doi = "10.1123/ijspp.7.3.242"
+[sources.molmen2019]
+cite = "Mølmen KS, Øfsteng SJ, Rønnestad BR. Block periodization of endurance training: a systematic review and meta-analysis. Open Access J Sports Med 2019;10:145–160"
+doi = "10.2147/oajsm.s180408"
+[sources.buist2008]
+cite = "Buist I, Bredeweg SW, van Mechelen W, Lemmink KA, Pepping GJ, Diercks RL. No effect of a graded training program on the number of running-related injuries in novice runners. Am J Sports Med 2008;36:33–39"
+doi = "10.1177/0363546507307505"
+[sources.nielsen2014]
+cite = "Nielsen RØ, Parner ET, Nohr EA, Sørensen H, Lind M, Rasmussen S. Excessive progression in weekly running distance and risk of running-related injuries. J Orthop Sports Phys Ther 2014;44:739–747"
+doi = "10.2519/jospt.2014.5164"
+[sources.frandsen2025]
+cite = "Schuster Brandt Frandsen J, Hulme A, Parner ET, Møller M, et al. How much running is too much? Identifying high-risk running sessions in a 5200-person cohort study. Br J Sports Med 2025;59:1203–1210"
+doi = "10.1136/bjsports-2024-109380"
+[sources.aubry2014]
+cite = "Aubry A, Hausswirth C, Louis J, Coutts AJ, Le Meur Y. Functional overreaching: the key to peak performance during the taper? Med Sci Sports Exerc 2014;46:1769–1777"
+doi = "10.1249/mss.0000000000000301"
+[sources.vesterinen2016]
+cite = "Vesterinen V, Nummela A, Heikura I, Laine T, Hynynen E, Botella J, Häkkinen K. Individual endurance training prescription with heart rate variability. Med Sci Sports Exerc 2016;48:1347–1354"
+doi = "10.1249/mss.0000000000000910"
+[sources.talsnes2020]
+cite = "Talsnes RK, Hetland TA, Cai X, Sandbakk Ø. Development of performance, physiological and technical capacities during a six-month cross-country skiing talent transfer program in endurance athletes. Front Sports Act Living 2020;2:103"
+doi = "10.3389/fspor.2020.00103"
+[sources.bosquet2007]
+cite = "Bosquet L, Montpetit J, Arvisais D, Mujika I. Effects of tapering on performance: a meta-analysis. Med Sci Sports Exerc 2007;39:1358–1365"
+doi = "10.1249/mss.0b013e31806010e0"
+[sources.wang2023]
+cite = "Wang Z, Wang YT, Gao W, Zhong Y. Effects of tapering on performance in endurance athletes: a systematic review and meta-analysis. PLoS One 2023;18:e0282838"
+doi = "10.1371/journal.pone.0282838"
+[sources.smyth2021]
+cite = "Smyth B, Lawlor A. Longer disciplined tapers improve marathon performance for recreational runners. Front Sports Act Living 2021;3:735220"
+doi = "10.3389/fspor.2021.735220"
+[sources.tanaka1994]
+cite = "Tanaka H. Effects of cross-training: transfer of training effects on VO2max between cycling, running and swimming. Sports Med 1994;18:330–339"
+doi = "10.2165/00007256-199418050-00005"
+[sources.millet2002]
+cite = "Millet GP, Candau RB, Barbier B, Busso T, Rouillon JD, Chatard JC. Modelling the transfers of training effects on performance in elite triathletes. Int J Sports Med 2002;23:55–63"
+doi = "10.1055/s-2002-19276"
+[sources.millet2009]
+cite = "Millet GP, Vleck VE, Bentley DJ. Physiological differences between cycling and running: lessons from triathletes. Sports Med 2009;39:179–206"
+doi = "10.2165/00007256-200939030-00002"
+[sources.menges2026]
+cite = "Menges T, Dindorf C, Dully J, Fröhlich M. Cross-training between running and cycling: effects on VO2max and running performance: a systematic review and meta-analysis. Front Sports Act Living 2026;8:1843803"
+doi = "10.3389/fspor.2026.1843803"
+[sources.sandbakk2017]
+cite = "Sandbakk Ø, Holmberg HC. Physiological capacity and training routines of elite cross-country skiers: approaching the upper limits of human endurance. Int J Sports Physiol Perform 2017;12:1003–1011"
+doi = "10.1123/ijspp.2016-0749"
+[sources.torvik2021]
+cite = "Torvik PØ, Solli GS, Sandbakk Ø. The training characteristics of world-class male long-distance cross-country skiers. Front Sports Act Living 2021;3:641389"
+doi = "10.3389/fspor.2021.641389"
+[sources.etxebarria2019]
+cite = "Etxebarria N, Mujika I, Pyne DB. Training and competition readiness in triathlon. Sports 2019;7:101"
+doi = "10.3390/sports7050101"
+[sources.millet2000]
+cite = "Millet GP, Vleck VE. Physiological and biomechanical adaptations to the cycle to run transition in Olympic triathlon: review and practical recommendations for training. Br J Sports Med 2000;34:384–390"
+doi = "10.1136/bjsm.34.5.384"
+[sources.bontemps2020]
+cite = "Bontemps B, Vercruyssen F, Gruet M, Louis J. Downhill running: what are the effects and how can we adapt? A narrative review. Sports Med 2020;50:2083–2110"
+doi = "10.1007/s40279-020-01355-z"
+[sources.vernillo2017]
+cite = "Vernillo G, Giandolini M, Edwards WB, Morin JB, Samozino P, Horvais N, Millet GY. Biomechanics and physiology of uphill and downhill running. Sports Med 2017;47:615–629"
+doi = "10.1007/s40279-016-0605-y"
+[sources.ehrstrom2018]
+cite = "Ehrström S, Tartaruga MP, Easthope CS, Brisswalter J, Morin JB, Vercruyssen F. Short trail running race: beyond the classic model for endurance running performance. Med Sci Sports Exerc 2018;50:580–588"
+doi = "10.1249/mss.0000000000001467"
+[sources.berryman2018]
+cite = "Berryman N, Mujika I, Arvisais D, Roubeix M, Binet C, Bosquet L. Strength training for middle- and long-distance performance: a meta-analysis. Int J Sports Physiol Perform 2018;13:57–64"
+doi = "10.1123/ijspp.2017-0032"
+[sources.llanos2024a]
+cite = "Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E. Effect of strength training programs in middle- and long-distance runners' economy at different running speeds: a systematic review with meta-analysis. Sports Med 2024;54:895–932"
+doi = "10.1007/s40279-023-01978-y"
+[sources.llanos2024b]
+cite = "Llanos-Lagos C, Ramirez-Campillo R, Moran J, Sáez de Villarreal E. The effect of strength training methods on middle-distance and long-distance runners' athletic performance: a systematic review with meta-analysis. Sports Med 2024;54:1801–1833"
+doi = "10.1007/s40279-024-02018-z"
+[sources.llanos2025]
+cite = "Llanos-Lagos C, Ramirez-Campillo R, Sáez de Villarreal E. Heavy strength training effects on physiological determinants of endurance cyclist performance: a systematic review with meta-analysis. Eur J Appl Physiol 2026;126:193–222"
+doi = "10.1007/s00421-025-05883-2"
+[sources.ronnestad2014]
+cite = "Rønnestad BR, Mujika I. Optimizing strength training for running and cycling endurance performance: a review. Scand J Med Sci Sports 2014;24:603–612"
+doi = "10.1111/sms.12104"
+[sources.nuuttila2022]
+cite = "Nuuttila OP, Nummela A, Korhonen E, Häkkinen K, Kyröläinen H. Individualized endurance training based on recovery and training status in recreational runners. Med Sci Sports Exerc 2022;54:1690–1701"
+doi = "10.1249/mss.0000000000002968"
+[sources.manresa2021]
+cite = "Manresa-Rocamora A, Sarabia JM, Javaloyes A, Flatt AA, Moya-Ramón M. Heart rate variability-guided training for enhancing cardiac-vagal modulation, aerobic fitness, and endurance performance: a methodological systematic review with meta-analysis. Int J Environ Res Public Health 2021;18:10299"
+doi = "10.3390/ijerph181910299"
+[sources.duking2021]
+cite = "Düking P, Zinner C, Trabelsi K, Reed JL, Holmberg HC, Kunz P, Sperlich B. Monitoring and adapting endurance training on the basis of heart rate variability monitored by wearable technologies: a systematic review with meta-analysis. J Sci Med Sport 2021;24:1180–1192"
+doi = "10.1016/j.jsams.2021.04.012"
+[sources.plews2013]
+cite = "Plews DJ, Laursen PB, Stanley J, Kilding AE, Buchheit M. Training adaptation and heart rate variability in elite endurance athletes: opening the door to effective monitoring. Sports Med 2013;43:773–781"
+doi = "10.1007/s40279-013-0071-8"
+[sources.saw2016]
+cite = "Saw AE, Main LC, Gastin PB. Monitoring the athlete training response: subjective self-reported measures trump commonly used objective measures: a systematic review. Br J Sports Med 2016;50:281–291"
+doi = "10.1136/bjsports-2015-094758"
+[sources.dial2025]
+cite = "Dial MB, Hollander ME, Vatne EA, Emerson AM, Edwards NA, Hagen JA. Validation of nocturnal resting heart rate and heart rate variability in consumer wearables. Physiol Rep 2025;13:e70527"
+doi = "10.14814/phy2.70527"
+[sources.seiler2006]
+cite = "Seiler KS, Kjerland GØ. Quantifying training intensity distribution in elite endurance athletes: is there evidence for an 'optimal' distribution? Scand J Med Sci Sports 2006;16:49–56"
+doi = "10.1111/j.1600-0838.2004.00418.x"
+[sources.stoggl2015]
+cite = "Stöggl TL, Sperlich B. The training intensity distribution among well-trained and elite endurance athletes. Front Physiol 2015;6:295"
+doi = "10.3389/fphys.2015.00295"
+[sources.tonnessen2014]
+cite = "Tønnessen E, Sylta Ø, Haugen TA, Hem E, Svendsen IS, Seiler S. The road to gold: training and peaking characteristics in the year prior to a gold medal endurance performance. PLoS One 2014;9:e101796"
+doi = "10.1371/journal.pone.0101796"
+[sources.iannetta2020]
+cite = "Iannetta D, Inglis EC, Mattu AT, Fontana FY, Pogliaghi S, Keir DA, Murias JM. A critical evaluation of current methods for exercise prescription in women and men. Med Sci Sports Exerc 2020;52:466–473"
+doi = "10.1249/mss.0000000000002147"
+[sources.borszcz2018]
+cite = "Borszcz FK, Tramontin AF, Bossi AH, Carminatti LJ, Costa VP. Functional threshold power in cyclists: validity of the concept and physiological responses. Int J Sports Med 2018;39:737–742"
+doi = "10.1055/s-0044-101546"
+[sources.inglis2020]
+cite = "Inglis EC, Iannetta D, Passfield L, Murias JM. Maximal lactate steady state versus the 20-minute functional threshold power test in well-trained individuals: 'watts' the big deal? Int J Sports Physiol Perform 2020;15:541–547"
+doi = "10.1123/ijspp.2019-0214"
+[sources.mackey2021]
+cite = "Mackey J, Horner K. What is known about the FTP20 test related to cycling? A scoping review. J Sports Sci 2021;39:2735–2745"
+doi = "10.1080/02640414.2021.1955515"
+[sources.jones2019]
+cite = "Jones AM, Burnley M, Black MI, Poole DC, Vanhatalo A. The maximal metabolic steady state: redefining the 'gold standard'. Physiol Rep 2019;7:e14098"
+doi = "10.14814/phy2.14098"
+[sources.smyth2020]
+cite = "Smyth B, Muniz-Pumares D. Calculation of critical speed from raw training data in recreational marathon runners. Med Sci Sports Exerc 2020;52:2637–2645"
+doi = "10.1249/mss.0000000000002412"
+[sources.dekerle2005]
+cite = "Dekerle J, Pelayo P, Clipet B, Depretz S, Lefevre T, Sidney M. Critical swimming speed does not represent the speed at maximal lactate steady state. Int J Sports Med 2005;26:524–530"
+doi = "10.1055/s-2004-821227"
+[sources.wakayoshi1992]
+cite = "Wakayoshi K, Ikuta K, Yoshida T, Udo M, Moritani T, Mutoh Y, Miyashita M. Determination and validity of critical velocity as an index of swimming performance in the competitive swimmer. Eur J Appl Physiol 1992;64:153–157"
+doi = "10.1007/bf00717953"
+[sources.rosenblat2025]
+cite = "Rosenblat MA, Watt JA, Arnold JI, et al. Which training intensity distribution intervention will produce the greatest improvements in maximal oxygen uptake and time-trial performance in endurance athletes? A systematic review and network meta-analysis of individual participant data. Sports Med 2025;55:655–673"
+doi = "10.1007/s40279-024-02149-3"
+[sources.helgerud2007]
+cite = "Helgerud J, Høydal K, Wang E, et al. Aerobic high-intensity intervals improve VO2max more than moderate training. Med Sci Sports Exerc 2007;39:665–671"
+doi = "10.1249/mss.0b013e3180304570"
+[sources.seiler2013]
+cite = "Seiler S, Jøranson K, Olesen BV, Hetlelid KJ. Adaptations to aerobic interval training: interactive effects of exercise intensity and total work duration. Scand J Med Sci Sports 2013;23:74–83"
+doi = "10.1111/j.1600-0838.2011.01351.x"
+[sources.neal2013]
+cite = "Neal CM, Hunter AM, Brennan L, et al. Six weeks of a polarized training-intensity distribution leads to greater physiological and performance adaptations than a threshold model in trained cyclists. J Appl Physiol 2013;114:461–471"
+doi = "10.1152/japplphysiol.00652.2012"
+[sources.londeree1997]
+cite = "Londeree BR. Effect of training on lactate/ventilatory thresholds: a meta-analysis. Med Sci Sports Exerc 1997;29:837–843"
+doi = "10.1097/00005768-199706000-00016"
+[sources.bacon2013]
+cite = "Bacon AP, Carter RE, Ogle EA, Joyner MJ. VO2max trainability and high intensity interval training in humans: a meta-analysis. PLoS One 2013;8:e73182"
+doi = "10.1371/journal.pone.0073182"
+[sources.wen2019]
+cite = "Wen D, Utesch T, Wu J, et al. Effects of different protocols of high intensity interval training for VO2max improvements in adults: a meta-analysis of randomised controlled trials. J Sci Med Sport 2019;22:941–947"
+doi = "10.1016/j.jsams.2019.01.013"
+[sources.sylta2016]
+cite = "Sylta Ø, Tønnessen E, Hammarström D, et al. The effect of different high-intensity periodization models on endurance adaptations. Med Sci Sports Exerc 2016;48:2165–2174"
+doi = "10.1249/MSS.0000000000001007"
+[sources.hickson1981]
+cite = "Hickson RC, Rosenkoetter MA. Reduced training frequencies and maintenance of increased aerobic power. Med Sci Sports Exerc 1981;13:13–16"
+doi = "10.1249/00005768-198101000-00011"
+[sources.hickson1982]
+cite = "Hickson RC, Kanakis C, Davis JR, et al. Reduced training duration effects on aerobic power, endurance, and cardiac growth. J Appl Physiol 1982;53:225–229"
+doi = "10.1152/jappl.1982.53.1.225"
+[sources.hickson1985]
+cite = "Hickson RC, Foster C, Pollock ML, et al. Reduced training intensities and loss of aerobic power, endurance, and cardiac growth. J Appl Physiol 1985;58:492–499"
+doi = "10.1152/jappl.1985.58.2.492"
+[sources.spiering2021]
+cite = "Spiering BA, Mujika I, Sharp MA, Foulis SA. Maintaining physical performance: the minimal dose of exercise needed to preserve endurance and strength over time. J Strength Cond Res 2021;35:1449–1458"
+doi = "10.1519/jsc.0000000000003964"
+[sources.madsen1993]
+cite = "Madsen K, Pedersen PK, Djurhuus MS, Klitgaard NA. Effects of detraining on endurance capacity and metabolic changes during prolonged exhaustive exercise. J Appl Physiol 1993;75:1444–1451"
+doi = "10.1152/jappl.1993.75.4.1444"
+[sources.coyle1984]
+cite = "Coyle EF, Martin WH, Sinacore DR, et al. Time course of loss of adaptations after stopping prolonged intense endurance training. J Appl Physiol 1984;57:1857–1864"
+doi = "10.1152/jappl.1984.57.6.1857"
+[sources.houmard1992]
+cite = "Houmard JA, Hortobágyi T, Johns RA, et al. Effect of short-term training cessation on performance measures in distance runners. Int J Sports Med 1992;13:572–576"
+doi = "10.1055/s-2007-1024567"
+[sources.zheng2022]
+cite = "Zheng J, Pan T, Jiang Y, Shen Y. Effects of short- and long-term detraining on maximal oxygen uptake in athletes: a systematic review and meta-analysis. Biomed Res Int 2022;2022:2130993"
+doi = "10.1155/2022/2130993"
+[sources.shepley1992]
+cite = "Shepley B, MacDougall JD, Cipriano N, et al. Physiological effects of tapering in highly trained athletes. J Appl Physiol 1992;72:706–711"
+doi = "10.1152/jappl.1992.72.2.706"
+[sources.houmard1994]
+cite = "Houmard JA, Scott BK, Justice CL, Chenier TC. The effects of taper on performance in distance runners. Med Sci Sports Exerc 1994;26:624–631"
+doi = "10.1249/00005768-199405000-00016"
+[sources.spilsbury2021]
+cite = "Spilsbury KL, Fudge BW, Nimmo MA, Faulkner SH. Lower volume throughout the taper and higher intensity in the last interval session prior to a 1500 m time trial improves performance. Appl Physiol Nutr Metab 2021;46:1345–1353"
+doi = "10.1139/apnm-2021-0103"
+[sources.macchi2021]
+cite = "Macchi R, Vercruyssen F, Hays A, et al. Sex influence on the functional recovery pattern after a graded running race: original analysis to identify the recovery profiles. Front Physiol 2021;12:649396"
+doi = "10.3389/fphys.2021.649396"
+[sources.sherman1984]
+cite = "Sherman WM, Armstrong LE, Murray TM, et al. Effect of a 42.2-km footrace and subsequent rest or exercise on muscular strength and work capacity. J Appl Physiol 1984;57:1668–1673"
+doi = "10.1152/jappl.1984.57.6.1668"
+[sources.petersen2007]
+cite = "Petersen K, Hansen CB, Aagaard P, Madsen K. Muscle mechanical characteristics in fatigue and recovery from a marathon race in highly trained runners. Eur J Appl Physiol 2007;101:385–396"
+doi = "10.1007/s00421-007-0504-x"
+[sources.stanley2013]
+cite = "Stanley J, Peake JM, Buchheit M. Cardiac parasympathetic reactivation following exercise: implications for training prescription. Sports Med 2013;43:1259–1277"
+doi = "10.1007/s40279-013-0083-4"
+[sources.schwellnus2022]
+cite = "Schwellnus M, Adami PE, Bougault V, et al. International Olympic Committee (IOC) consensus statement on acute respiratory illness in athletes part 1: acute respiratory infections. Br J Sports Med 2022;56:1066–1088"
+doi = "10.1136/bjsports-2022-105759"
+[sources.snyders2022]
+cite = "Snyders C, Pyne DB, Sewry N, Hull JH, Kaulback K, Schwellnus M. Acute respiratory illness and return to sport: a systematic review and meta-analysis by a subgroup of the IOC consensus on 'acute respiratory illness in the athlete'. Br J Sports Med 2022;56:223–232"
+doi = "10.1136/bjsports-2021-104719"
+[sources.weidner1998]
+cite = "Weidner TG, Cranston T, Schurr T, Kaminsky LA. The effect of exercise training on the severity and duration of a viral upper respiratory illness. Med Sci Sports Exerc 1998;30:1578–1583"
+doi = "10.1097/00005768-199811000-00004"
+[sources.craven2022]
+cite = "Craven J, McCartney D, Desbrow B, Sabapathy S, Bellinger P, Roberts L, Irwin C. Effects of acute sleep loss on physical performance: a systematic and meta-analytical review. Sports Med 2022;52:2669–2690"
+doi = "10.1007/s40279-022-01706-y"
+[sources.nuuttila2024]
+cite = "Nuuttila OP, Uusitalo A, Kokkonen VP, Weerarathna N, Kyröläinen H. Monitoring fatigue state with heart rate-based and subjective methods during intensified training in recreational runners. Eur J Sport Sci 2024;24:857–869"
+doi = "10.1002/ejsc.12115"
+[sources.gavriloff2018]
+cite = "Gavriloff D, Sheaves B, Juss A, Espie CA, Miller CB, Kyle SD. Sham sleep feedback delivered via actigraphy biases daytime symptom reports in people with insomnia: implications for insomnia disorder and wearable devices. J Sleep Res 2018;27:e12726"
+doi = "10.1111/jsr.12726"
+[sources.siepe2025]
+cite = "Siepe BS, Tutunji R, Rieble CL, Proppert RKK, Fried EI. Associations between ecological momentary assessment and passive sensor data in a large student sample. J Psychopathol Clin Sci 2025;134:912–925"
+doi = "10.1037/abn0001013"
+[sources.haddad2017]
+cite = "Haddad M, Stylianides G, Djaoui L, Dellal A, Chamari K. Session-RPE method for training load monitoring: validity, ecological usefulness, and influencing factors. Front Neurosci 2017;11:612"
+doi = "10.3389/fnins.2017.00612"
+[sources.ardern2016]
+cite = "Ardern CL, Glasgow P, Schneiders A, et al. 2016 Consensus statement on return to sport from the First World Congress in Sports Physical Therapy, Bern. Br J Sports Med 2016;50:853–864"
+doi = "10.1136/bjsports-2016-096278"
+[sources.silbernagel2007]
+cite = "Silbernagel KG, Thomeé R, Eriksson BI, Karlsson J. Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy: a randomized controlled study. Am J Sports Med 2007;35:897–906"
+doi = "10.1177/0363546506298279"
+[sources.smith2017]
+cite = "Smith BE, Hendrick P, Smith TO, et al. Should exercises be painful in the management of chronic musculoskeletal pain? A systematic review and meta-analysis. Br J Sports Med 2017;51:1679–1687"
+doi = "10.1136/bjsports-2016-097383"
+[sources.mcnulty2020]
+cite = "McNulty KL, Elliott-Sale KJ, Dolan E, et al. The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Med 2020;50:1813–1827"
+doi = "10.1007/s40279-020-01319-3"
+[sources.colenso2023]
+cite = "Colenso-Semple LM, D'Souza AC, Elliott-Sale KJ, Phillips SM. Current evidence shows no influence of women's menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Front Sports Act Living 2023;5:1054542"
+doi = "10.3389/fspor.2023.1054542"
+[sources.schmalenberger2019]
+cite = "Schmalenberger KM, Eisenlohr-Moul TA, Würth L, Schneider E, Thayer JF, Ditzen B, Jarczok MN. A systematic review and meta-analysis of within-person changes in cardiac vagal activity across the menstrual cycle: implications for female health and future studies. J Clin Med 2019;8:1946"
+doi = "10.3390/jcm8111946"
+[sources.dejager2026]
+cite = "de Jager E, Caulfield B, Angelidi E, MacNamee B, Holden S. Wearable-derived heart rate variability across the menstrual cycle, hormonal contraceptive use, and reproductive life stages in females: a living systematic review. Sports Med 2026;56:1153–1173"
+doi = "10.1007/s40279-025-02388-y"
+[sources.leota2025]
+cite = "Leota J, Presby DM, Le F, et al. Dose-response relationship between evening exercise and sleep. Nat Commun 2025;16:3297"
+doi = "10.1038/s41467-025-58271-x"
+[sources.hirshkowitz2015]
+cite = "Hirshkowitz M, Whiton K, Albert SM, et al. National Sleep Foundation's sleep time duration recommendations: methodology and results summary. Sleep Health 2015;1:40–43"
+doi = "10.1016/j.sleh.2014.12.010"
+[sources.patel2021]
+cite = "Patel MS, Bachireddy C, Small DS, et al. Effect of goal-setting approaches within a gamification intervention to increase physical activity among economically disadvantaged adults at elevated risk for major adverse cardiovascular events: the ENGAGE randomized clinical trial. JAMA Cardiol 2021;6:1387–1396"
+doi = "10.1001/jamacardio.2021.3176"

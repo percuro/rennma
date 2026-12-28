@@ -1,13 +1,13 @@
 # Trainingsplanung: Quellen
 
-Was die Trainingsplanung von rennma aus der Literatur übernimmt, wie gut das belegt ist und was davon nur Gewohnheit ist. Das Regelwerk selbst steht in `backend/app/services/planning/rules_v2.toml`; jede Regel dort nennt ihre Quellen mit dem Kürzel aus diesem Dokument. Ein Test hält beide zusammen: Keine Quelle im Regelwerk ohne Eintrag hier, keine Regel hier, die es dort nicht gibt.
+Was die Trainingsplanung von rennma aus der Literatur übernimmt, wie gut das belegt ist und was davon nur Gewohnheit ist. Das Regelwerk selbst steht in `backend/app/services/planning/rules_v3.toml`; jede Regel dort nennt ihre Quellen mit dem Kürzel aus diesem Dokument. Ein Test hält beide zusammen: Keine Quelle im Regelwerk ohne Eintrag hier, keine Regel hier, die es dort nicht gibt.
 
-Stand: 23.12.2026, Regelwerk 1.2 (neu: Abschnitte ohne Rennen, Schwerpunkte, Nebenrennen). Alles aus 1.1 gilt unverändert; `rules_v1.toml` bleibt als alte Fassung liegen.
+Stand: 28.12.2026, Regelwerk 1.3 (neu: Bilanz am Morgen und am Abend, Krankheit, Verletzung, Zyklus, Empfehlung ohne Plan, Challenge). Alles aus 1.2 gilt unverändert; `rules_v1.toml` und `rules_v2.toml` bleiben als alte Fassungen liegen.
 
 ## Wie geprüft wurde
 
 - **Nur begutachtete Zeitschriften.** Keine Blogs, keine Herstellerseiten, keine Preprints.
-- **Jede Arbeit gibt es.** Alle Einträge sind bei Crossref über die DOI nachgeschlagen; Autoren, Jahr, Band und Seiten im Regelwerk stimmen mit Crossref überein (zuletzt am 23.12.2026 abgeglichen).
+- **Jede Arbeit gibt es.** Alle Einträge sind bei Crossref über die DOI nachgeschlagen; Autoren, Jahr, Band und Seiten im Regelwerk stimmen mit Crossref überein (zuletzt am 28.12.2026 abgeglichen; wo Crossref Band oder Seiten fehlen, bei PubMed).
 - **Lesestand je Quelle**, ehrlich angegeben:
   - **V** – Volltext frei zugänglich (PubMed Central); die Stellen mit den Zahlen, auf die sich eine Regel stützt, sind dort nachgelesen.
   - **Z** – nur die Zusammenfassung gelesen (Europe PMC). Der Volltext liegt hinter einer Bezahlschranke oder wurde nicht durchgesehen.
@@ -25,7 +25,7 @@ So heißen sie im Regelwerk und so stehen sie später unter „Warum diese Einhe
 - **Ableitung** – aus den Quellen gefolgert, selbst nicht geprüft. Hier steckt eigenes Urteil.
 - **Konvention** – übliche Praxis, nicht belegt. Diese Zahlen sind Stellschrauben.
 
-Von den 41 Regeln sind 3 durch Meta-Analysen gestützt, 2 durch kontrollierte Studien, 6 durch Beobachtung, 3 durch Übersichtsarbeiten; 18 sind Ableitungen und 9 Konventionen. Der Plan ist also eher eine sorgfältig begründete Konvention als angewandte Wissenschaft, und das Regelwerk sagt das an jeder Stelle dazu.
+Von den 57 Regeln sind 3 durch Meta-Analysen gestützt, 2 durch kontrollierte Studien, 7 durch Beobachtung, 3 durch Übersichtsarbeiten; 30 sind Ableitungen und 12 Konventionen. Der Plan ist also eher eine sorgfältig begründete Konvention als angewandte Wissenschaft, und das Regelwerk sagt das an jeder Stelle dazu.
 
 ## Was sich gegenüber dem ersten Plan geändert hat
 
@@ -62,6 +62,9 @@ Der Plan vom 20.12.2026 zitierte einiges aus dem Gedächtnis. Beim Nachlesen sti
 - **Reihenfolge der Schwerpunkte:** Bei Sylta 2016 war sie egal. Der Wechsel Grundlage, Schwelle, VO2max ist Gewohnheit.
 - **Wiedereinstieg nach einer Pause:** Wie viel verloren geht, ist gut beschrieben; wie man am besten zurückkommt, hat keine gefundene Studie verglichen.
 - **Nebenrennen mitten im Aufbau:** Untersucht ist das Tapering vor dem einen wichtigen Rennen, meist über sieben Tage. Zu zwei bis vier leichteren Tagen vor einem unwichtigen fand sich nichts.
+- **Tage bis zum ersten harten Training nach einer Krankheit:** Der IOC-Konsens nennt keine Zahl, nur vier Studien berichten sie überhaupt.
+- **Fristen nach einer Verletzung,** wenn die App die Verletzung nicht kennt: keine gefunden. Die Stufen hier sind vorsichtig gesetzt und ersetzen keinen ärztlichen Rat.
+- **Garmins Ruhepuls als Zeichen für Überlastung:** Geprüft ist der Puls der Nacht mit anderen Geräten. Zum Zyklus liefert Garmin rennma nichts; die Tage werden von Hand eingetragen.
 - **Erholung nach Rad-, Schwimm- und Langlaufrennen:** keine passende Studie gefunden; die Tage sind geschätzt. Auch wie viel eines Rennens in welchem Bereich liegt, ist geschätzt.
 
 ## Regeln und ihre Quellen
@@ -150,6 +153,38 @@ Der Text jeder Regel steht hier so, wie er im Regelwerk steht.
   Das Rennen zählt als harte Einheit und mit seiner ganzen Dauer zur Woche; dafür fällt eine andere harte Einheit weg. Wie hart welche Strecke ist, ist geschätzt.
 - `side_race_recovery` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `macchi2021`, `sherman1984`, `petersen2007`, `stanley2013`
   Nach einem Nebenrennen kommen lockere, kürzere Tage: zwei nach 5 km, fünf nach einem Halbmarathon, vierzehn nach einem Marathon. Nach hügeligen 20 km waren Läuferinnen und Läufer nach vier Tagen noch nicht ganz erholt, nach einem Marathon nach sieben. Für Rad, Schwimmen und Langlauf sind die Tage geschätzt.
+- `impression_first` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `saw2016`, `gavriloff2018`
+  Erst kommt deine Einschätzung, dann stehen die Werte der Nacht da. Das eigene Befinden bildet Belastung besser ab als Messwerte, und eine Zahl zur Nacht färbt, wie man sich danach fühlt. Gezeigt ist das an Menschen mit Schlafstörung.
+- `night_short` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `craven2022`, `nuuttila2024`
+  Eine kurze Nacht und ein erhöhter Ruhepuls machen eine harte Einheit nur zusammen leichter, und nur, wenn deine Einschätzung fehlt oder mittelmäßig ist. Nach höchstens sechs Stunden Schlaf war die Leistung im Schnitt um gut sieben Prozent geringer, am Morgen kaum. Beim Ruhepuls allein ist der Zusammenhang schwach.
+- `shown_only` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `siepe2025`
+  Body Battery und Stress stehen da, entscheiden aber nichts. In einer Studie mit 781 Studierenden passte der Stresswert von Garmin bei den meisten nicht zum eigenen Empfinden.
+- `exertion_counts` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `haddad2017`
+  Was du mit 7 von 10 oder mehr bewertest, zählt als harter Tag, auch wenn der Puls es nicht zeigt, etwa bei Kraft. Die Skala ist gut geprüft, die Grenze bei 7 ist unsere.
+- `illness_rest` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `schwellnus2022`, `weidner1998`
+  Bei Fieber, Husten in der Brust, Gliederschmerzen oder Magen-Darm ist Pause. Bei Schnupfen oder Halsweh höchstens kurz und locker: Bei einem Schnupfenvirus verlängerte mäßiges Training die Beschwerden nicht, geprüft an nur 50 Personen. Welche Belastung bei leichter Erkrankung sicher ist, weiß laut IOC-Konsens niemand genau.
+- `illness_return` · Konvention aus der Praxis, nicht belegt · Quellen: `schwellnus2022`, `snyders2022`
+  Nach leichter Krankheit kommen zwei lockere Tage, nach starker so viele, wie sie gedauert hat, höchstens sieben. Erst dann wieder hart. Belegt ist, stufenweise und nach Beschwerden zurückzukommen; eine feste Zahl von Tagen nennt der IOC-Konsens nicht, diese hier ist unsere.
+- `injury_sport` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `ardern2016`, `menges2026`
+  Eine Verletzung sperrt nur die Sportart, die du nennst. Deine Form sinkt dadurch nicht. Was geht, bleibt locker im Plan: Rad statt Laufen brachte bei Gesunden keinen belegten Nachteil für die Ausdauer, aber nur in sieben kleinen Studien.
+- `injury_pain` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `silbernagel2007`, `smith2017`
+  Etwas Schmerz beim Training heißt nicht aufhören, deutlicher Schmerz schon. Mit Schmerzkontrolle weiter zu laufen schadete bei Beschwerden der Achillessehne nicht; das waren 38 Personen mit genau dieser Verletzung.
+- `injury_return` · Konvention aus der Praxis, nicht belegt · Quellen: `ardern2016`
+  Zurück geht es in Stufen: erst eine Woche mit etwa der halben üblichen Dauer, hart frühestens nach zwei Wochen ohne deutliche Schmerzen. Nach weniger als einer Woche Pause genügen drei lockere Tage. Dass es stufenweise gehen soll, ist Konsens; die Fristen sind unsere.
+- `cycle_form` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `mcnulty2020`, `colenso2023`
+  Die Periode senkt die Form nicht von selbst. Im Schnitt ist der Unterschied in der Leistung sehr klein und schlecht belegt, von Mensch zu Mensch sehr verschieden. Beschwerden zählen deshalb über deine Einschätzung. Training nach Zyklusphase gibt es hier nicht, dafür reichen die Belege nicht.
+- `cycle_compare` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `schmalenberger2019`, `dejager2026`
+  In der zweiten Zyklushälfte ist die HRV im Schnitt niedriger, ohne dass man schlechter erholt ist. Nach drei eingetragenen Zyklen wird deshalb mit derselben Zyklushälfte verglichen. Bis dahin macht eine niedrige HRV in dieser Zeit allein nichts leichter. Wo die Hälften beginnen, ist geschätzt.
+- `advice_open` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `seiler2010`, `stanley2013`, `casado2022`
+  Ohne Plan gilt: hart frühestens am dritten Tag nach der letzten harten Einheit, höchstens zwei bis drei harte je Woche, sonst zügig oder locker. Nach Hartem braucht das vegetative Nervensystem mindestens 48 Stunden. Bei wenig Verlauf bleibt es bei locker.
+- `advice_minutes` · Konvention aus der Praxis, nicht belegt · Quellen: keine
+  Die Dauer kommt aus deinen Einheiten der letzten vier Wochen: um deine übliche herum, bei Zügigem und Hartem eher kürzer. Nach sechs Tagen Training hintereinander heißt es Pause.
+- `late_training` · Beobachtung · Quellen: `leota2025`
+  Endet anstrengendes Training weniger als vier Stunden vor dem Schlafen, beginnt der Schlaf im Schnitt später, ist kürzer, und die HRV der Nacht ist niedriger. Bei mindestens vier Stunden Abstand zeigte sich das nicht. Beobachtet an 14.689 Personen, kein Versuch.
+- `bedtime` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `hirshkowitz2015`
+  Die Schlafenszeit ist deine übliche Aufstehzeit minus dein üblicher Schlaf, mindestens aber sieben Stunden. Für Erwachsene gelten sieben bis neun Stunden als passend.
+- `challenge_choice` · Ableitung aus den Quellen, selbst nicht geprüft · Quellen: `patel2021`
+  Drei Vorschläge, du wählst, und sie gelten gleich heute. Selbst gewählte Ziele, die sofort beginnen, brachten in einem Versuch rund 1.400 Schritte mehr am Tag. Teilgenommen haben Menschen mit erhöhtem Herzrisiko, also nur bedingt übertragbar.
 
 ## Quellen nach Thema
 
@@ -364,6 +399,59 @@ Dazu `bosquet2007` oben.
 - `stanley2013` · Stanley, Peake, Buchheit, Sports Med 2013 · doi:10.1007/s40279-013-0083-4 · Z · Übersichtsarbeit
   Befund: Bis sich das vegetative Nervensystem erholt, dauert es nach Lockerem bis 24 Stunden, nach Schwellentraining 24 bis 48, nach Hartem mindestens 48. Grenze: nur die HRV, nicht Muskeln und Sehnen.
 
+### Nacht, Messwerte und eigener Eindruck
+
+- `craven2022` · Craven et al., Sports Med 2022 · doi:10.1007/s40279-022-01706-y · V · Meta-Analyse
+  Befund: 69 Arbeiten, 959 Personen. Nach höchstens sechs Stunden Schlaf war die körperliche Leistung im Schnitt um 7,56 % geringer (95 %-Bereich 3,1 bis 11,9 %); der Verlust wächst mit jeder wachen Stunde um etwa 0,4 %, am Morgen ist er am kleinsten. Grenze: sehr uneinheitlich (I² 98 %), 89 % Männer, meist ganze oder halbe Nächte im Labor.
+- `nuuttila2024` · Nuuttila et al., Eur J Sport Sci 2024 · doi:10.1002/ejsc.12115 · V · kontrollierte Studie
+  Befund: 24 Freizeitläufer mit gesteigertem Training. Bei den 8 Überlasteten stieg der Nachtpuls um 3,2 %, bei den 12 gut Angepassten sank er um 2,8 %. Am empfindlichsten waren die eigenen Angaben. Grenze: sehr wenige Personen; die Autoren nennen keine übertragbaren Grenzwerte. Der Ruhepuls war weniger eindeutig, und Garmins Ruhepuls ist nicht genau der gemessene Nachtpuls. Deshalb zählt er nie allein.
+- `gavriloff2018` · Gavriloff et al., J Sleep Res 2018 · doi:10.1111/jsr.12726 · Z · kontrollierte Studie
+  Befund: 63 Personen mit Schlafstörung. Wer eine erfundene schlechte Schlafbewertung sah, fühlte sich danach tagsüber schlechter. Grenze: Menschen mit Schlafstörung.
+- `siepe2025` · Siepe et al., J Psychopathol Clin Sci 2025 · doi:10.1037/abn0001013 · Z · Beobachtung
+  Befund: 781 Studierende. Garmins Stresswert und der selbst berichtete Stress hingen bei den meisten nicht zusammen. Grenze: Studierende, ein Modell.
+- `haddad2017` · Haddad et al., Front Neurosci 2017 · doi:10.3389/fnins.2017.00612 · V · Übersichtsarbeit
+  Befund: 36 Studien stützen die Bewertung der ganzen Einheit auf der Skala von 0 bis 10 als Maß der Belastung, über viele Sportarten. Grenze: Ab welcher Zahl ein Tag als hart gilt, sagt die Arbeit nicht; die 7 ist gesetzt.
+
+### Krankheit
+
+- `schwellnus2022` · Schwellnus et al. (IOC-Konsens), Br J Sports Med 2022 · doi:10.1136/bjsports-2022-105759 · V · Übersichtsarbeit
+  Befund: Rückkehr in Stufen und nach Beschwerden. Solange in Ruhe Fieber, Schüttelfrost, starke Müdigkeit, Gliederschmerzen, Atemnot, Brustschmerz, Schwindel oder stärkerer Husten da sind, kein Training; danach ein Versuch mit 60 bis 70 % der üblichen Belastung und Kontrolle während, gleich danach und nach 24 Stunden. Bei mäßiger oder schwerer Erkrankung ärztlich begleitet. Grenze: Die Autoren nennen **keine feste Zahl von Tagen** und schreiben, dass die sichere Belastung bei leichter Erkrankung nicht bekannt ist. Magen-Darm kommt nicht vor.
+- `snyders2022` · Snyders et al., Br J Sports Med 2022 · doi:10.1136/bjsports-2021-104719 · Z · Meta-Analyse
+  Befund: 54 Studien, 31.065 Sportlerinnen und Sportler. Beschwerden dauern im Schnitt 7,1 Tage; rund 80 % verlieren keinen Trainingstag. Grenze: nur vier Studien berichten die Tage bis zur Rückkehr.
+- `weidner1998` · Weidner et al., Med Sci Sports Exerc 1998 · doi:10.1097/00005768-199811000-00004 · Z · kontrollierte Studie
+  Befund: 50 Personen mit einem Schnupfenvirus. 40 Minuten bei 70 % der Pulsreserve jeden zweiten Tag änderten weder Stärke noch Dauer der Beschwerden. Grenze: ein einziges, harmloses Virus; auf Grippe oder Fieber nicht übertragbar.
+
+### Verletzung
+
+- `ardern2016` · Ardern et al. (Konsens Bern), Br J Sports Med 2016 · doi:10.1136/bjsports-2016-096278 · Z · Übersichtsarbeit
+  Befund: Die Rückkehr zum Sport ist ein stufenweiser Weg, keine einzelne Entscheidung am Ende. Grenze: Die Autoren nennen die Belege knapp; feste Fristen stehen dort nicht.
+- `silbernagel2007` · Silbernagel et al., Am J Sports Med 2007 · doi:10.1177/0363546506298279 · Z · kontrollierte Studie
+  Befund: 38 Personen mit Beschwerden der Achillessehne. Weiter laufen und springen mit Schmerzkontrolle war nicht schlechter als sechs Wochen Pause davon. Grenze: eine Verletzung, wenige Personen.
+- `smith2017` · Smith et al., Br J Sports Med 2017 · doi:10.1136/bjsports-2016-097383 · V · Meta-Analyse
+  Befund: Übungen, die etwas wehtun dürfen, waren bei chronischen Schmerzen kurzfristig leicht im Vorteil (SMD −0,28), mittel- und langfristig gleich. Grenze: chronische Beschwerden, keine frischen Verletzungen.
+
+Für den Ersatz einer Sportart durch eine andere gilt außerdem `menges2026` (oben): kein belegter Nachteil von Rad statt Laufen, aber auch kein Beleg, dass beide austauschbar sind.
+
+### Zyklus
+
+- `mcnulty2020` · McNulty et al., Sports Med 2020 · doi:10.1007/s40279-020-01319-3 · V · Meta-Analyse
+  Befund: 78 Studien. Der Unterschied der Leistung zwischen den Phasen ist im Schnitt sehr klein (Effekt −0,06, am größten −0,14 zu Beginn). Grenze: Die Autoren nennen die Belege von niedriger Qualität und die Unterschiede zwischen Menschen groß; allgemeine Vorgaben leiten sie nicht ab.
+- `colenso2023` · Colenso-Semple et al., Front Sports Act Living 2023 · doi:10.3389/fspor.2023.1054542 · V · systematische Übersicht
+  Befund: Für Krafttraining nach Zyklusphase ist es verfrüht, einen Vorteil zu behaupten. Grenze: Übersicht über Übersichten von geringer Qualität.
+- `schmalenberger2019` · Schmalenberger et al., J Clin Med 2019 · doi:10.3390/jcm8111946 · V · Meta-Analyse
+  Befund: 37 Studien, 1.004 Personen. Die HRV ist in der zweiten Zyklushälfte niedriger als in der ersten (d = −0,39; −0,67 bis −0,11), am deutlichsten kurz vor der Periode. Grenze: nur natürliche Zyklen; mit hormoneller Verhütung anders oder gar nicht.
+- `dejager2026` · de Jager et al., Sports Med 2026 · doi:10.1007/s40279-025-02388-y · V · systematische Übersicht
+  Befund: 16 Studien mit Uhren und Ringen. Die HRV ist zu Beginn des Zyklus höher und gegen Ende niedriger, 3 bis 9 %. Grenze: wenige Studien, verschiedene Geräte.
+
+### Abend, Schlaf und Challenge
+
+- `leota2025` · Leota et al., Nat Commun 2025 · doi:10.1038/s41467-025-58271-x · V · Beobachtung
+  Befund: 14.689 Personen, über vier Millionen Nächte. Endet anstrengendes Training weniger als vier Stunden vor dem Schlafen, beginnt der Schlaf später, ist kürzer, der Ruhepuls höher und die HRV niedriger. Bei mindestens vier Stunden Abstand kein Zusammenhang. Grenze: Beobachtung, Träger eines Armbands.
+- `hirshkowitz2015` · Hirshkowitz et al., Sleep Health 2015 · doi:10.1016/j.sleh.2014.12.010 · Z · Übersichtsarbeit
+  Befund: Ein Gremium aus 18 Fachleuten nennt für Erwachsene 7 bis 9 Stunden Schlaf, ab dem höheren Alter 7 bis 8. Grenze: Konsens; der Bedarf ist verschieden.
+- `patel2021` · Patel et al., JAMA Cardiol 2021 · doi:10.1001/jamacardio.2021.3176 · Z · kontrollierte Studie
+  Befund: 500 Personen. Wer sein Schrittziel selbst wählte und sofort damit begann, ging im Schnitt 1.384 Schritte mehr am Tag als ohne. Grenze: Menschen mit erhöhtem Herzrisiko und wenig Geld, mit Punkten und Stufen, die es hier nicht gibt.
+
 ## Gelesen, aber keine Regel stützt sich darauf
 
 - Sylta, Tønnessen, Seiler 2014, Int J Sports Physiol Perform, doi:10.1123/ijspp.2013-0298 (Z): Dieselben Einheiten ergeben nach Zeit in Pulszonen 96 % locker, nach dem Ziel der Einheit 87 %. Wichtig für Soll und Ist in R2: Gemessene Zonenzeit darf nicht direkt gegen die geplanten Minuten gehalten werden.
@@ -373,7 +461,7 @@ Dazu `bosquet2007` oben.
 - Ramskov et al. 2018, BMJ Open Sport Exerc Med, doi:10.1136/bmjsem-2017-000333 (V): Steigerung über Tempo oder Umfang bei Läufern; kein Unterschied bei Verletzungen.
 - Impellizzeri et al. 2020, Int J Sports Physiol Perform, doi:10.1123/ijspp.2019-0864 und 2021, Sports Med, doi:10.1007/s40279-020-01378-6 (Z): Kritik am Verhältnis akut zu chronisch. Begründet, warum es nicht verwendet wird.
 - Hellard et al. 2006, J Sports Sci, doi:10.1080/02640410500244697 (Z): Grenzen des Banister-Modells. Begründet, warum es keine Leistungsvorhersage gibt.
-- Foster 1998, Med Sci Sports Exerc, doi:10.1097/00005768-199807000-00023; Foster et al. 2001, J Strength Cond Res, doi:10.1519/00124278-200102000-00019 (Z); Haddad et al. 2017, Front Neurosci, doi:10.3389/fnins.2017.00612 (V): Belastung aus Dauer mal empfundener Anstrengung. Kommt mit der Bewertung in R2 in Frage, nicht für den Plan.
+- Foster 1998, Med Sci Sports Exerc, doi:10.1097/00005768-199807000-00023; Foster et al. 2001, J Strength Cond Res, doi:10.1519/00124278-200102000-00019 (Z): Belastung aus Dauer mal empfundener Anstrengung. Die Skala selbst wird genutzt (`haddad2017`), das Produkt nicht.
 - Mujika & Padilla 2000, Sports Med, doi:10.2165/00007256-200030020-00002 (Z): Folgen von Trainingspausen.
 - Lucía et al. 2003, Med Sci Sports Exerc, doi:10.1249/01.mss.0000064999.82036.b4 (Z): Belastung bei Radrundfahrten.
 - Wiewelhove et al. 2018, PLoS One, doi:10.1371/journal.pone.0207313 (Z): Erholung nach einem Halbmarathon mit verschiedenen Maßnahmen; zu speziell für eine Regel.
@@ -386,9 +474,10 @@ Dazu `bosquet2007` oben.
 - Loy et al. 1995, Sports Med, doi:10.2165/00007256-199519010-00001 (–): keine Zusammenfassung verfügbar, nicht gelesen.
 - Cejuela & Esteve-Lanao 2011, J Hum Sport Exerc, doi:10.4100/jhse.2011.62.03 (–): nicht auffindbar in Europe PMC, nicht gelesen. Die Belastungsfaktoren daraus sind über `cejuela2022` bestätigt.
 - Ein Konsenspapier zu Entlastungswochen wurde gesucht und nicht sicher gefunden; es wird nicht zitiert.
+- Doherty et al. 2025, Transl Exerc Biomed, doi:10.1515/teb-2025-0001 und Cunha et al. 2023, Sports Med Open, doi:10.1186/s40798-023-00599-z (–): zu Bereitschaftswerten von Uhren und zu Schlaf; nicht gelesen.
 
 ## Was im Regelwerk Befund ist und was Stellschraube
 
 - **Aus den Quellen:** überwiegend locker (mindestens 80 %); pyramidal oder polarisiert, nicht schwellenlastig; Tapering mit 41 bis 60 % weniger Umfang bei gleicher Intensität; kein Lauf mehr als 10 % über dem längsten der letzten 30 Tage; Schwimmen überträgt sich nicht; HRV als Wochenmittel gegen den eigenen Bereich mit ± 0,5 Standardabweichungen; Krafttraining ein- bis zweimal je Woche; für VO2max Intervalle über 2 Minuten mit mindestens 15 Minuten Belastung über 4 bis 12 Wochen; Form halten mit einem Drittel weniger Umfang, wenn die Intensität bleibt.
-- **Abgeleitet:** alle Zielbereiche in Prozent von Schwellenpuls, Schwellentempo, FTP und kritischer Schwimmgeschwindigkeit; die Anteile 80 / 15 / 5 und 80 / 5 / 15; wie viel lockeren Umfang eine andere Sportart übernehmen darf (50 % in der Grundlage, 30 % im Aufbau, 15 % spezifisch, 0 % im Tapering; Langlaufen für Laufen und Rad im Aufbau nur 20 %, danach nichts); mindestens zwei Läufe je Woche; der Wiedereinstieg bei der Hälfte der geplanten Woche, als eigener Abschnitt bei 60 % des gewohnten Umfangs; Schwelle und VO2max höchstens acht Wochen am Stück; die leichteren Tage vor und nach einem Nebenrennen.
-- **Konvention:** Phasenlängen; höchstens 10 % mehr je Woche; jede vierte Woche Entlastung mit 25 % weniger; Dauer, Aufwärmen und Wiederholungen der Einheiten; die Aufteilung im Triathlon; ein freier Tag vor dem Wettkampf; die Erneuerung alle zwölf Wochen und die Reihenfolge der Schwerpunkte; die Grenzen, nach denen die App einen Schwerpunkt vorschlägt; Dauer und Verteilung eines Nebenrennens.
+- **Abgeleitet:** alle Zielbereiche in Prozent von Schwellenpuls, Schwellentempo, FTP und kritischer Schwimmgeschwindigkeit; die Anteile 80 / 15 / 5 und 80 / 5 / 15; wie viel lockeren Umfang eine andere Sportart übernehmen darf (50 % in der Grundlage, 30 % im Aufbau, 15 % spezifisch, 0 % im Tapering; Langlaufen für Laufen und Rad im Aufbau nur 20 %, danach nichts); mindestens zwei Läufe je Woche; der Wiedereinstieg bei der Hälfte der geplanten Woche, als eigener Abschnitt bei 60 % des gewohnten Umfangs; Schwelle und VO2max höchstens acht Wochen am Stück; die leichteren Tage vor und nach einem Nebenrennen; was eine kurze Nacht mit erhöhtem Ruhepuls bedeutet; ab 7 von 10 ein harter Tag; der Vergleich der HRV mit derselben Zyklushälfte und die 14 Tage, die als zweite Hälfte gelten; ohne Plan hart frühestens am dritten Tag.
+- **Konvention:** Phasenlängen; höchstens 10 % mehr je Woche; jede vierte Woche Entlastung mit 25 % weniger; Dauer, Aufwärmen und Wiederholungen der Einheiten; die Aufteilung im Triathlon; ein freier Tag vor dem Wettkampf; die Erneuerung alle zwölf Wochen und die Reihenfolge der Schwerpunkte; die Grenzen, nach denen die App einen Schwerpunkt vorschlägt; Dauer und Verteilung eines Nebenrennens; die lockeren Tage nach einer Krankheit und die Stufen nach einer Verletzung; die Dauer einer Einheit ohne Plan.

@@ -1,5 +1,5 @@
 """The reasons behind a session in the person's language: German from the rule book itself, English
-from the translation beside it (planning/rules_v2.en.toml, complete as tests/test_plan.py checks)."""
+from the translation beside it (planning/rules_v3.en.toml, complete as tests/test_plan.py checks)."""
 
 import tomllib
 from functools import cache
@@ -8,7 +8,7 @@ from pathlib import Path
 from app.services import planning
 from app.services.planning import Rules
 
-_TRANSLATION = Path(planning.__file__).parent / "rules_v2.en.toml"
+_TRANSLATION = Path(planning.__file__).parent / "rules_v3.en.toml"
 
 
 @cache

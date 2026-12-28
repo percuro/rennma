@@ -11,7 +11,7 @@ from pathlib import Path
 from app.services.planning import Discipline, Modality, Phase, Rules, RulesError
 
 BACKEND = Path(__file__).resolve().parents[1]
-RULE_BOOK = BACKEND / "app" / "services" / "planning" / "rules_v2.toml"
+RULE_BOOK = BACKEND / "app" / "services" / "planning" / "rules_v3.toml"
 DOSSIER = BACKEND.parent / "docs" / "trainingsplanung-quellen.md"
 
 
@@ -25,7 +25,7 @@ class RuleBookTest(unittest.TestCase):
         self.rules = Rules.load()
 
     def test_loads_and_has_a_version(self) -> None:
-        self.assertEqual(self.rules.version, "1.2")
+        self.assertEqual(self.rules.version, "1.3")
         self.assertIs(Rules.load(), self.rules)
 
     def test_six_sports_can_be_a_goal(self) -> None:
@@ -93,6 +93,15 @@ class RuleBookTest(unittest.TestCase):
             self.assertEqual(factors, sorted(factors, reverse=True))
 
 
+class OlderRuleBookTest(unittest.TestCase):
+    def test_a_plan_made_with_an_older_one_can_still_be_explained(self) -> None:
+        for name, version in (("v1", "1.1"), ("v2", "1.2")):
+            older = Rules.load(name)
+            self.assertEqual(older.version, version)
+            for rule in older.rule_ids():
+                self.assertEqual(older.explain(rule).text, Rules.load().explain(rule).text, rule)
+
+
 class BrokenRuleBookTest(unittest.TestCase):
     def broken(self, change) -> str:
         data = copy.deepcopy(raw())
@@ -126,6 +135,12 @@ class BrokenRuleBookTest(unittest.TestCase):
     def test_blocks_that_do_not_fit_together(self) -> None:
         self.assertIn("race", self.broken(lambda d: d["side_races"]["running"].pop("half")).lower())
         self.assertIn("focus", self.broken(lambda d: d["focus"].pop("maintain")).lower())
+
+    def test_a_balance_that_does_not_fit_together(self) -> None:
+        self.assertIn("missing", self.broken(lambda d: d.pop("cycle")))
+        self.assertIn("return_rule", self.broken(lambda d: d["illness"].update(return_rule="nothing")))
+        self.assertIn("outlast", self.broken(lambda d: d["injury"].update(short_days=14)))
+        self.assertIn("upside down", self.broken(lambda d: d["advice"].update(easy=[1.2, 0.8])))
 
     def test_target_ranges_that_overlap(self) -> None:
         self.assertIn("overlap", self.broken(lambda d: d["targets"]["power"].update(mid=[0.70, 0.95])))

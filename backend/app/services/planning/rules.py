@@ -69,7 +69,7 @@ class Rules:
 
     @classmethod
     @cache
-    def load(cls, name: str = "v2") -> Rules:
+    def load(cls, name: str = "v3") -> Rules:
         with (_HERE / f"rules_{name}.toml").open("rb") as handle:
             return cls(tomllib.load(handle))
 
@@ -198,6 +198,8 @@ class Rules:
                 problems.append(f"targets {name}: ranges overlap or are upside down")
         if "blocks" in data:
             problems += self._check_blocks()
+        if "night" in data:
+            problems += self._check_balance()
         if problems:
             raise RulesError("; ".join(problems))
 
@@ -251,4 +253,24 @@ class Rules:
                     problems.append(f"side race {sport}/{key}: shares do not sum to 1")
                 if not raw["before"] or not raw["after"] or any(not 0 <= f < 1 for f in raw["before"] + raw["after"]):
                     problems.append(f"side race {sport}/{key}: days around it")
+        return problems
+
+    def _check_balance(self) -> list[str]:
+        """What version 1.3 added: the balance of a day, illness, injury, the cycle and advice without a plan."""
+        data = self.data
+        problems: list[str] = []
+        for section in ("night", "exertion", "illness", "injury", "cycle", "advice", "evening", "challenges"):
+            entry = data.get(section)
+            if entry is None:
+                problems.append(f"section {section} is missing")
+                continue
+            for key, value in entry.items():
+                if key.endswith("_rule") and value not in data["rules"]:
+                    problems.append(f"section {section}: unknown {key} {value}")
+                if isinstance(value, int | float) and value <= 0:
+                    problems.append(f"section {section}: {key} is not above 0")
+                if isinstance(value, list) and value[0] >= value[1]:
+                    problems.append(f"section {section}: {key} is upside down")
+        if not problems and data["injury"]["short_days"] >= data["injury"]["return_days"]:
+            problems.append("section injury: the short days outlast the way back")
         return problems

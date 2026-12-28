@@ -249,7 +249,9 @@ class WeekRulesTest(unittest.TestCase):
         # and those about blocks and side races to test_planning_blocks.py
         elsewhere = ("target_", "block_", "focus_", "side_race_")
         unused = {r for r in self.rules.rule_ids() - used if not r.startswith(elsewhere)}
-        self.assertEqual(unused, {"progression_from_actual", "rest_day"})
+        # What 1.3 added speaks about the day, not about a session; tests/test_planning_balance.py has those
+        of_the_day = self.rules.rule_ids() - Rules.load("v2").rule_ids()
+        self.assertEqual(unused - of_the_day, {"progression_from_actual", "rest_day"})
 
     def test_same_input_same_plan(self) -> None:
         for example, pairs in self.walks[:30]:

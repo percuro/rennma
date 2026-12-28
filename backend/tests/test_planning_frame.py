@@ -31,7 +31,7 @@ class FrameExamplesTest(unittest.TestCase):
             self.assertEqual([w.index for w in weeks], list(range(len(weeks))), name)
             self.assertEqual([w.race_day for w in weeks[:-1]], [None] * (len(weeks) - 1), name)
             self.assertEqual(weeks[-1].race_day, example.goal.day, name)
-            self.assertEqual(self.seasons[name].rules_version, "1.2")
+            self.assertEqual(self.seasons[name].rules_version, "1.3")
 
     def test_triathlon_phases_are_counted_back_from_the_race(self) -> None:
         phases = [w.phase for w in self.seasons["triathlon_winter"].weeks]

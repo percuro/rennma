@@ -1,6 +1,6 @@
 """Training planning: a season frame or a block, the sessions of a week, and a suggestion for today.
 
-Pure functions over plain data. The rules and their sources live in rules_v2.toml; what the sources
+Pure functions over plain data. The rules and their sources live in rules_v3.toml; what the sources
 say is written down in docs/trainingsplanung-quellen.md.
 
     rules = Rules.load()
