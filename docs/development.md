@@ -126,7 +126,7 @@ Accessibility: `design.spec.ts` and `accessibility.spec.ts` scan pages and dialo
 
 ## All of it locally
 
-`e2e/local.sh` builds the image and runs both browser projects against it: Chromium directly, WebKit inside the Playwright container (so it also works where WebKit cannot start on the host). Each runs in three parts at the same time, every part against an instance of its own; Dex and the stand-in for Garmin are shared. That takes about a minute and a half and six ports (8000 to 8050). It uses Podman, or Docker with `ENGINE=docker`. Run it before every commit that changes behaviour; there is no CI yet.
+`e2e/local.sh` builds the image and runs both browser projects against it: Chromium directly, WebKit inside the Playwright container (so it also works where WebKit cannot start on the host). Each runs in three parts, every part against an instance of its own; Dex and the stand-in for Garmin are shared. As many parts run at the same time as there is free memory (about 1.2 GB each) and processors (three each) for; `E2E_JOBS` sets another number. That takes six ports (8000 to 8050, in tens). It uses Podman, or Docker with `ENGINE=docker`. Run it before opening a pull request. CI (`.github/workflows/ci.yml`) runs the same script with Chromium for every pull request; WebKit runs on a maintainer's machine before a release.
 
 Without Docker, run `uvicorn app.web:application` with `FRONTEND_DIST=../frontend/dist` (after `npm run build`) and a fresh database instead. The first run creates the account through the setup page; later runs log in (`E2E_USERNAME`/`E2E_PASSWORD`, defaults in `e2e/global-setup.ts`). Tests that need training enter a key of their own at the stand-in, so they do not depend on each other.
 

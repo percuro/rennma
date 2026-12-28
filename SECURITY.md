@@ -8,7 +8,7 @@ Include what you found, how to reproduce it, and the version (`GET /api/health` 
 
 ## Supported versions
 
-Only the latest release receives security fixes. Updating is a `docker compose up -d --build` with the new version checked out (see [docs/self-hosting.md](docs/self-hosting.md)).
+Only the latest release receives security fixes. Updating is a higher version in `compose.yaml` and a `docker compose pull && docker compose up -d` (see [docs/self-hosting.md](docs/self-hosting.md)).
 
 ## Scope notes
 
@@ -21,4 +21,4 @@ Only the latest release receives security fixes. Updating is a `docker compose u
 - Everybody can read only their own activities; admins of the instance have no view of them in the app. Whoever has access to the server can read the database.
 - The server asks only Garmin's address, one request a second.
 - Settings are checked strictly at startup: an unknown value for a switch such as `CSRF_PROTECTION` stops the start instead of meaning "off".
-- There are no published images yet; build the image from this repository.
+- Release images are built only after all checks pass and are signed with cosign (see [docs/self-hosting.md](docs/self-hosting.md#verify-the-image)).

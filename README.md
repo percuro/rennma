@@ -4,7 +4,7 @@
 
 A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key, plans your weeks towards a goal by fixed, documented rules, and shows what you did.
 
-> Status: **0.1.0-rc.6**, not released yet.
+> Status: **0.1.0-rc.7**, a pre-release, in trial in the author's household. 0.1.0 follows after it.
 
 ## What it does
 
@@ -47,7 +47,7 @@ Notes on the rules for planning and their sources, in German: [docs/groundwork.m
 
 ## Sibling projects
 
-[kochma](https://github.com/percuro/kochma) (kitchen), [pomale](https://github.com/percuro/pomale) (habits), [fahrma](https://github.com/percuro/fahrma) (shared cars), machma (chores) and vorzimma (the household's overview) are by the same author: hosted the same way, under the same license, and built with the same design language in a different character. rennma started from the accounts of vorzimma.
+[vorzimma](https://github.com/percuro/vorzimma) (the household's overview), [kochma](https://github.com/percuro/kochma) (kitchen), [pomale](https://github.com/percuro/pomale) (habits), [machma](https://github.com/percuro/machma) (chores), [fahrma](https://github.com/percuro/fahrma) (shared cars), [leistma](https://github.com/percuro/leistma) (money and pension) and [teilma](https://github.com/percuro/teilma) (shared expenses) are by the same author: hosted the same way, under the same license, and built with the same [design language](docs/design-language.md) in a different character. Each works on its own; together they show the day in vorzimma ([how to set them up](https://github.com/percuro/vorzimma/blob/main/docs/suite.md)). rennma started from the accounts of vorzimma.
 
 rennma is not affiliated with or endorsed by Garmin.
 
