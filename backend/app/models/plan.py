@@ -153,6 +153,9 @@ class PlanSession(Base):
     # Said by the person: "skipped" or "done"; NULL = an activity of that day and sport decides
     state: Mapped[str | None] = mapped_column(String(16), nullable=True)
     changed_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    # What the balance of a day made of it, and how it was before, so it can be taken back
+    # (app/services/adaptation.py); NULL = as planned. Never says why: that would tell of an illness
+    adaptation: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
 
     week: Mapped[PlanWeek] = relationship(back_populates="sessions")
 

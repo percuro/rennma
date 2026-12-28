@@ -46,6 +46,8 @@ class Activity(Base):
     zone5: Mapped[int | None] = mapped_column(Integer, nullable=True)
     # Garmin's training load of this activity
     load: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # How hard it was for the person, 0 to 10, as they say themselves; the sync never touches it
+    exertion: Mapped[int | None] = mapped_column(Integer, nullable=True)
     power: Mapped[int | None] = mapped_column(Integer, nullable=True)
     normalized_power: Mapped[int | None] = mapped_column(Integer, nullable=True)
     sets: Mapped[int | None] = mapped_column(Integer, nullable=True)

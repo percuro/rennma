@@ -1,7 +1,9 @@
 from app.models.activity import Activity
 from app.models.api_token import ApiToken
+from app.models.challenge import DayChallenge, DaySettings, OwnChallenge
 from app.models.daily import DailyValues
 from app.models.garmin import GarminLink
+from app.models.health import HealthEntry
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
 from app.models.plan import PlanBlock, PlanRace, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
@@ -12,10 +14,14 @@ __all__ = [
     "Activity",
     "ApiToken",
     "DailyValues",
+    "DayChallenge",
+    "DaySettings",
     "GarminLink",
+    "HealthEntry",
     "Invitation",
     "OidcIdentity",
     "OidcLoginState",
+    "OwnChallenge",
     "PlanBlock",
     "PlanRace",
     "PlanSession",
