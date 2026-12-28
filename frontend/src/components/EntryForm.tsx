@@ -121,7 +121,13 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
             {all.map((modality) => (
               <label key={modality} className="limit">
                 <span>{sportName(modality, t)}</span>
-                <select value={levels[modality] ?? 'free'} onChange={(e) => setLevels({ ...levels, [modality]: e.target.value as SportLimit })}>
+                <select
+                  value={levels[modality] ?? 'free'}
+                  onChange={(e) => {
+                    setLevels({ ...levels, [modality]: e.target.value as SportLimit });
+                    setProblem(null);
+                  }}
+                >
                   {(['free', 'easy', 'no'] as const).map((level) => <option key={level} value={level}>{h.levels[level]}</option>)}
                 </select>
               </label>

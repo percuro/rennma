@@ -8,6 +8,7 @@
 #   STUBS_PORT=5611 e2e/local.sh when port 5601 is taken
 #   E2E_SERVER_LOG=server e2e/local.sh   keep what the instances logged: server-chromium-garmin.log …
 #   E2E_SHOTS=/some/folder e2e/local.sh  chromium tests/design.spec.ts   pictures of every page
+#   E2E_TIMEZONE=Asia/Tokyo e2e/local.sh all tests/balance.spec.ts       the evening before noon (a zone with the same date)
 #
 # Every part has an instance of its own (ports 8000 to 8050); Dex (5556) and the stand-in for Garmin
 # (e2e/stubs/garmin.py) run on the host network. Chromium runs from e2e/node_modules; WebKit runs
@@ -17,6 +18,7 @@ set -euo pipefail
 
 engine="${ENGINE:-podman}"
 stubs_port="${STUBS_PORT:-5601}"
+export E2E_TIMEZONE="${E2E_TIMEZONE:-Europe/Vienna}"
 only="${1:-all}"
 shift || true
 case "$only" in
@@ -55,8 +57,10 @@ trap cleanup EXIT
 "$engine" run -d --name "$dex" --network host \
   -v "$root/e2e/oidc/dex.yaml:/etc/dex/config.yaml:ro,z" \
   ghcr.io/dexidp/dex:v2.46.1 dex serve /etc/dex/config.yaml > /dev/null
-# The same Python as in the image; it is there after the build anyway. "Today" is the instance's.
-"$engine" run -d --name "$stubs" --network host -e TZ=CET-1CEST,M3.5.0,M10.5.0/3 -v "$root/e2e/stubs:/stubs:ro,z" \
+# The same Python as in the image; it is there after the build anyway. "Today" is the instance's: the
+# offset of the zone as POSIX writes it (+09:00 is -09:00), because this image knows no zones by name.
+offset="$(TZ="$E2E_TIMEZONE" date +%:z | tr '+-' '-+')"
+"$engine" run -d --name "$stubs" --network host -e "TZ=LOC$offset" -v "$root/e2e/stubs:/stubs:ro,z" \
   python:3.13.17-slim python /stubs/garmin.py "$stubs_port" > /dev/null
 
 start_instance() {
@@ -66,7 +70,7 @@ start_instance() {
     -e SECRETS_KEY="$(head -c 32 /dev/urandom | base64 | tr '+/' '-_')" -e GARMIN_URL="http://127.0.0.1:$stubs_port" \
     -e OIDC_ISSUER=http://localhost:5556/dex -e OIDC_CLIENT_ID=app -e OIDC_CLIENT_SECRET=app-e2e-secret -e OIDC_LABEL=Dex \
     -e REGISTRATION=open -e TERMS_URL=https://example.org/terms -e IMPRINT_URL=https://example.org/imprint \
-    -e VORZIMMA_URL=https://home.example.org \
+    -e VORZIMMA_URL=https://home.example.org -e DEFAULT_TIMEZONE="$E2E_TIMEZONE" \
     -e "MAIL_FROM=App <noreply@example.org>" -e MAIL_DIR=/mail -v "$work/mail-$part:/mail$label" \
     rennma:e2e \
     sh -c "alembic upgrade head && exec uvicorn app.web:application --host 0.0.0.0 --port ${port[$part]} --proxy-headers --forwarded-allow-ips='*'" > /dev/null
@@ -111,7 +115,7 @@ run_tests() {
     npx playwright test --project=chromium "${options[@]}"
   else
     "$engine" run --rm --network host --ipc=host -v "$root:/work$label" -v "$work:$work$label" -w /work/e2e \
-      -e E2E_SETUP_TOKEN -e E2E_BASE_URL -e E2E_OIDC -e E2E_MAIL_DIR -e E2E_GARMIN -e E2E_STATE \
+      -e E2E_SETUP_TOKEN -e E2E_BASE_URL -e E2E_OIDC -e E2E_MAIL_DIR -e E2E_GARMIN -e E2E_STATE -e E2E_TIMEZONE \
       "mcr.microsoft.com/playwright:v$version-noble" npx playwright test --project=iphone-webkit "${options[@]}"
   fi
 }

@@ -1,4 +1,6 @@
+import { lazy, Suspense } from 'react';
 import type { Plan, Today } from '../lib/types';
+import { loadChunk } from '../app/lazy';
 import { weekNumber } from '../lib/dates';
 import { distance, duration, hours, kindName } from '../lib/training';
 import { useFormat } from '../hooks/useFormat';
@@ -9,7 +11,6 @@ import { useSession } from '../hooks/useSession';
 import { useToday } from '../hooks/useTraining';
 import { useT } from '../i18n';
 import { Columns, Legend } from '../components/Columns';
-import { EntrySheet } from '../components/EntryForm';
 import { GoalCard } from '../components/GoalCard';
 import { GarminNotice, SyncLine } from '../components/GarminState';
 import { ChartIcon, ClockIcon, PulseIcon } from '../components/Icons';
@@ -18,6 +19,9 @@ import { SportMark } from '../components/Sport';
 import { Tile } from '../components/Tile';
 import { partsInWords } from '../components/chart-words';
 import { BalanceOfTheDay } from './today/Balance';
+
+// Opened now and then, not needed at the start: its own chunk
+const EntrySheet = lazy(() => loadChunk(() => import('../components/EntryForm')).then((m) => ({ default: m.EntrySheet })));
 
 /** The balance of the day first, then the goal and the running week. Without a plan, the last session. */
 export function TodayPage() {
@@ -50,7 +54,7 @@ export function TodayPage() {
           {!planned && <LastSession data={today.data} />}
         </div>
       )}
-      {open && <EntrySheet key={open} name={open} onClose={() => show(null)} />}
+      {open && <Suspense fallback={null}><EntrySheet key={open} name={open} onClose={() => show(null)} /></Suspense>}
     </>
   );
 }

@@ -14,8 +14,11 @@ from datetime import timedelta
 from functools import cached_property
 from statistics import fmean
 
+from sqlalchemy import select
+
 from app.models.activity import Activity
 from app.models.daily import DailyValues
+from app.models.garmin import GarminLink
 from app.schemas.activities import ActivityRow
 from app.schemas.balance import (
     AdviceRead,
@@ -35,6 +38,7 @@ from app.services import planning, rule_texts
 from app.services.adaptation import AdaptationService
 from app.services.challenge_service import ChallengeService
 from app.services.effort import modality_of, most_done, trained
+from app.services.garmin_sync import NIGHT_LATELY
 from app.services.history_service import monday
 from app.services.plan_blocks import GROUP_OF, rules
 from app.services.plan_service import PlanService
@@ -107,6 +111,16 @@ class BalanceService:
             cycle=cycle,
         )
 
+    def _night_can_come(self) -> bool:
+        """Garmin is connected and gave a night lately. In the evening nobody waits for the last one."""
+        if self.hour >= EVENING_HOUR:
+            return False
+        lately = (row for day, row in self.recovery.days.items() if self.today - NIGHT_LATELY <= day < self.today)
+        if not any(row.sleep_seconds is not None for row in lately):
+            return False
+        link = self.db.scalar(select(GarminLink).where(GarminLink.user_id == self.user_id))
+        return link is not None and not link.refused and link.expires_on >= self.today
+
     def advice(self) -> AdviceRead:
         """For a day without a plan. Only what was done before today counts: it stays the same all day."""
         means = self.plan.means()
@@ -156,7 +170,7 @@ class BalanceService:
         return MorningRead(
             asks_feeling=asks,
             feeling=row.feeling if row is not None else None,
-            waiting=night is None,
+            waiting=night is None and self._night_can_come(),
             night=None if asks else night,
             readiness=readiness,
             has_plan=self.has_plan,
@@ -273,7 +287,7 @@ class BalanceService:
             health=self._health(),
             morning=self._morning(),
             evening=self._evening() if evening else None,
-            challenge=self.challenges.today_read(self.recovery.days, self.gentle),
+            challenge=self.challenges.today_read(self.recovery.days, self.gentle, evening),
         )
 
     # --- Answers --------------------------------------------------------------

@@ -79,7 +79,7 @@ class MorningRead(BaseModel):
     # First comes the own impression; until it is given or skipped, the night stays closed
     asks_feeling: bool
     feeling: int | None
-    # Garmin does not have the night yet
+    # Garmin does not have the night yet, and it may still come
     waiting: bool
     night: NightRead | None
     readiness: ReadinessRead

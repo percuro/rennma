@@ -4,11 +4,12 @@
 
 A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key, plans your weeks towards a goal by fixed, documented rules, and shows what you did.
 
-> Status: **0.1.0-rc.3**, not released yet.
+> Status: **0.1.0-rc.4**, not released yet.
 
 ## What it does
 
-- **Today:** the goal and its countdown, today's session, how ready you are, the training time of the running week against the plan, Garmin's training load over six weeks.
+- **Today:** the balance of the day, the goal and its countdown, the training time of the running week against the plan, Garmin's training load over six weeks.
+- **The balance of the day:** in the morning first how you feel, then the night, and what that means for today's session: make it easier, move it or leave it. Without a plan it says how hard, how long and at which heart rate. In the evening what was planned and done, steps and floors against your own mean, and what tomorrow brings. An illness, an injury and, if you switch it on, the period count too. A challenge a day if you like, without streaks.
 - **Plan:** a goal, the sports you train with, your days and hours. The next week is made every Sunday evening from what you really trained. Move a session, leave it out or tick it off; what you decided stays.
 - **A session:** its stretches with targets for heart rate, pace or watts, and why it is there, with the sources. As a workout file (not tried on a device yet) and, for the whole plan, as a calendar to subscribe to.
 - **Recovery:** sleep, HRV, resting heart rate and Body Battery, your own impression, and from impression and HRV a suggestion for the day. It never changes the plan by itself.

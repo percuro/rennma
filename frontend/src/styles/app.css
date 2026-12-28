@@ -182,8 +182,11 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 .balance .stat .sub { margin: 0; }
 .balance h3 { margin: 0; font-size: var(--text-md); }
 .balance .link-button { padding-block: var(--space-2); }
+/* A button without an outline stands flush with the text above it when it comes first */
+.balance .button-row > .quiet:first-child { margin-left: calc(-1 * var(--space-4) - 1px); }
+.balance .button-row > .small.quiet:first-child { margin-left: calc(-1 * var(--space-3) - 1px); }
+.balance .felt > .link-button:first-child { margin-left: calc(-1 * var(--space-2)); }
 .ask { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-m); background: var(--wash-2); }
-.suggestion .with-sport, .tomorrow .with-sport { display: flex; align-items: center; gap: var(--space-3); }
 .what { flex: 1; min-width: 0; }
 .what > a { color: inherit; font-weight: 600; }
 .what > .small { display: block; }

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type APIRequestContext, type Browser, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Browser, type Page } from '@playwright/test';
 
 /** The product name, from the same file the app is built with. */
 export const APP_NAME = (JSON.parse(readFileSync(join(import.meta.dirname, '../../brand.json'), 'utf8')) as { name: string }).name;
@@ -163,7 +163,17 @@ export async function tellGarmin(request: APIRequestContext, key: string, wish: 
 
 /** An ISO day from now, in the instance's zone (Europe/Vienna). */
 export function inDays(days: number): string {
-  return new Date(Date.now() + days * 86_400_000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Vienna' });
+  return new Date(Date.now() + days * 86_400_000).toLocaleDateString('sv-SE', { timeZone: process.env.E2E_TIMEZONE ?? 'Europe/Vienna' });
+}
+
+/** E2E_SHOTS=<folder>: a picture of this moment on a phone, to look at by hand; otherwise nothing. */
+export async function picture(page: Page, name: string) {
+  const folder = process.env.E2E_SHOTS;
+  if (!folder) return;
+  const before = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.screenshot({ path: `${folder}/${test.info().project.name}-${name}.png`, fullPage: true, animations: 'disabled' });
+  if (before) await page.setViewportSize(before);
 }
 
 export interface GarminState {

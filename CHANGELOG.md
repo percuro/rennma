@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-rc.4 (not released)
+
+- **The balance of the day** stands first on *Today*. In the morning it asks how you feel, then shows the night and says what that means for today's session: *make it easier*, *move it* or *leave it as it is*. Nothing changes by itself, everything can be taken back, and the targets and the calendar follow. In the evening it shows what was planned and done, steps and floors against your own mean of four weeks, Body Battery and stress, and what tomorrow brings, with a bedtime that fits.
+- **Without a plan** it says how hard today should be, how long and at which heart rate, from your last weeks. With too little history it only says *easy*.
+- **Illness and injury:** entered with a few taps. An illness means a pause and a few easy days afterwards; an injury counts sport by sport, and what cannot be done is replaced or left out. rennma makes no diagnosis and says when to see a doctor.
+- **Period:** off until you switch it on in the profile. It explains a day and decides nothing by itself.
+- **How hard was it?** After a session, from 0 to 10. A session that felt hard counts as a hard one.
+- **Challenge of the day:** three to choose from in the morning, one or none. Fifteen ready ones that can be switched off, and your own. No streaks, no points.
+- **Only you see what you enter here.** Illness, injury and period are stored encrypted, can be deleted one by one, are part of *My data*, and are neither in the plan nor in what other apps read with a key.
+- Steps, floors, stress and the times of sleep are now fetched from Garmin too. **Their first import from the real Garmin has not been run yet.**
+- The rule book is version 1.3. Migration 0006 runs at the start; it only adds.
+
 ## 0.1.0-rc.3 (not released)
 
 - **A plan without a race:** base, threshold, VO₂max, keeping form or coming back, for a sport (triathlon too) over 4, 8, 12 or 16 weeks or until further notice; then it renews itself every twelve weeks until a race is entered. The app suggests a focus from your last weeks and says why. The last week is an easier one.

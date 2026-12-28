@@ -10,15 +10,17 @@ import type { PartProps } from './Balance';
 const ICON: Record<Topic, () => ReactNode> = { everyday: ShoeIcon, recovery: HeartIcon, habit: RepeatIcon };
 
 /** One small thing for today, or none. No points, no streaks: tomorrow starts afresh. */
-export function ChallengeOfTheDay({ challenge, act, busy }: PartProps & { challenge: Balance['challenge'] }) {
+export function ChallengeOfTheDay({ challenge, evening, act, busy }: PartProps & { challenge: Balance['challenge']; evening: boolean }) {
   const t = useT();
   const c = t.balance.challenge;
   const { offers, chosen, declined, yesterday } = challenge;
   const choose = (key: string | null) => act({ path: 'challenge', method: 'PUT', body: { key } });
-  const again = (chosen || declined) && (
+  // In the evening there is nothing left to choose from
+  const again = !evening && (chosen || declined) && (
     <button type="button" className="button small quiet" disabled={busy} onClick={() => act({ path: 'challenge', method: 'DELETE' })}>{c.again}</button>
   );
-  if (!offers.length && !chosen && !declined && !yesterday) return null;
+  const without = declined && !evening;
+  if (!offers.length && !chosen && !without && !yesterday) return null;
   return (
     <SettingGroup title={c.title} action={again}>
       {yesterday && <Result challenge={yesterday} />}
@@ -28,7 +30,7 @@ export function ChallengeOfTheDay({ challenge, act, busy }: PartProps & { challe
       })}
       {offers.length > 0 && <SettingRow icon={<SkipIcon />} title={c.none} value={c.noneHint} onAct={() => choose(null)} disabled={busy} />}
       {chosen && <Chosen challenge={chosen} act={act} busy={busy} />}
-      {declined && <li><div className="row"><span className="row-icon"><SkipIcon /></span><span className="main"><span className="title">{c.declined}</span><span className="meta">{c.noneHint}</span></span></div></li>}
+      {without && <li><div className="row"><span className="row-icon"><SkipIcon /></span><span className="main"><span className="title">{c.declined}</span><span className="meta">{c.noneHint}</span></span></div></li>}
     </SettingGroup>
   );
 }

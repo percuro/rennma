@@ -73,7 +73,7 @@ function Felt({ morning, act, busy }: PartProps & { morning: Morning }) {
   };
   return open ? <div className="felt"><Feeling value={feeling} disabled={busy} onPick={pick} /></div> : (
     <p className="felt small">
-      {feeling !== null && <>{t.balance.felt(t.recovery.feelings[feeling - 1])} </>}
+      {feeling !== null && <span>{t.balance.felt(t.recovery.feelings[feeling - 1])} </span>}
       <button type="button" className="link-button" disabled={busy} onClick={() => setOpen(true)}>{feeling === null ? t.recovery.feel : t.balance.change}</button>
     </p>
   );

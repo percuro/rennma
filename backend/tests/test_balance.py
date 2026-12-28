@@ -5,6 +5,7 @@ import unittest
 from datetime import date, datetime, timedelta
 
 from app.models.daily import DailyValues
+from app.models.garmin import GarminLink
 from app.models.plan import PlanSession
 from app.services.plan_blocks import rules
 from tests.test_health_entries import TODAY, HealthTestCase, ago
@@ -85,7 +86,7 @@ class MorningTests(BalanceTestCase):
         found = self.read()
         self.assertEqual((found["part"], found["ask"], found["evening"]), ("morning", None, None))
         morning = found["morning"]
-        self.assertEqual((morning["asks_feeling"], morning["waiting"], morning["night"]), (True, True, None))
+        self.assertEqual((morning["asks_feeling"], morning["waiting"], morning["night"]), (True, False, None))
         self.assertEqual((morning["has_plan"], morning["sessions"]), (False, []))
         self.assertEqual(morning["advice"]["level"], "easy")
         self.assertIn("little_history", morning["advice"]["notes"])
@@ -99,6 +100,26 @@ class MorningTests(BalanceTestCase):
         self.assertEqual((night["sleep_seconds"], night["usual_sleep"], night["sleep_short"]), (20000, 27000, True))
         self.assertEqual((night["resting_heart_rate"], night["heart_rate_high"], night["battery"]), (57, True, 61))
         self.assertIsNone(night["cycle"])
+
+    def test_waiting_only_for_a_night_that_can_come(self):
+        def waiting() -> bool:
+            return self.read()["morning"]["waiting"]
+
+        self.day(1, sleep_seconds=27000)
+        self.assertFalse(waiting(), "nothing connected")
+        with self.env.SessionLocal() as db:
+            link = GarminLink(user_id=self.alex_id, secret="x", hint="x", expires_on=self.env.today)
+            db.add(link)
+            db.commit()
+        self.assertTrue(waiting())
+        self.env.hour = 20
+        self.assertFalse(waiting(), "nobody waits for it in the evening")
+        self.env.hour = 7
+        self.day(1, sleep_seconds=None)
+        self.assertFalse(waiting(), "the watch is not worn in bed")
+        self.day(1, sleep_seconds=27000)
+        self.day(sleep_seconds=27000)
+        self.assertFalse(waiting(), "it is there")
 
     def test_skipped_is_an_answer(self):
         self.day(sleep_seconds=27000)

@@ -176,6 +176,15 @@ describe('the challenge', () => {
     expect(text(part({ chosen: { ...steps, value: null } }))).toContain('Garmin hat noch keinen Wert.');
   });
 
+  it('is chosen in the morning; the evening only shows what became of it', () => {
+    const later = (values: Partial<Balance['challenge']>) => card({ ...EVENING, challenge: { ...EVENING.challenge, offers: [], ...values } });
+    expect(text(later({ declined: true }))).not.toContain('Challenge');
+    const chosen = later({ chosen: { ...breathe, done: true } });
+    expect(chosen).toContain('aria-checked="true"');
+    expect(buttons(chosen)).not.toContain('Andere wählen');
+    expect(buttons(part({ chosen: breathe }))).toContain('Andere wählen');
+  });
+
   it('tells about the sleep only the next morning', () => {
     const sleep = { key: 'sleep', text: 'Mindestens 7 Stunden schlafen', topic: 'recovery' as const, measure: 'sleep' as const, target: 25200, value: null, done: null };
     expect(text(part({ chosen: sleep }))).toContain('zeigt dir der nächste Morgen');

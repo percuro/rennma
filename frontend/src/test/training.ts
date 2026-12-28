@@ -170,6 +170,7 @@ export const BALANCE: Balance = {
 export const EVENING: Balance = {
   ...BALANCE, part: 'evening',
   morning: { ...BALANCE.morning, sessions: [] },
+  challenge: { ...BALANCE.challenge, offers: [] },
   evening: {
     activities: [{ ...RUN, started_local: '2026-12-20T17:42:00' }], minutes_done: 40, minutes_planned: 50,
     steps: { value: 9120, usual: 7800.4 }, floors: { value: 6, usual: null }, stress: { value: null, usual: 31 },

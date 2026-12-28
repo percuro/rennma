@@ -46,6 +46,15 @@ class ChallengeTests(BalanceTestCase):
         self.env.today += timedelta(days=1)
         self.assertEqual(len(self.read()["challenge"]["offers"]), 3)
 
+    def test_nothing_new_in_the_evening(self):
+        offers = self.read()["challenge"]["offers"]
+        self.env.hour = 18
+        self.assertEqual(self.read()["challenge"]["offers"], [])
+        self.env.hour = 9
+        self.choose(offers[0]["key"])
+        self.env.hour = 20
+        self.assertEqual(self.read()["challenge"]["chosen"]["key"], offers[0]["key"])
+
     def test_what_garmin_checks_needs_days_to_compare_with(self):
         self.only("steps", "floors", "sleep")
         self.assertEqual(self.read()["challenge"]["offers"], [])

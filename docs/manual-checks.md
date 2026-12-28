@@ -27,6 +27,12 @@ The automated tests (see [Development](development.md)) run in Chromium and in W
 3. **Sunday evening:** after 18:00 the next week is there without opening the app.
 4. **Matching:** a planned run and a recorded run of the same day are one entry with a tick; the page of the session names the activity.
 
+## The balance of the day
+
+1. **Morning:** after a night with the watch, answer how you feel. Sleep, HRV and resting heart rate are those of Garmin Connect; the sentence about the session fits them.
+2. **Evening:** after 18:00 steps, floors, Body Battery and stress are those Garmin Connect shows at the time of the last sync, and today's activity is counted.
+3. **Taking back:** make a session easier, look at it in the calendar and as a workout file, take it back: both are as before.
+
 ## VoiceOver
 
 Settings → Accessibility → VoiceOver on. Swipe right and left to move, double-tap to act. A step passes when everything can be reached by swiping, every control says what it is and its state, and nothing is read twice or without meaning.

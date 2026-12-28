@@ -83,6 +83,8 @@ App frame (`.topbar`, `.brand`, `.appnav`, `.content`), button (`.button` with `
 
 **Recovery** starts with a sentence, never with a score: what the day is good for and what that rests on. The four tiles below it are for viewing and say so.
 
+**The balance of the day** stands first on *Today* and speaks in sentences. In the morning it asks how one feels before it shows a single number of the night, so that the number does not decide the answer. It asks one thing at a time, says what a suggestion rests on, and changes nothing by itself: *make easier*, *move*, *leave it as it is* are three equal answers, and each can be taken back. From six in the evening the same card looks back, and what was said in the morning is folded away. An illness, an injury and a period are sentences too, never a warning colour or a score; the period appears nowhere until it is switched on. The challenge of the day has no streak and no points: a day without one is a day like any other.
+
 **Charts:** columns from one baseline, 2 px of surface between the parts, the running day, week or month in bold. Numbers stand above the columns where there is room for them; otherwise in a table below. Weeks before the running one step back (`.quiet`) where only one series is shown. The heart rate zones are one hue from light to dark.
 
 ## Files

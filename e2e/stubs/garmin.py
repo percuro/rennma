@@ -80,15 +80,30 @@ def days_of(key: str, first: str, last: str) -> list[tuple[str, int]]:
 
 
 def summary(key: str, day: str, turn: int) -> dict:
-    battery = {"minValue": 24 + turn, "maxValue": 86 + turn, "latestValue": 61 + turn} if key.startswith("e2e-full-") else {}
-    return {"calendarDate": day, "heartRate": {"minValue": 44, "maxValue": 162, "restingValue": 49 + turn // 3}, "bodyBattery": battery}
+    battery = {}
+    if key.startswith("e2e-full-"):
+        battery = {"minValue": 24 + turn, "maxValue": 86 + turn, "latestValue": 61 + turn, "chargedValue": 55 + turn, "drainedValue": 48}
+    return {
+        "calendarDate": day,
+        "heartRate": {"minValue": 44, "maxValue": 162, "restingValue": 49 + turn // 3},
+        "bodyBattery": battery,
+        "movement": {"steps": {"value": 7400 + turn * 310}, "floorsAscended": {"value": 8.0 + turn}},
+        "stress": {"avgLevel": 29 + turn},
+    }
 
 
 def night(day: str, turn: int) -> dict:
+    seconds = 26_100 + turn * 700
+    # Up at a quarter past six; "local" is the wall clock written as if it were UTC, as Garmin does it
+    up = int(datetime.fromisoformat(f"{day}T06:15:00+00:00").timestamp()) + turn * 60
     return {
         "calendarDate": day,
-        "sleepTimeSeconds": 26_100 + turn * 700,
+        "sleepTimeSeconds": seconds,
         "sleepScores": {"overall": {"value": 78 + turn, "qualifierKey": "GOOD"}},
+        "sleepStartTimestampLocal": (up - seconds - 900) * 1000,
+        "sleepEndTimestampLocal": up * 1000,
+        "sleepStartTimestampGMT": (up - seconds - 4500) * 1000,
+        "sleepEndTimestampGMT": (up - 3600) * 1000,
     }
 
 

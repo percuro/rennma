@@ -118,11 +118,12 @@ class ChallengeService:
             done=done,
         )
 
-    def today_read(self, days: Mapping[date, DailyValues], gentle: bool) -> ChallengeToday:
+    def today_read(self, days: Mapping[date, DailyValues], gentle: bool, evening: bool = False) -> ChallengeToday:
+        """evening: the day is nearly over, so nothing new is offered for it."""
         row, before = self._chosen(self.today), self._chosen(self.today - timedelta(days=1))
         last_night = before is not None and before.key is not None and before.measure == SLEEP
         return ChallengeToday(
-            offers=self._offers(days, gentle) if row is None else [],
+            offers=self._offers(days, gentle) if row is None and not evening else [],
             chosen=self._read_chosen(row, days) if row is not None and row.key is not None else None,
             declined=row is not None and row.key is None,
             yesterday=self._read_chosen(before, days) if last_night else None,

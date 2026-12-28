@@ -18,10 +18,15 @@ Dockerfile  single image: builds the frontend, serves it and the API (/api) with
 | `backend/app/services/plan_service.py`, `plan_weeks.py`, `plan_matching.py` | Goal, profile and stored weeks; the job of Sunday evening; which activity did which session (worked out when reading, never stored) |
 | `backend/app/services/plan_blocks.py`, `plan_races.py` | A plan without a race and its renewal; the races along the way |
 | `backend/app/services/garmin_days.py`, `recovery_service.py` | Nights and days from Garmin's answers; how ready the person is and the suggestion |
+| `backend/app/services/planning/today.py`, `advice.py`, `night.py`, `illness.py`, `injury.py`, `cycle.py`, `evening.py` | The rules of the balance of the day, pure like the rest of the rule book |
+| `backend/app/services/balance_service.py`, `adaptation.py`, `adapted.py` | The balance of the day put together; a planned session made easier, moved, replaced or left out, and all of it taken back |
+| `backend/app/services/health_service.py`, `effort.py` | Illness, injury and period, stored encrypted with `SECRETS_KEY`; how hard a session was. Neither the plan nor a key for other apps ever names a reason |
+| `backend/app/services/challenge_service.py`, `challenges.py` | The challenge of the day: the ready ones, the own ones, the three to choose from |
 | `watch/`, `spike/` | Groundwork for the watch and the probe that recorded Garmin's answers; the app uses neither |
 | `backend/app/services/overview_service.py`, `intensity.py`, `token_service.py`, `app/api/contract.py` | What other apps read with a key, the keys, and the check that this part of the API stays as it is (see [api.md](api.md)) |
 | `backend/app/errors.py` | `AppError`: every intended error has a stable `code` and `params` |
 | `frontend/src/pages/` | `TodayPage`, `PlanPage`, `PlannedSessionPage`, `PlanSetupPage` with its steps in `setup/`, `ReviewPage`, `HistoryPage`, `GalaxyPage`, `ActivityPage`, `RecoveryPage`, `DnaPage` and the pages for accounts; `ProfilePage` and `AdminPage` are rows, their sheets are in `account/` and `admin/` |
+| `frontend/src/pages/today/`, `components/EntryForm.tsx` | The card with the balance and its parts; the sheet in which an illness, an injury or a period is entered |
 | `frontend/src/galaxy/` | The training galaxy: `space.ts` puts every workout in its place (pure), `painter.ts` and `galaxy.ts` draw and turn it (WebGL). The same files as in vorzimma, except for the views |
 | `frontend/src/components/Columns.tsx`, `series.ts` | The column charts and the fixed colour of each group |
 | `e2e/stubs/garmin.py` | A stand-in for Garmin in the end-to-end tests (standard library only) |
@@ -109,6 +114,7 @@ What the specs in `e2e/tests/` cover:
 | `garmin` | entering a key (a wrong one, too), the import, *Sync now*, Garmin down, a key that ends soon, removing it, the spans of the history, older pages, an old activity without zones, a second person who sees none of it |
 | `mail` | messages, against an instance that writes them to a directory (see above) |
 | `plan` | from the goal to a week, moving, leaving out, ticking off, making it anew, the feed for a calendar, a workout file; the readiness and the nights, also of a watch Garmin is still learning |
+| `balance` | the balance of the day: how one feels first, the night with Garmin, an illness, an injury, the period, the challenges; that nobody else reads any of it. Run it a second time with `E2E_TIMEZONE=Asia/Tokyo` for the evening |
 | `galaxy` | from the history into the galaxy, filters, the time, a star, its workout and back to the same star, the list, without any training |
 | `keys` | a key for another app: what it reads, what it cannot, revoking |
 | `accounts`, `settings`, `oidc` | accounts and invitations, the language, the sheets of the settings and their addresses, login through a provider |

@@ -47,7 +47,7 @@ export function BalanceOfTheDay({ plan, show }: { plan: Plan | null; show: (shee
         <HealthNowPart health={data.health} today={data.today} asked={data.ask} show={show} />
       </section>
       {/* First how one feels, then what one sets out to do */}
-      {(evening || !data.morning.asks_feeling) && <ChallengeOfTheDay challenge={data.challenge} {...part} />}
+      {(evening || !data.morning.asks_feeling) && <ChallengeOfTheDay challenge={data.challenge} evening={evening} {...part} />}
     </>
   );
 }
