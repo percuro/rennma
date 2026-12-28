@@ -106,15 +106,18 @@ function Personal({ show }: GroupProps) {
 /** What the balance of the day goes by: what was entered, what the challenges are drawn from, and who is told. */
 function WellBeing({ show }: GroupProps) {
   const t = useT();
+  const f = useFormat();
   const h = t.health;
   const health = useHealth().data;
   const challenges = useChallenges().data;
   const push = usePushConfig().data?.enabled === true;
   const here = useThisDevice(push).data;
-  const running = health?.entries.filter((entry) => entry.running) ?? [];
+  const { today } = useSession();
+  // A vacation is entered ahead: it holds already before it has begun
+  const holds = health?.entries.filter((entry) => entry.running || (entry.kind === 'vacation' && entry.start > today)) ?? [];
   return (
     <SettingGroup title={h.group}>
-      <SettingRow icon={<HeartIcon />} title={h.title} value={health && (running.map((entry) => entryStatus(entry, t)).join(' · ') || h.nothing)} onOpen={() => show('health')} />
+      <SettingRow icon={<HeartIcon />} title={h.title} value={health && (holds.map((entry) => entryStatus(entry, t, f)).join(' · ') || h.nothing)} onOpen={() => show('health')} />
       <SettingRow icon={<RepeatIcon />} title={h.cycle} value={health && h.cycleStates[health.cycle ? 'on' : 'off']} onOpen={() => show('cycle')} />
       <SettingRow icon={<ChecklistIcon />} title={t.challenges.title} value={challenges && t.challenges.count(challenges.ready.filter((one) => one.on).length, challenges.own.length)} onOpen={() => show('challenges')} />
       {push && <SettingRow icon={<BellIcon />} title={t.notifications.title} value={here === undefined ? undefined : here ? t.notifications.here(here) : t.notifications.off} onOpen={() => show('notifications')} />}
@@ -262,7 +265,7 @@ function OpenSheet({ name, error, show, onClose }: GroupProps & { name: string; 
     case 'delete':
       return sheet(a.deleteTitle, a.deleteQuestion, <DeleteAccount />, { text: a.deleteIntro });
     default:
-      // Entries of illness, injury and period: the same sheets as on "Today"
+      // Entries of illness, injury, vacation and period: the same sheets as on "Today"
       return <EntrySheet key={name} name={name} onClose={onClose} />;
   }
 }

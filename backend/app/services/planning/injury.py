@@ -46,12 +46,18 @@ class SportToday:
 
     returning: the injury is over and this is the way back, up to and with until.
     short: the first stage of it, with a share of the usual duration.
+    away: a vacation on which this sport cannot be done (vacation.py); the level stays the injury's.
     """
 
     level: Allowed = Allowed.FREE
     returning: bool = False
     short: bool = False
     until: date | None = None
+    away: bool = False
+
+    @property
+    def possible(self) -> bool:
+        return self.level is not Allowed.NO and not self.away
 
 
 FREE = SportToday()
@@ -129,7 +135,7 @@ def possible_sports(profile: Profile, sports: Mapping[Modality, SportToday], day
     """The endurance sports of the profile that are possible that day: without any limit first, then
     in the order of preference."""
     means = [means.modality for means in profile.means if means.available(day.month)]
-    left = [m for m in means if m not in _NO_ENDURANCE and sports.get(m, FREE).level is not Allowed.NO]
+    left = [m for m in means if m not in _NO_ENDURANCE and sports.get(m, FREE).possible]
     return sorted(left, key=lambda m: sports.get(m, FREE).level is not Allowed.FREE)
 
 
@@ -157,6 +163,7 @@ def instead(
         minutes = min(minutes, step * int(most / step))
     if sports.get(modality, FREE).short:
         minutes = min(minutes, short_minutes(modality, None, rules))
+    injured = sports.get(session.modality, FREE).level is Allowed.NO
     return replace(
         session,
         modality=modality,
@@ -167,6 +174,6 @@ def instead(
         reps=0,
         rep_minutes=0,
         tags=(),
-        why=(rules["injury"]["rule"], "tid_mostly_low"),
+        why=(rules["injury"]["rule"], "tid_mostly_low") if injured else ("tid_mostly_low",),
         indoor=modality is Modality.BIKE and session.day.month in profile.indoor_months,
     )

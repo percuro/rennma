@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HEALTH_KEY } from '../hooks/useHealth';
 import { render, text } from '../test/render';
-import { HEALTH, ILLNESS, INJURY, PERIOD } from '../test/training';
+import { HEALTH, ILLNESS, INJURY, PERIOD, VACATION } from '../test/training';
 import type { Health, HealthEntry } from '../lib/types';
 import { EntryForm, EntrySheet } from './EntryForm';
 
@@ -32,6 +32,21 @@ describe('what is asked', () => {
     expect(html).toMatch(/<option value="knee" selected="">/);
     expect(text(html)).toContain('Wieder fit seit');
     expect(text(html)).toContain('Eintrag löschen');
+  });
+
+  it('asks for a vacation both days, also ahead, and what is possible there', () => {
+    const html = form('vacation');
+    expect(text(html)).toContain('Erster Tag Letzter Tag Was geht dort? Laufen Rad Kraft Ohne Haken macht das Training Pause.');
+    expect(html).toContain('type="date" min="2025-11-15" max="2028-01-24" required="" value="2026-12-20"');
+    expect(html).toContain('type="date" min="2026-12-20" max="2028-01-24" required="" value=""');
+    expect(html).not.toContain('checked=""');
+    expect(text(html)).not.toContain('ärztlich');
+  });
+
+  it('opens a vacation again with its days and its sports', () => {
+    const html = form('vacation', VACATION);
+    expect(html).toContain('value="2026-12-31"');
+    expect(html.match(/checked=""/g)).toHaveLength(1);
   });
 
   it('asks of a period only its first day, and its last one if one likes', () => {

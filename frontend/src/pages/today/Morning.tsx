@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { Advice, Morning, Plan } from '../../lib/types';
-import { adviceText, noteTexts, sportName } from '../../lib/balance';
+import { adviceText, noteTexts, sportName, toDecide } from '../../lib/balance';
 import { sessionName } from '../../lib/plan';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../i18n';
@@ -8,7 +8,7 @@ import { Feeling } from '../../components/Feeling';
 import { Rules } from '../../components/Rules';
 import type { PartProps } from './Balance';
 import { NightReadings } from './Night';
-import { SessionBlock } from './SessionBlock';
+import { AllAway, SessionBlock } from './SessionBlock';
 
 interface MorningProps extends PartProps {
   morning: Morning;
@@ -24,7 +24,7 @@ export function MorningPart({ morning, plan, act, busy }: MorningProps) {
   const { level, based_on: basedOn } = readiness;
   const state = level ? r.levels[level] : r.unknown;
   const free = morning.has_plan && sessions.length === 0;
-  const firstOpen = sessions.find((one) => one.options.length > 0 && one.action !== 'keep');
+  const { away, first } = toDecide([...sessions, ...later]);
   return (
     <>
       <div>
@@ -34,13 +34,14 @@ export function MorningPart({ morning, plan, act, busy }: MorningProps) {
         <Felt morning={morning} act={act} busy={busy} />
       </div>
       {advice && <TodaysAdvice advice={advice} />}
-      {sessions.map((one) => <SessionBlock key={one.session.id} advice={one} first={one === firstOpen} act={act} busy={busy} />)}
+      <AllAway count={away} act={act} busy={busy} />
+      {sessions.map((one) => <SessionBlock key={one.session.id} advice={one} first={one === first} act={act} busy={busy} />)}
       {morning.waiting ? <p className="subtle small">{t.balance.waiting}</p> : night && <NightReadings night={night} />}
       {later.length > 0 && (
         <div className="later">
           <h3>{t.balance.later}</h3>
           <p className="subtle small">{t.balance.laterHint}</p>
-          {later.map((one) => <SessionBlock key={one.session.id} advice={one} withDay first={!firstOpen && one === later.find((each) => each.options.length > 0 && each.action !== 'keep')} act={act} busy={busy} />)}
+          {later.map((one) => <SessionBlock key={one.session.id} advice={one} withDay first={one === first} act={act} busy={busy} />)}
         </div>
       )}
       <Why morning={morning} />

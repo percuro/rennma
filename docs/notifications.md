@@ -4,7 +4,7 @@ rennma can let you know when the balance of the day is there: in the morning as 
 
 ## What it says
 
-*Morning balance: See what suits today.* and *Evening balance: Looking back on today and ahead to tomorrow.* The words are the same for everybody and on every day: no values, no session, and nothing about an illness, an injury or the period. A lock screen is read by others too. A tap opens *Today*.
+*Morning balance: See what suits today.* and *Evening balance: Looking back on today and ahead to tomorrow.* The words are the same for everybody and on every day: no values, no session, and nothing about an illness, an injury, a vacation or the period. A lock screen is read by others too. A tap opens *Today*.
 
 ## When it comes
 

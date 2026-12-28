@@ -12,12 +12,13 @@ import { Options } from './Options';
 import { queryState } from './queryState';
 import { Sheet } from './Sheet';
 
-const KINDS = { ill: 'illness', injured: 'injury', period: 'period' } as const;
-/** How far back something can have begun */
+const KINDS = { ill: 'illness', injured: 'injury', vacation: 'vacation', period: 'period' } as const;
+/** How far back something can have begun, and how far ahead a vacation can lie */
 const DAYS_BACK = 400;
+const DAYS_AHEAD = 400;
 
 /**
- * The sheet to enter an illness, an injury or the start of a period, or to change one (`entry-12`).
+ * The sheet to enter an illness, an injury, a vacation or the start of a period, or to change one (`entry-12`).
  * The names stand in the address, so the page and the profile open the same. Null for any other name.
  */
 export function EntrySheet({ name, onClose }: { name: string; onClose: () => void }) {
@@ -33,12 +34,13 @@ export function EntrySheet({ name, onClose }: { name: string; onClose: () => voi
   if (id && health.data && !entry) return null;
   // Not switched on: there is no trace of it
   if (kind === 'period' && health.data && !health.data.cycle) return null;
-  const titles = { illness: h.ill, injury: h.injured, period: h.period };
-  const texts = { illness: h.illnessText, injury: h.injuryText, period: h.periodText };
+  const titles = { illness: h.ill, injury: h.injured, vacation: h.away, period: h.period };
+  const texts = { illness: h.illnessText, injury: h.injuryText, vacation: h.vacationText, period: h.periodText };
+  const since = entry && (entry.kind === 'vacation' ? f.range(entry.start, entry.end!) : h.from(f.dayMonth(entry.start)));
   return (
     <Sheet
       name={kind ? h[ENTRY_NAME[kind]] : h.title}
-      title={entry ? h.from(f.dayMonth(entry.start)) : kind ? titles[kind] : ''}
+      title={since ?? (kind ? titles[kind] : '')}
       text={kind && !entry ? texts[kind] : undefined}
       onClose={onClose}
     >
@@ -51,7 +53,7 @@ export function EntrySheet({ name, onClose }: { name: string; onClose: () => voi
 interface EntryFormProps {
   kind: HealthEntry['kind'];
   entry?: HealthEntry;
-  /** What an injury can be entered for */
+  /** What an injury or a vacation can be entered for */
   sports: Modality[];
   onDone: () => void;
 }
@@ -64,13 +66,15 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
   const { toast, confirm } = useFeedback();
   const change = useChangeHealth();
   const [start, setStart] = useState(entry?.start ?? today);
-  // Of an illness or injury the first day without it, of a period its last day
-  const [end, setEnd] = useState((kind === 'period' ? entry?.end : entry?.well_on) ?? '');
+  // Of an illness or injury the first day without it, of a vacation or a period its last day
+  const vacation = kind === 'vacation';
+  const [end, setEnd] = useState((vacation || kind === 'period' ? entry?.end : entry?.well_on) ?? '');
   const [severity, setSeverity] = useState<Severity>(entry?.severity ?? 'mild');
   const [part, setPart] = useState<BodyPart | ''>(entry?.body_part ?? '');
   const [levels, setLevels] = useState<Partial<Record<Modality, SportLimit>>>(() => Object.fromEntries((entry?.sports ?? []).map((sport) => [sport.modality, sport.level])));
+  const [possible, setPossible] = useState<Modality[]>(entry?.possible ?? []);
   const [problem, setProblem] = useState<string | null>(null);
-  const all = [...new Set([...sports, ...(entry?.sports ?? []).map((sport) => sport.modality)])];
+  const all = [...new Set([...sports, ...(entry?.sports ?? []).map((sport) => sport.modality), ...(entry?.possible ?? [])])];
   const done = (message: string) => ({
     onSuccess: () => {
       toast(message);
@@ -80,6 +84,7 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
 
   const written = (): EntryWrite => {
     if (kind === 'illness') return { kind, start, well_on: end || null, severity };
+    if (kind === 'vacation') return { kind, start, end, possible: all.filter((modality) => possible.includes(modality)) };
     if (kind === 'period') return { kind, start, end: end || null };
     // "As usual" is only worth saying for a sport that was limited before
     const limited = all.map((modality) => ({ modality, level: levels[modality] ?? 'free' })).filter(({ modality, level }) => level !== 'free' || entry?.sports.some((sport) => sport.modality === modality));
@@ -90,7 +95,7 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
     const limited = Object.values(levels).some((level) => level !== 'free');
     const wrong = kind === 'injury' && !limited && !(entry && end) ? h.levelMissing : null;
     setProblem(wrong);
-    if (!wrong) change.mutate({ what: 'save', id: entry?.id, entry: written() }, done(end && kind !== 'period' ? h.wellSaved : h.saved));
+    if (!wrong) change.mutate({ what: 'save', id: entry?.id, entry: written() }, done(end && (kind === 'illness' || kind === 'injury') ? h.wellSaved : h.saved));
   };
   const remove = async (there: HealthEntry) => {
     const name = h[ENTRY_NAME[there.kind]];
@@ -99,7 +104,7 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
   const day = (label: string, value: string, min: string, set: (value: string) => void, required = false): ReactNode => (
     <label className="field">
       <span>{label}</span>
-      <input type="date" value={value} min={min} max={today} required={required} onChange={(e) => set(e.target.value)} />
+      <input type="date" value={value} min={min} max={vacation ? addDays(today, DAYS_AHEAD) : today} required={required} onChange={(e) => set(e.target.value)} />
     </label>
   );
   const error = problem ?? (change.isError ? errorText(change.error) : null);
@@ -135,7 +140,20 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
           </div>
         </fieldset>
       )}
-      {day(kind === 'period' ? h.startedOn : h.since, start, addDays(today, -DAYS_BACK), setStart, true)}
+      {day(vacation ? h.vacationFirst : kind === 'period' ? h.startedOn : h.since, start, addDays(today, -DAYS_BACK), setStart, true)}
+      {vacation && day(h.vacationLast, end, start, setEnd, true)}
+      {vacation && (
+        <fieldset className="plain">
+          <legend>{h.whatThere}</legend>
+          {all.map((modality) => (
+            <label key={modality} className="check">
+              <input type="checkbox" checked={possible.includes(modality)} onChange={(e) => setPossible(e.target.checked ? [...possible, modality] : possible.filter((one) => one !== modality))} />
+              <span>{sportName(modality, t)}</span>
+            </label>
+          ))}
+          <p className="subtle small m-0">{h.whatThereHint}</p>
+        </fieldset>
+      )}
       {kind === 'injury' && (
         <label className="field">
           <span>{h.part}</span>
@@ -146,8 +164,8 @@ export function EntryForm({ kind, entry, sports, onDone }: EntryFormProps) {
         </label>
       )}
       {/* The end is asked for only where there is something that can have ended */}
-      {(entry || kind === 'period' || start < today) && day(kind === 'period' ? h.lastDay : kind === 'illness' ? h.wellSince : h.fitSince, end, start, setEnd)}
-      {kind !== 'period' && <p className="subtle small m-0">{kind === 'illness' ? h.illnessDoctor : h.injuryDoctor}</p>}
+      {!vacation && (entry || kind === 'period' || start < today) && day(kind === 'period' ? h.lastDay : kind === 'illness' ? h.wellSince : h.fitSince, end, start, setEnd)}
+      {(kind === 'illness' || kind === 'injury') && <p className="subtle small m-0">{kind === 'illness' ? h.illnessDoctor : h.injuryDoctor}</p>}
       <p className="subtle small m-0">{h.private}</p>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="button-row mt-0">

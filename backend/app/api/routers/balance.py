@@ -12,7 +12,7 @@ from app.api.dependencies.auth import require_user
 from app.api.dependencies.clock import Clock, get_clock
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.balance import ActionWrite, BalanceRead, ChallengeChoice, ChallengeDone, ReplanWrite
+from app.schemas.balance import ActionWrite, BalanceRead, ChallengeChoice, ChallengeCount, ChallengeDone, ReplanWrite
 from app.schemas.entries import BlockWrite, PainWrite
 from app.schemas.plan import Lang
 from app.schemas.recovery import FeelingWrite
@@ -72,6 +72,13 @@ def take_back(session_id: int, answer: Answer = Depends()):
     return answer.read()
 
 
+@router.post("/vacation", response_model=BalanceRead)
+def accept_vacation(answer: Answer = Depends()):
+    """Every session of this week that cannot be done on the vacation, as it is suggested, in one go."""
+    answer.service.adaptation.accept_vacation()
+    return answer.read()
+
+
 @router.put("/entries/{entry_id}/unchanged", response_model=BalanceRead)
 def unchanged(entry_id: int, answer: Answer = Depends()):
     """Still ill, or still injured: asked again tomorrow, or in a week."""
@@ -117,4 +124,11 @@ def unchoose_challenge(answer: Answer = Depends()):
 @router.put("/challenge/done", response_model=BalanceRead)
 def tick_challenge(data: ChallengeDone, answer: Answer = Depends()):
     answer.service.challenges.tick(data.done)
+    return answer.read()
+
+
+@router.put("/challenge/count", response_model=BalanceRead)
+def count_challenge(data: ChallengeCount, answer: Answer = Depends()):
+    """How often it was done so far today."""
+    answer.service.challenges.count(data.count)
     return answer.read()

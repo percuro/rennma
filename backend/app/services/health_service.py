@@ -1,11 +1,11 @@
-"""Illness, injury and period of one person: entered by them, sealed, and read only for them.
+"""Illness, injury, period and vacation of one person: entered by them, sealed, and read only for them.
 
 What an entry says is never stored in the clear (app/models/health.py), so nothing here can be asked
 of the database; a person has few of them, and all are read at once. Nothing is concluded: rennma
 never takes somebody for ill, and never goes from a part of the body to a sport.
 
 What follows from an entry is the rule book's business (app/services/planning: illness.py, injury.py,
-cycle.py); this hands it the entries.
+cycle.py, vacation.py); this hands it the entries.
 """
 
 import json
@@ -20,7 +20,16 @@ from sqlalchemy.orm import Session
 from app.errors import AppError
 from app.models.health import HealthEntry
 from app.models.plan import TrainingProfile
-from app.schemas.entries import EntryRead, HealthRead, IllnessWrite, InjuryWrite, PeriodWrite, SportLimitEntry
+from app.schemas.entries import (
+    EntryRead,
+    EntryWrite,
+    HealthRead,
+    IllnessWrite,
+    InjuryWrite,
+    PeriodWrite,
+    SportLimitEntry,
+    VacationWrite,
+)
 from app.services import planning, secret_box
 from app.services.effort import most_done, trained
 from app.services.plan_blocks import rules
@@ -28,12 +37,14 @@ from app.services.planning import Allowed, Modality
 
 logger = logging.getLogger(__name__)
 
-ILLNESS, INJURY, PERIOD = "illness", "injury", "period"
+ILLNESS, INJURY, PERIOD, VACATION = "illness", "injury", "period", "vacation"
 _SETTINGS = "settings"
 # Nobody remembers further back, and nothing is compared with it
 OLDEST_DAYS = 400
 # Two periods never begin so close to each other: one of them is a slip
 CLOSE_DAYS = 10
+# How far ahead a vacation can be entered
+AHEAD_DAYS = 400
 # What anybody can enter an injury for, without a profile
 _COMMON = (Modality.RUN, Modality.BIKE, Modality.SWIM, Modality.STRENGTH)
 
@@ -98,7 +109,18 @@ class HealthService:
     def limits(self) -> list[planning.SportLimit]:
         return [limit for _, data in self._of(INJURY) for limit in _limits(data)]
 
+    def vacations(self) -> list[planning.Vacation]:
+        return [_vacation(data) for _, data in self._of(VACATION)]
+
+    def on_vacation(self, day: date) -> bool:
+        return any(vacation.on(day) for vacation in self.vacations())
+
     def sports_on(self, day: date) -> dict[Modality, planning.SportToday]:
+        """What an injury limits on that day, and what a vacation leaves out."""
+        return planning.with_vacations(self.limits_on(day), self.vacations(), day)
+
+    def limits_on(self, day: date) -> dict[Modality, planning.SportToday]:
+        """Only what an injury limits."""
         return planning.sports_today(self.limits(), day, rules())
 
     def illness_on(self, day: date) -> planning.IllnessToday:
@@ -126,7 +148,7 @@ class HealthService:
     # --- Reading --------------------------------------------------------------
 
     def read(self) -> HealthRead:
-        shown = [(row, data) for row, data in self._all() if data["kind"] in (ILLNESS, INJURY)]
+        shown = [(row, data) for row, data in self._all() if data["kind"] in (ILLNESS, INJURY, VACATION)]
         if self.cycle:
             shown += self._of(PERIOD)
         entries = [self._entry_read(row, data) for row, data in shown]
@@ -136,21 +158,29 @@ class HealthService:
     def _entry_read(self, row: HealthEntry, data: dict) -> EntryRead:
         start, well_on, end = date.fromisoformat(data["start"]), _day(data.get("well_on")), _day(data.get("end"))
         last = well_on - timedelta(days=1) if well_on else end or self.today
+        vacation = data["kind"] == VACATION
+        running = start <= self.today <= end if vacation else data["kind"] != PERIOD and well_on is None
         return EntryRead(
             id=row.id,
             kind=data["kind"],
             start=start,
             well_on=well_on,
             end=end,
-            running=data["kind"] != PERIOD and well_on is None,
-            days=max(0, (min(last, self.today) - start).days + 1),
+            running=running,
+            days=max(0, ((last if vacation else min(last, self.today)) - start).days + 1),
             severity=data.get("severity"),
             body_part=data.get("body_part"),
             sports=[
                 SportLimitEntry(modality=modality, level="free" if sport["free_on"] else sport["level"])
                 for modality, sport in data.get("sports", {}).items()
             ],
+            possible=data.get("possible", []),
         )
+
+    def next_vacation(self) -> EntryRead | None:
+        """The vacation that begins next."""
+        ahead = [entry for entry in self.read().entries if entry.kind == VACATION and entry.start > self.today]
+        return min(ahead, key=lambda entry: entry.start, default=None)
 
     # --- Entering -------------------------------------------------------------
 
@@ -166,11 +196,14 @@ class HealthService:
                 "The end lies between the start and today",
             )
 
-    def write(self, data: IllnessWrite | InjuryWrite | PeriodWrite, entry_id: int | None = None) -> None:
+    def write(self, data: EntryWrite, entry_id: int | None = None) -> None:
         """Enter something, or change what was entered."""
         row, before = self._get(entry_id, data.kind) if entry_id is not None else (None, {})
-        self._check_days(data.start, data.end if isinstance(data, PeriodWrite) else data.well_on)
-        if isinstance(data, PeriodWrite):
+        if not isinstance(data, VacationWrite):
+            self._check_days(data.start, data.end if isinstance(data, PeriodWrite) else data.well_on)
+        if isinstance(data, VacationWrite):
+            new = self._vacation_data(data, entry_id)
+        elif isinstance(data, PeriodWrite):
             new = self._period(data, entry_id)
         elif isinstance(data, IllnessWrite):
             new = self._illness_data(data, entry_id, before)
@@ -190,6 +223,26 @@ class HealthService:
             "kind": PERIOD,
             "start": data.start.isoformat(),
             "end": data.end.isoformat() if data.end else None,
+        }
+
+    def _vacation_data(self, data: VacationWrite, entry_id: int | None) -> dict:
+        first, last = self.today - timedelta(days=OLDEST_DAYS), self.today + timedelta(days=AHEAD_DAYS)
+        if not first <= data.start <= last or data.end > last:
+            raise AppError(
+                status.HTTP_422_UNPROCESSABLE_CONTENT, "vacation_out_of_range", "Only the last year and the next one"
+            )
+        if data.end < data.start:
+            raise AppError(
+                status.HTTP_422_UNPROCESSABLE_CONTENT, "vacation_ends_too_early", "The end lies before the start"
+            )
+        others = [_vacation(other) for row, other in self._of(VACATION) if row.id != entry_id]
+        if any(other.start <= data.end and data.start <= other.end for other in others):
+            raise AppError(status.HTTP_409_CONFLICT, "vacation_overlaps", "There is a vacation on these days already")
+        return {
+            "kind": VACATION,
+            "start": data.start.isoformat(),
+            "end": data.end.isoformat(),
+            "possible": list(dict.fromkeys(data.possible)),
         }
 
     def _illness_data(self, data: IllnessWrite, entry_id: int | None, before: dict) -> dict:
@@ -280,7 +333,7 @@ class HealthService:
     def unchanged(self, entry_id: int) -> None:
         """The answer "still the same"."""
         row, data = self._get(entry_id)
-        if data["kind"] == PERIOD:
+        if data["kind"] not in (ILLNESS, INJURY):
             raise AppError(status.HTTP_404_NOT_FOUND, "entry_not_found", "Entry not found")
         self._store(row, {**data, "asked_on": self.today.isoformat()})
         self.db.commit()
@@ -371,6 +424,14 @@ class HealthService:
 def _illness(data: dict) -> planning.Illness:
     return planning.Illness(
         date.fromisoformat(data["start"]), planning.Severity(data["severity"]), _day(data["well_on"])
+    )
+
+
+def _vacation(data: dict) -> planning.Vacation:
+    return planning.Vacation(
+        date.fromisoformat(data["start"]),
+        date.fromisoformat(data["end"]),
+        frozenset(Modality(name) for name in data["possible"]),
     )
 
 

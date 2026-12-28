@@ -65,3 +65,18 @@ export function SessionBlock({ advice, first, withDay, act, busy }: SessionBlock
     </div>
   );
 }
+
+/** What a vacation concerns this week, taken over with one tap; from two sessions on that is less work. */
+export function AllAway({ count, act, busy }: PartProps & { count: number }) {
+  const b = useT().balance;
+  if (count < 2) return null;
+  return (
+    <div className="suggestion">
+      <p><strong>{b.away.text(count)}</strong></p>
+      <p className="subtle small">{b.away.hint}</p>
+      <div className="button-row mt-0">
+        <button type="button" className="button primary" disabled={busy} onClick={() => act({ path: 'vacation', method: 'POST' }, b.adapted.done)}>{b.away.accept}</button>
+      </div>
+    </div>
+  );
+}

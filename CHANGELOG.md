@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-rc.6 (not released)
+
+- **Vacation** beside ill and injured: a first and a last day, also ahead of time, and what is possible there. What is not possible is left out or replaced, with one tap for the whole week or session by session; later weeks are planned around it, races stay, and nothing is made up for afterwards. It ends by itself, or with *back again*. It says nothing about your health, and other apps are not told.
+- **The challenge through the day:** once chosen it stands first on *Today*. What is done several times a day is counted with one tap each (*2 of 3*), also your own challenges; for steps and floors it says what is still missing and as of when, with *sync now* beside it.
+- Migration 0008 runs at the start; it only adds.
+
 ## 0.1.0-rc.5 (not released)
 
 - **Notifications:** in the morning as soon as the night is there (at the latest at 9:00), in the evening at 20:30; both times can be changed. Turned on per device in the profile, morning and evening apart, off until then. They say the same to everybody, without values and without reasons. On an iPhone only with rennma on the home screen. **Not tried on a real phone yet.** See [docs/notifications.md](docs/notifications.md).

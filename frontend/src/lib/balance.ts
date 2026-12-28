@@ -1,10 +1,11 @@
 /** The balance of the day in words: what is suggested, why, and what was made of it. */
 
 import type { Messages } from '../i18n';
+import { addDays } from './dates';
 import type { Format } from './format';
 import { modalityName, sessionName } from './plan';
 import { hours } from './training';
-import type { Advice, Challenge, EntryWrite, HealthEntry, HealthNow, Modality, PlannedSession, Recovery, SessionAdvice, SessionAction } from './types';
+import type { Advice, Balance, Challenge, EntryWrite, HealthEntry, HealthNow, Modality, PlannedSession, Recovery, SessionAdvice, SessionAction } from './types';
 
 export const sportName = (modality: Modality, t: Messages): string => modalityName({ modality }, t);
 
@@ -55,12 +56,17 @@ export function adviceText(advice: Advice, t: Messages): string {
   ].filter(Boolean).join(', ');
 }
 
-/** "Verletzt seit 4 Tagen: Knie", "Krank seit heute, stark" */
-export function entryStatus(entry: HealthEntry, t: Messages): string {
+/** "Verletzt seit 4 Tagen: Knie", "Krank seit heute, stark", "Urlaub bis So 3.1."; one that is still to come with its days */
+export function entryStatus(entry: HealthEntry, t: Messages, f: Format): string {
   const h = t.health;
+  if (entry.kind === 'vacation') return entry.running ? h.vacationUntil(f.short(entry.end!)) : h.vacationOn(f.range(entry.start, entry.end!));
   if (entry.kind === 'illness') return `${h.illFor(entry.days)}, ${h.severities[entry.severity ?? 'mild'].name.toLowerCase()}`;
   return [h.injuredFor(entry.days), entry.body_part && h.parts[entry.body_part]].filter(Boolean).join(': ');
 }
+
+/** "Dort geht: Laufen, Kraft." */
+export const vacationText = ({ possible }: HealthEntry, t: Messages): string =>
+  possible.length > 0 ? t.health.vacationSports(possible.map((modality) => sportName(modality, t)).join(', ')) : t.health.vacationPause;
 
 /** "Laufen geht nicht, Rad nur locker" */
 export const limitsText = (sports: { modality: Modality; level: 'no' | 'easy' | 'free' }[], t: Messages): string =>
@@ -75,7 +81,7 @@ export function afterwards(health: HealthNow, t: Messages, f: Format): string[] 
   ];
 }
 
-export const ENTRY_NAME = { illness: 'illness', injury: 'injury', period: 'periodName' } as const;
+export const ENTRY_NAME = { illness: 'illness', injury: 'injury', vacation: 'vacation', period: 'periodName' } as const;
 
 /** In a list: "Krankheit, stark"; "Verletzung, Knie" */
 export function entryName(entry: HealthEntry, t: Messages): string {
@@ -84,8 +90,9 @@ export function entryName(entry: HealthEntry, t: Messages): string {
   return [h[ENTRY_NAME[entry.kind]], more].filter(Boolean).join(', ');
 }
 
-/** The same entry, over since that day; for the one tap "well again" */
+/** The same entry, over since that day; for the one tap "well again" or "back again" */
 export function endedOn(entry: HealthEntry, day: string): EntryWrite {
+  if (entry.kind === 'vacation') return { kind: 'vacation', start: entry.start, end: addDays(day, -1), possible: entry.possible };
   return entry.kind === 'injury'
     ? { kind: 'injury', start: entry.start, well_on: day, body_part: entry.body_part, sports: entry.sports }
     : { kind: 'illness', start: entry.start, well_on: day, severity: entry.severity ?? 'mild' };
@@ -96,4 +103,23 @@ export function progressText({ measure, value, target }: Challenge, t: Messages,
   if (measure === null || value === null || target === null) return null;
   const say = measure === 'sleep' ? hours : f.number;
   return t.balance.challenge.progress[measure](say(value), say(target));
+}
+
+/** How far one is with a challenge done by hand: ticked, or counted */
+export type Track = { done: boolean } | { count: number };
+
+/** The balance as it will be once the server knows: a tap is to be seen at once */
+export function tracked(balance: Balance, change: Track): Balance {
+  const { chosen } = balance.challenge;
+  if (!chosen) return balance;
+  const progress = 'count' in change ? { value: change.count, done: change.count >= (chosen.target ?? 1) } : { done: change.done };
+  return { ...balance, challenge: { ...balance.challenge, chosen: { ...chosen, ...progress } } };
+}
+
+/** What is still to be decided: how many sessions a vacation concerns, and the one that comes first. */
+export function toDecide(sessions: SessionAdvice[]): { away: number; first: SessionAdvice | undefined } {
+  const open = sessions.filter((one) => one.options.length > 0 && one.action !== 'keep');
+  const away = open.filter((one) => one.notes.includes('away')).length;
+  // From two on there is one tap for all of them, and that comes first
+  return { away, first: away > 1 ? undefined : open[0] };
 }

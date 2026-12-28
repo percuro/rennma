@@ -159,14 +159,17 @@ class HealthNow(BaseModel):
     # It has gone on for long: time for a doctor
     see_doctor: bool
     cycle: bool
+    # The one that begins next; the running one is with what runs
+    next_vacation: EntryRead | None = None
 
 
 class ChallengeRead(BaseModel):
     key: str
     text: str
     topic: Topic
-    # What Garmin checks; null = ticked by hand
+    # What Garmin checks; null = ticked or counted by hand
     measure: Measure | None
+    # Without a measure: how often on the day, and how often so far; null = once, to be ticked
     target: int | None
     value: int | None
     # null = not to be said yet: the night is still ahead, or Garmin has no value
@@ -207,11 +210,16 @@ class ChallengeDone(BaseModel):
     done: bool
 
 
+class ChallengeCount(BaseModel):
+    count: int = Field(ge=0, le=20)
+
+
 class ReadyChallenge(BaseModel):
     key: str
     text: str
     topic: Topic
     measured: bool
+    times: int
     on: bool
 
 
@@ -223,11 +231,14 @@ class OwnChallengeRead(BaseModel):
     id: int
     text: str
     topic: Topic
+    times: int
 
 
 class OwnChallengeWrite(BaseModel):
     text: str = Field(min_length=1, max_length=120)
     topic: Topic
+    # How often on the day
+    times: int = Field(default=1, ge=1, le=20)
 
 
 class ChallengesRead(BaseModel):

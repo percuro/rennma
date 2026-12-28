@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { CHALLENGES_KEY } from '../../hooks/useChallenges';
 import { HEALTH_KEY } from '../../hooks/useHealth';
 import { render, text } from '../../test/render';
-import { CHALLENGES, HEALTH, ILLNESS, INJURY, PERIOD } from '../../test/training';
+import { CHALLENGES, HEALTH, ILLNESS, INJURY, PERIOD, VACATION } from '../../test/training';
 import type { Health } from '../../lib/types';
 import { ChallengeChoice } from './Challenges';
 import { CycleSwitch, HealthEntries } from './HealthEntries';
@@ -11,9 +11,11 @@ const cache = (health: Partial<Health>): [readonly unknown[], unknown][] => [[HE
 
 describe('what was entered', () => {
   it('lists illnesses and injuries, but leaves the periods to their own sheet', () => {
-    const shown = text(render(<HealthEntries show={() => {}} />, cache({ entries: [ILLNESS, INJURY, PERIOD] })));
+    const shown = text(render(<HealthEntries show={() => {}} />, cache({ entries: [ILLNESS, INJURY, VACATION, PERIOD] })));
     expect(shown).toContain('seit 19.12.2026');
     expect(shown).toContain('Verletzung, Knie seit 16.12.2026');
+    expect(shown).toContain('Urlaub 18.12.2026 – 31.12.2026');
+    expect(shown).toContain('Ich habe Urlaub');
     expect(shown).not.toContain('Periode');
     expect(shown).not.toContain('Ich bin krank');
   });
@@ -34,5 +36,6 @@ describe('the challenges', () => {
     expect(html.match(/type="checkbox"/g)).toHaveLength(3);
     expect(html.match(/checked=""/g)).toHaveLength(2);
     expect(text(html)).toContain('Treppe statt Lift Alltag Löschen');
+    expect(text(html)).toContain('Zu jeder Mahlzeit ein Glas Wasser · 3-mal am Tag');
   });
 });

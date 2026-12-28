@@ -1,7 +1,8 @@
 """The ready challenges: small things of a day, in both languages.
 
 Nothing here claims to make anybody healthier or faster; the rule book says what the choice of three
-rests on (rule "challenge_choice"). Three of them Garmin checks, the others are ticked by hand.
+rests on (rule "challenge_choice"). Three of them Garmin checks, the others are ticked by hand; what is
+to be done several times is counted over the day.
 """
 
 from dataclasses import dataclass
@@ -18,6 +19,8 @@ class Ready:
     de: str
     en: str
     measure: str | None = None
+    # How often on the day
+    times: int = 1
 
 
 READY = (
@@ -32,7 +35,7 @@ READY = (
         "Leg einen Weg zu Fuß oder mit dem Rad zurück statt mit dem Auto.",
         "Walk or cycle somewhere instead of driving.",
     ),
-    Ready("stand_up", EVERYDAY, "Steh jede Stunde einmal auf.", "Stand up once every hour."),
+    Ready("stand_up", EVERYDAY, "Steh jede Stunde einmal auf.", "Stand up once every hour.", times=8),
     Ready(SLEEP, RECOVERY, "Schlaf heute Nacht mindestens {target}.", "Sleep at least {target} tonight.", SLEEP),
     Ready("breathe", RECOVERY, "Atme 5 Minuten lang ruhig und langsam.", "Breathe calmly and slowly for 5 minutes."),
     Ready(
@@ -48,8 +51,10 @@ READY = (
         "Spend 10 minutes in daylight before noon.",
     ),
     Ready("ten_quiet", RECOVERY, "Nimm dir 10 Minuten Ruhe, ohne Handy.", "Take 10 quiet minutes without your phone."),
-    Ready("drink", HABIT, "Trink zu jeder Mahlzeit ein Glas Wasser.", "Drink a glass of water with every meal."),
-    Ready("vegetables", HABIT, "Iss heute zweimal Gemüse.", "Eat vegetables twice today."),
+    Ready(
+        "drink", HABIT, "Trink zu jeder Mahlzeit ein Glas Wasser.", "Drink a glass of water with every meal.", times=3
+    ),
+    Ready("vegetables", HABIT, "Iss heute zweimal Gemüse.", "Eat vegetables twice today.", times=2),
     Ready("fruit", HABIT, "Iss heute ein Stück Obst.", "Eat a piece of fruit today."),
     Ready("no_alcohol", HABIT, "Trink heute keinen Alkohol.", "Drink no alcohol today."),
     Ready("no_late_caffeine", HABIT, "Trink nach 14 Uhr keinen Kaffee mehr.", "No coffee after 2 pm."),

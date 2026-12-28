@@ -185,6 +185,9 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 /* A button without an outline stands flush with the text above it when it comes first */
 .balance .button-row > .quiet:first-child { margin-left: calc(-1 * var(--space-4) - 1px); }
 .balance .button-row > .small.quiet:first-child { margin-left: calc(-1 * var(--space-3) - 1px); }
+/* Three or four of them wrap on a phone: every line begins where the text begins */
+.balance .button-row.say { gap: 0; margin-left: calc(-1 * var(--space-3) - 1px); }
+.balance .button-row.say > .quiet:first-child { margin-left: 0; }
 .balance .felt > .link-button:first-child { margin-left: calc(-1 * var(--space-2)); }
 .ask { display: grid; gap: var(--space-2); padding: var(--space-3); border-radius: var(--radius-m); background: var(--wash-2); }
 .what { flex: 1; min-width: 0; }
@@ -193,7 +196,10 @@ fieldset.card.plain { min-width: 0; margin: 0; padding: var(--space-4); }
 .later, .tomorrow, .health-now, .condition { display: grid; gap: var(--space-2); }
 .health-now { padding-top: var(--space-3); border-top: 1px solid var(--hair); }
 .adapted { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
-.group .level { display: block; margin-top: var(--space-2); }
+.group .level { display: block; justify-self: stretch; margin-top: var(--space-2); }
+/* One less, one more: counting on the way, so the one that is tapped most is the one that is filled */
+.counter { display: flex; flex: none; gap: var(--space-1); }
+.counter .more { background: var(--lit) border-box; color: var(--on-lit); }
 .limits { display: grid; gap: var(--space-2); }
 .limit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 11rem); align-items: center; gap: var(--space-3); }
 @media (min-width: 37.5rem) {

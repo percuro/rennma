@@ -75,7 +75,7 @@ def advise(
     """The level for today.
 
     trained: what was done before today, newest or oldest first. means: the sports the athlete does, in
-    the order of preference. sports: the limits of an injury.
+    the order of preference. sports: the limits of an injury, and what a vacation leaves.
     """
     book = rules["advice"]
     past = [t for t in trained if day - timedelta(days=book["history_days"]) <= t.day < day]
@@ -87,13 +87,16 @@ def advise(
     # Without a limit first, then what was done most, then the order of preference
     often = {m: sum(t.modality is m for t in endurance) for m in means}
     left = [m for m in dict.fromkeys(means) if m not in _NO_ENDURANCE]
-    left = [m for m in left if sports.get(m, FREE).level is not Allowed.NO]
+    left = [m for m in left if sports.get(m, FREE).possible]
     left.sort(key=lambda m: (sports.get(m, FREE).level is not Allowed.FREE, -often[m]))
     limited = any(today.level is not Allowed.FREE for m, today in sports.items() if m in means)
     if limited:
         why = (*why, rules["injury"]["rule"])
+    away = any(today.away for m, today in sports.items() if m in means)
     if not left:
-        # Nothing but strength was ever there, or the injury leaves nothing
+        # Nothing but strength was ever there, or the vacation or the injury leaves nothing
+        if any(sports.get(m, FREE).away and sports[m].level is not Allowed.NO for m in means):
+            return Advice(Level.REST, notes=(*notes, "away_pause"), why=why)
         if limited:
             return Advice(Level.REST, notes=(*notes, "no_sport_possible"), why=why)
         return Advice(level, notes=notes, why=why)
@@ -111,7 +114,7 @@ def advise(
         pulse_from=pulse_from,
         pulse_to=pulse_to,
         effort=effort,
-        sports=tuple(left) if limited else (),
+        sports=tuple(left) if limited or away else (),
         notes=notes,
         why=tuple(dict.fromkeys((*why, book["minutes_rule"]))),
     )

@@ -111,13 +111,48 @@ class ChallengeTests(BalanceTestCase):
         self.ill()
         self.assertNotIn("everyday", topics())
 
+    def test_counted_over_the_day(self):
+        self.only("drink")
+        offer = self.read()["challenge"]["offers"][0]
+        self.assertEqual((offer["target"], offer["value"], offer["measure"]), (3, None, None))
+        found = self.choose("drink")["challenge"]["chosen"]
+        self.assertEqual((found["target"], found["value"], found["done"]), (3, 0, False))
+        states = []
+        # More than asked for is not counted, and one too many can be taken back
+        for count in (1, 3, 5, 2):
+            chosen = self.answer("PUT", "/challenge/count", {"count": count})["challenge"]["chosen"]
+            states.append((chosen["value"], chosen["done"]))
+        self.assertEqual(states, [(1, False), (3, True), (3, True), (2, False)])
+        self.assertEqual(self.answer("PUT", "/challenge/done", {"done": True})["challenge"]["chosen"]["value"], 3)
+        self.assertEqual(self.answer("PUT", "/challenge/done", {"done": False})["challenge"]["chosen"]["value"], 0)
+        self.answer("PUT", "/challenge/count", {"count": -1}, 422)
+        # Chosen anew it begins from the start
+        self.answer("PUT", "/challenge/count", {"count": 2})
+        self.answer("DELETE", "/challenge")
+        self.answer("PUT", "/challenge/count", {"count": 1}, 404)
+        self.assertEqual(self.choose("drink")["challenge"]["chosen"]["value"], 0)
+
+    def test_what_is_done_once_is_ticked(self):
+        self.only("fruit")
+        found = self.choose("fruit")["challenge"]["chosen"]
+        self.assertEqual((found["target"], found["value"]), (None, None))
+        self.assertTrue(self.answer("PUT", "/challenge/count", {"count": 1})["challenge"]["chosen"]["done"])
+
+    def test_own_ones_say_how_often(self):
+        self.only()
+        for times in (0, 21):
+            self.settings("POST", "/own", {"text": "Dehnen", "topic": "recovery", "times": times}, 422)
+        own = self.settings("POST", "/own", {"text": "Dehnen", "topic": "recovery", "times": 4}, 201)["own"][0]
+        self.assertEqual(own["times"], 4)
+        self.assertEqual(self.choose(f"own:{own['id']}")["challenge"]["chosen"]["target"], 4)
+
     def test_own_ones(self):
         self.only()
         self.assertEqual(
             self.settings("POST", "/own", {"text": "   ", "topic": "habit"}, 422)["detail"]["code"], "challenge_empty"
         )
         own = self.settings("POST", "/own", {"text": " Abends  dehnen ", "topic": "recovery"}, 201)["own"][0]
-        self.assertEqual(own["text"], "Abends dehnen")
+        self.assertEqual((own["text"], own["times"]), ("Abends dehnen", 1))
         offer = self.read()["challenge"]["offers"][0]
         self.choose(offer["key"])
         response = self.sam.delete(f"/v1/challenges/own/{own['id']}")
