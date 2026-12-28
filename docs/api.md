@@ -34,7 +34,13 @@ It answers for today in the instance's time zone (`DEFAULT_TIMEZONE`), or with `
   "week": { "from": "2026-12-21", "to": "2026-12-27", "minutes_done": 75, "minutes_planned": 360, "load": 88 },
   "last_days": [{ "date": "2026-11-24", "minutes": 50, "load": 60 }],
   "goal": { "name": "Halbmarathon", "date": "2027-04-11", "days_left": 111 },
-  "readiness": { "level": "good" }
+  "readiness": { "level": "good" },
+  "balance": {
+    "asks_feeling": false,
+    "advice": null,
+    "session": "easier",
+    "challenge": { "text": "2 Liter trinken", "done": null }
+  }
 }
 ```
 
@@ -46,6 +52,12 @@ It answers for today in the instance's time zone (`DEFAULT_TIMEZONE`), or with `
 - `load` is Garmin's training load, rounded. It is `null` where something was trained and Garmin has no load for it, and 0 where nothing was trained. `meters` is `null` when there is no distance.
 - `goal` is `null` without a goal that still lies ahead.
 - `readiness` is a suggestion for today (`good`, `easy`, `rest`), `null` when there is nothing to base one on, and for tomorrow.
+- `balance` is the balance of the day in short, `null` for tomorrow (from 0.1.0-rc.5):
+  - `asks_feeling`: rennma still wants to know how the person feels. Until that is answered or skipped, `advice` and `session` are `null`.
+  - `session`: on a day with a planned session `easier` or `rest` when that is suggested, otherwise `null`.
+  - `advice`: on a day without one `level` (`rest`, `easy`, `steady`, `hard`), and `sport`, `minutes_from` and `minutes_to`, each of them `null` when there is nothing to say about it.
+  - `challenge`: the chosen one in the person's language, or `null`; `done` is `null` until they said whether they did it.
+  - The reason is never in it: neither an illness, an injury or the period, nor anything Garmin measured.
 
 ## Several days at once
 

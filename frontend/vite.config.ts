@@ -63,20 +63,18 @@ export default defineConfig({
   plugins: [
     react(),
     brand(),
-    // Service worker caches the app shell only (fast start, installable); API responses
-    // never come from the SW cache.
+    // Service worker (src/sw.ts): caches the app shell only (fast start, installable) and shows the
+    // notifications; API responses never come from the SW cache.
     VitePWA({
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       registerType: 'prompt',
       // registered in src/main.tsx, which offers a reload when a new version is ready
       injectRegister: false,
       manifest: false,
-      workbox: {
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
-        navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//],
-        cleanupOutdatedCaches: true,
-        // Icons are requested with ?v=… (see icon() above); the cached file answers those too
-        ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^v$/],
       },
     }),
   ],

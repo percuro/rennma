@@ -2,6 +2,8 @@ import type { Messages } from './de';
 
 type Params = Record<string, unknown>;
 const s = (value: unknown) => String(value ?? '');
+const gets = (choice: { morning: boolean; evening: boolean }) =>
+  [choice.morning && 'in the morning', choice.evening && 'in the evening'].filter(Boolean).join(' and ');
 
 export const en: Messages = {
   common: {
@@ -711,6 +713,35 @@ export const en: Messages = {
     remove: 'Delete',
     removeAsk: (text: string) => `Delete “${text}”? It is then no longer offered.`,
   },
+  notifications: {
+    title: 'Notifications',
+    sheetTitle: 'When shall rennma let you know?',
+    text: 'A notification only says that the balance is there: no values, no training and nothing about illness or injury.',
+    here: (choice: { morning: boolean; evening: boolean }) => `On this device ${gets(choice)}`,
+    off: 'Off on this device',
+    offHere: 'Notifications are turned off on this server.',
+    thisDevice: 'This device',
+    morning: 'In the morning',
+    evening: 'In the evening',
+    morningWhen: (time: string) => `as soon as the night is there, at ${time} at the latest`,
+    eveningWhen: (time: string) => `at ${time}`,
+    not: {
+      unsupported: 'This browser cannot receive notifications.',
+      'ios-needs-install': 'On iPhone and iPad this only works with rennma on the home screen: in Safari tap “Share”, then “Add to Home Screen”, open rennma from there and turn them on here.',
+      denied: 'Notifications from rennma are blocked on this device. You can allow them in the settings of the browser or the device.',
+    },
+    notAllowed: 'Without your permission rennma cannot let you know.',
+    test: 'Send a test',
+    tested: 'The test is on its way.',
+    times: 'Times',
+    morningLatest: 'Morning, at the latest',
+    eveningAt: 'Evening at',
+    others: 'Other devices',
+    gets,
+    lastSent: (date: string) => `last ${date}`,
+    failed: 'the last one did not arrive',
+    remove: 'Remove',
+  },
   calendar: {
     title: 'The plan in your calendar',
     short: 'An address your calendar subscribes to',
@@ -907,6 +938,7 @@ export const en: Messages = {
       token: 'Keys for other apps',
       garmin: 'Garmin keys',
       oidc: 'login at the provider',
+      push_test: 'test notifications',
     } as Record<string, string>,
     events: {
       'auth.login': (d: Params, provider: string) => (d.method === 'oidc' ? `Logged in with ${provider}` : 'Logged in'),
@@ -929,6 +961,8 @@ export const en: Messages = {
       'account.email_changed': (d: Params) => (d.first ? 'E-mail address confirmed' : 'E-mail address changed'),
       'account.garmin_key_set': () => 'Garmin key entered',
       'account.garmin_key_removed': () => 'Garmin key removed',
+      'push.device_added': () => 'Notifications turned on on a device',
+      'push.device_removed': () => 'Notifications turned off on a device',
       'account.email_removed': () => 'E-mail address removed',
       'account.sessions_revoked': (d: Params) =>
         Number(d.count) === 1 ? 'Logged out one device' : `Logged out ${s(d.count)} devices`,
@@ -1025,6 +1059,13 @@ export const en: Messages = {
     challenge_not_found: () => 'This challenge no longer exists.',
     challenge_empty: () => 'Write what you set out to do.',
     too_many_challenges: (p: Params) => `No more than ${p.most} of your own. Delete one first.`,
+    push_disabled: () => 'Notifications are turned off on this server.',
+    push_endpoint_not_allowed: () => 'This browser sends notifications through a service this server does not allow.',
+    push_invalid_keys: () => 'The browser did not provide valid keys. Turn them on again.',
+    push_too_many_devices: (p: Params) => `No more than ${p.most} devices. Remove one first.`,
+    push_gone: () => 'This device no longer accepts notifications and was removed. Turn them on again.',
+    push_send_failed: () => 'The notification did not go out. Try again later.',
+    push_not_found: () => 'This device is no longer on the list.',
     session_other_week: () => 'Sessions can only be moved within their week.',
     no_workout_file: () => 'There is no file for this session.',
     token_not_found: () => 'This key no longer exists.',

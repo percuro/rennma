@@ -26,11 +26,9 @@ class PushSubscriptionCreate(BaseModel):
     # Which of the two this device gets; left out: as it was, both for a new device
     morning: bool | None = None
     evening: bool | None = None
-
-
-class PushDeviceWrite(BaseModel):
-    morning: bool
-    evening: bool
+    # Only renew what this person already has here (by either endpoint). Signed out from another device,
+    # a browser keeps its subscription: that alone must not turn the notifications on again
+    refresh: bool = False
 
 
 class PushDeviceRead(BaseModel):

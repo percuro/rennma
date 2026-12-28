@@ -34,7 +34,8 @@ Dockerfile  single image: builds the frontend, serves it and the API (/api) with
 | `frontend/src/lib/format.ts` | Formatting by language |
 | `brand.json` | Product name, read by the interface, the server and the tests (see [renaming.md](renaming.md)) |
 | `frontend/src/styles/`, `frontend/src/components/Icons.tsx` | Styles in five layers and the icon set (see [design-language.md](design-language.md)) |
-| `frontend/src/app/icon.svg` | App icon; `node scripts/icons.mjs` in `frontend/` writes the files in `public/` (needs `rsvg-convert`) |
+| `frontend/src/app/icon.svg` | App icon; `node scripts/icons.mjs` in `frontend/` writes the files in `public/` (needs `rsvg-convert`), `badge.svg` among them, the small sign of a notification on Android |
+| `backend/app/services/balance_notices.py`, `push_service.py`, `webpush/`, `frontend/src/sw.ts` | [Notifications](notifications.md): when one is due, the devices, the sending, and the service worker that shows it |
 
 Everybody sees only their own training; there are no groups and nothing is shared between accounts.
 
@@ -115,6 +116,7 @@ What the specs in `e2e/tests/` cover:
 | `mail` | messages, against an instance that writes them to a directory (see above) |
 | `plan` | from the goal to a week, moving, leaving out, ticking off, making it anew, the feed for a calendar, a workout file; the readiness and the nights, also of a watch Garmin is still learning |
 | `balance` | the balance of the day: how one feels first, the night with Garmin, an illness, an injury, the period, the challenges; that nobody else reads any of it. Run it a second time with `E2E_TIMEZONE=Asia/Tokyo` for the evening |
+| `notifications` | turning them on and off per device, the times, logging out, no permission, the hint on an iPhone, and that the service worker shows what arrives (Chromium only; nothing goes out to a real push service) |
 | `galaxy` | from the history into the galaxy, filters, the time, a star, its workout and back to the same star, the list, without any training |
 | `keys` | a key for another app: what it reads, what it cannot, revoking |
 | `accounts`, `settings`, `oidc` | accounts and invitations, the language, the sheets of the settings and their addresses, login through a provider |

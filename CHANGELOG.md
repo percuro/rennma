@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.0-rc.5 (not released)
+
+- **Notifications:** in the morning as soon as the night is there (at the latest at 9:00), in the evening at 20:30; both times can be changed. Turned on per device in the profile, morning and evening apart, off until then. They say the same to everybody, without values and without reasons. On an iPhone only with rennma on the home screen. **Not tried on a real phone yet.** See [docs/notifications.md](docs/notifications.md).
+- In the morning Garmin is asked every 15 minutes from 5:00 on until the night is there.
+- **For vorzimma:** `GET /api/v1/overview/today` has the balance of the day in short: the suggestion and the chosen challenge, never why. See [docs/api.md](docs/api.md).
+- New settings, all optional: `PUSH_ENABLED`, `PUSH_CONTACT`, `PUSH_ALLOWED_HOSTS`. The server needs outgoing HTTPS to the push services of Google, Apple, Mozilla and Microsoft.
+- Migration 0007 runs at the start; it only adds.
+
 ## 0.1.0-rc.4 (not released)
 
 - **The balance of the day** stands first on *Today*. In the morning it asks how you feel, then shows the night and says what that means for today's session: *make it easier*, *move it* or *leave it as it is*. Nothing changes by itself, everything can be taken back, and the targets and the calendar follow. In the evening it shows what was planned and done, steps and floors against your own mean of four weeks, Body Battery and stress, and what tomorrow brings, with a bedtime that fits.

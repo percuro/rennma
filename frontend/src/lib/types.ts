@@ -734,3 +734,21 @@ export interface Challenges {
   ready: { key: string; text: string; topic: Topic; measured: boolean; on: boolean }[];
   own: { id: number; text: string; topic: Topic }[];
 }
+
+/** A device that is told when the balance is there. */
+export interface PushDevice {
+  id: number;
+  device: string | null;
+  morning: boolean;
+  evening: boolean;
+  created_at: string;
+  last_success_at: string | null;
+  last_error: string | null;
+  current: boolean;
+}
+
+/** On the clock of the instance, "09:00:00". */
+export interface PushTimes {
+  morning_latest: string;
+  evening_at: string;
+}

@@ -33,6 +33,14 @@ The automated tests (see [Development](development.md)) run in Chromium and in W
 2. **Evening:** after 18:00 steps, floors, Body Battery and stress are those Garmin Connect shows at the time of the last sync, and today's activity is counted.
 3. **Taking back:** make a session easier, look at it in the calendar and as a workout file, take it back: both are as before.
 
+## Notifications (never tried on a real device yet)
+
+1. **iPhone:** in Safari the sheet *Notifications* says that rennma has to be on the home screen. Opened from there, turn on *In the morning*: iOS asks for permission, *Send a test* arrives with the app's icon and name.
+2. **Tapping it** opens *Today*, with rennma closed, in the background and open on another page.
+3. **Android:** the same with Chrome; the small sign in the status bar is rennma's, not a white square.
+4. **Morning and evening:** the morning one comes after the watch has synced the night, the evening one at its time, each once. Neither says a value.
+5. **Logging out** on the phone: the next one does not come.
+
 ## VoiceOver
 
 Settings → Accessibility → VoiceOver on. Swipe right and left to move, double-tap to act. A step passes when everything can be reached by swiping, every control says what it is and its state, and nothing is read twice or without meaning.

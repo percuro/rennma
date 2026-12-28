@@ -74,8 +74,8 @@ class ConfigTests(PushTestCase):
     def test_turned_off_on_the_server(self):
         with mock.patch.dict("os.environ", {"PUSH_ENABLED": "false"}):
             self.assertEqual(self.alex.get("/v1/push/config").json(), {"enabled": False, "public_key": None})
-            for method, path in (("GET", ""), ("POST", ""), ("PUT", "/1"), ("DELETE", "/1"), ("POST", "/1/test")):
-                body = push_subscription() if (method, path) == ("POST", "") else {"morning": True, "evening": True}
+            for method, path in (("GET", ""), ("POST", ""), ("DELETE", "/1"), ("POST", "/1/test")):
+                body = push_subscription() if (method, path) == ("POST", "") else None
                 self.refused(self.alex.request(method, DEVICES + path, json=body), 404, "push_disabled")
 
 
@@ -142,11 +142,9 @@ class DeviceTests(PushTestCase):
         # Sent again without saying which: it stays
         again = self.subscribe(status=200)
         self.assertEqual((again["morning"], again["evening"]), (False, True))
-        response = self.alex.put(f"{DEVICES}/{device['id']}", json={"morning": True, "evening": False})
-        self.assertEqual((response.json()["morning"], response.json()["evening"]), (True, False))
-        self.refused(
-            self.sam.put(f"{DEVICES}/{device['id']}", json={"morning": True, "evening": True}), 404, "push_not_found"
-        )
+        changed = self.subscribe(status=200, morning=True, evening=False)
+        self.assertEqual((changed["id"], changed["morning"], changed["evening"]), (device["id"], True, False))
+        self.refused(self.sam.delete(f"{DEVICES}/{device['id']}"), 404, "push_not_found")
 
     def test_a_new_address_of_the_same_device(self):
         """The browser may replace a subscription at any time (pushsubscriptionchange)."""
@@ -158,6 +156,18 @@ class DeviceTests(PushTestCase):
         # Nobody takes away the device of someone else
         self.subscribe("sams", client=self.sam, old_endpoint="https://fcm.googleapis.com/fcm/send/new")
         self.assertEqual(self.names(), ["new", "sams"])
+
+    def test_a_renewal_adds_nobody(self):
+        # What a browser sends on its own: it must not turn on what was ended from elsewhere
+        self.subscribe("one", status=404, refresh=True)
+        self.subscribe("one", evening=False)
+        self.assertFalse(self.subscribe("one", status=200, refresh=True)["evening"])
+        old = push_subscription("one")["endpoint"]
+        self.assertFalse(self.subscribe("two", refresh=True, old_endpoint=old)["evening"])
+        self.assertEqual(self.names(), ["two"])
+        # Another person at the same browser: theirs stays off, and the first one's stays as it is
+        self.subscribe("two", client=self.sam, status=404, refresh=True)
+        self.assertEqual(self.names(), ["two"])
 
     def test_moves_to_whoever_is_logged_in(self):
         self.subscribe("shared", evening=False)

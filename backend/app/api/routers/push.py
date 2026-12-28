@@ -15,7 +15,6 @@ from app.schemas.push import (
     DayTimesWrite,
     PushConfigRead,
     PushDeviceRead,
-    PushDeviceWrite,
     PushSubscriptionCreate,
 )
 from app.services.push_service import PushService, make_sender, require_push_enabled
@@ -66,11 +65,6 @@ def subscribe(
     if not created:
         response.status_code = status.HTTP_200_OK
     return device
-
-
-@router.put("/subscriptions/{subscription_id}", response_model=PushDeviceRead, dependencies=enabled)
-def change(subscription_id: int, data: PushDeviceWrite, service: PushService = Depends(get_service)):
-    return service.change(subscription_id, data.morning, data.evening)
 
 
 @router.delete("/subscriptions/{subscription_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=enabled)

@@ -112,6 +112,8 @@ class PushService:
                 before = before or replaced
                 self.db.delete(replaced)
                 self.db.flush()
+        if data.refresh and before is None:
+            raise self._not_found()
         if created and self.repository.count_for_user(self.user.id) >= SUBSCRIPTIONS_MAX:
             raise AppError(
                 status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -137,12 +139,6 @@ class PushService:
             security_log.record(self.db, "push.device_added", actor=self.user, target=self.user, commit=False)
         self.db.commit()
         return device_read(subscription, self.session_id), created
-
-    def change(self, subscription_id: int, morning: bool, evening: bool) -> PushDeviceRead:
-        subscription = self._get(subscription_id)
-        subscription.morning, subscription.evening = morning, evening
-        self.db.commit()
-        return device_read(subscription, self.session_id)
 
     def remove(self, subscription_id: int) -> None:
         subscription = self._get(subscription_id)
@@ -178,5 +174,9 @@ class PushService:
     def _get(self, subscription_id: int) -> PushSubscription:
         subscription = self.repository.get_for_user(subscription_id, self.user.id)
         if subscription is None:
-            raise AppError(status.HTTP_404_NOT_FOUND, "push_not_found", "Device not found")
+            raise self._not_found()
         return subscription
+
+    @staticmethod
+    def _not_found() -> AppError:
+        return AppError(status.HTTP_404_NOT_FOUND, "push_not_found", "Device not found")

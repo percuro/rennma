@@ -5,7 +5,7 @@ import { AppearanceChoice } from '../components/AppearanceChoice';
 import { EntrySheet } from '../components/EntryForm';
 import { useFeedback } from '../components/feedback-context';
 import {
-  AlertIcon, ChecklistIcon, ContrastIcon, DevicesIcon, DownloadIcon, GlobeIcon, HeartIcon, KeyIcon, LinkIcon, LockIcon, LogoutIcon, MailIcon,
+  AlertIcon, BellIcon, ChecklistIcon, ContrastIcon, DevicesIcon, DownloadIcon, GlobeIcon, HeartIcon, KeyIcon, LinkIcon, LockIcon, LogoutIcon, MailIcon,
   RepeatIcon, ShieldIcon, SlidersIcon,
   TrashIcon, UserIcon, WatchIcon,
 } from '../components/Icons';
@@ -21,6 +21,7 @@ import { useFormat } from '../hooks/useFormat';
 import { useGarmin } from '../hooks/useGarmin';
 import { useHealth } from '../hooks/useHealth';
 import { useMeta } from '../hooks/useMeta';
+import { usePushConfig, useThisDevice } from '../hooks/useNotifications';
 import { useOidcLabel } from '../hooks/useOidcLabel';
 import { useOpenSheet, useSheetAfterReturn } from '../hooks/useOpenSheet';
 import { useSession } from '../hooks/useSession';
@@ -37,6 +38,7 @@ import { Devices } from './account/Devices';
 import { EmailForm } from './account/Email';
 import { GarminDetails } from './account/Garmin';
 import { CycleSwitch, HealthEntries } from './account/HealthEntries';
+import { Notifications } from './account/Notifications';
 import { PasswordForm } from './account/Password';
 import { LanguageChoice, NameForm } from './account/Personal';
 import { ProviderLink } from './account/SignIn';
@@ -101,18 +103,21 @@ function Personal({ show }: GroupProps) {
   );
 }
 
-/** What the balance of the day goes by: what was entered, and what the challenges are drawn from. */
+/** What the balance of the day goes by: what was entered, what the challenges are drawn from, and who is told. */
 function WellBeing({ show }: GroupProps) {
   const t = useT();
   const h = t.health;
   const health = useHealth().data;
   const challenges = useChallenges().data;
+  const push = usePushConfig().data?.enabled === true;
+  const here = useThisDevice(push).data;
   const running = health?.entries.filter((entry) => entry.running) ?? [];
   return (
     <SettingGroup title={h.group}>
       <SettingRow icon={<HeartIcon />} title={h.title} value={health && (running.map((entry) => entryStatus(entry, t)).join(' · ') || h.nothing)} onOpen={() => show('health')} />
       <SettingRow icon={<RepeatIcon />} title={h.cycle} value={health && h.cycleStates[health.cycle ? 'on' : 'off']} onOpen={() => show('cycle')} />
       <SettingRow icon={<ChecklistIcon />} title={t.challenges.title} value={challenges && t.challenges.count(challenges.ready.filter((one) => one.on).length, challenges.own.length)} onOpen={() => show('challenges')} />
+      {push && <SettingRow icon={<BellIcon />} title={t.notifications.title} value={here === undefined ? undefined : here ? t.notifications.here(here) : t.notifications.off} onOpen={() => show('notifications')} />}
     </SettingGroup>
   );
 }
@@ -223,6 +228,8 @@ function OpenSheet({ name, error, show, onClose }: GroupProps & { name: string; 
       return sheet(t.health.cycle, t.health.cycleTitle, <CycleSwitch show={show} />, { text: t.health.private });
     case 'challenges':
       return sheet(t.challenges.title, t.challenges.sheetTitle, <ChallengeChoice />, { text: t.challenges.text });
+    case 'notifications':
+      return sheet(t.notifications.title, t.notifications.sheetTitle, <Notifications />, { text: t.notifications.text });
     case 'garmin': {
       const state = garmin.data?.state;
       const title = state === 'ok' ? g.connectedTitle : state === 'none' ? g.connectTitle : state ? g.renewTitle : g.title;

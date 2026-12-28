@@ -9,6 +9,8 @@ import type { Focus, Review, Span, SportGroup } from '../lib/types';
 type Params = Record<string, unknown>;
 type Numbers = Record<string, number>;
 const s = (value: unknown) => String(value ?? '');
+const gets = (choice: { morning: boolean; evening: boolean }) =>
+  [choice.morning && 'morgens', choice.evening && 'abends'].filter(Boolean).join(' und ');
 
 export const de = {
   common: {
@@ -719,6 +721,35 @@ export const de = {
     remove: 'Löschen',
     removeAsk: (text: string) => `„${text}“ löschen? Sie wird dann nicht mehr angeboten.`,
   },
+  notifications: {
+    title: 'Mitteilungen',
+    sheetTitle: 'Wann soll rennma sich melden?',
+    text: 'In der Mitteilung steht nur, dass die Bilanz da ist: keine Werte, kein Training und nichts über Krankheit oder Verletzung.',
+    here: (choice: { morning: boolean; evening: boolean }) => `Auf diesem Gerät ${gets(choice)}`,
+    off: 'Auf diesem Gerät aus',
+    offHere: 'Auf diesem Server sind Mitteilungen ausgeschaltet.',
+    thisDevice: 'Dieses Gerät',
+    morning: 'Morgens',
+    evening: 'Abends',
+    morningWhen: (time: string) => `sobald die Nacht da ist, spätestens ${time}`,
+    eveningWhen: (time: string) => `um ${time}`,
+    not: {
+      unsupported: 'Dieser Browser kann keine Mitteilungen empfangen.',
+      'ios-needs-install': 'Am iPhone und iPad geht das nur, wenn rennma am Home-Bildschirm liegt: In Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“ tippen, rennma von dort öffnen und hier einschalten.',
+      denied: 'Mitteilungen von rennma sind auf diesem Gerät gesperrt. Erlauben lassen sie sich in den Einstellungen des Browsers oder des Geräts.',
+    },
+    notAllowed: 'Ohne deine Erlaubnis kann rennma sich nicht melden.',
+    test: 'Probe schicken',
+    tested: 'Die Probe ist unterwegs.',
+    times: 'Zeiten',
+    morningLatest: 'Morgens spätestens',
+    eveningAt: 'Abends um',
+    others: 'Andere Geräte',
+    gets,
+    lastSent: (date: string) => `zuletzt ${date}`,
+    failed: 'zuletzt nicht angekommen',
+    remove: 'Entfernen',
+  },
   calendar: {
     title: 'Plan im Kalender',
     short: 'Eine Adresse, die dein Kalender abonniert',
@@ -916,6 +947,7 @@ export const de = {
       garmin: 'Garmin-Schlüssel',
       token: 'Schlüssel für andere Apps',
       oidc: 'Anmeldung beim Anbieter',
+      push_test: 'Probe einer Mitteilung',
     } as Record<string, string>,
     events: {
       'auth.login': (d: Params, provider: string) => (d.method === 'oidc' ? `Angemeldet mit ${provider}` : 'Angemeldet'),
@@ -939,6 +971,8 @@ export const de = {
       'account.garmin_key_set': () => 'Garmin-Schlüssel eingetragen',
       'account.garmin_key_removed': () => 'Garmin-Schlüssel entfernt',
       'account.email_removed': () => 'E-Mail-Adresse entfernt',
+      'push.device_added': () => 'Mitteilungen auf einem Gerät eingeschaltet',
+      'push.device_removed': () => 'Mitteilungen auf einem Gerät ausgeschaltet',
       'account.sessions_revoked': (d: Params) =>
         Number(d.count) === 1 ? 'Ein Gerät abgemeldet' : `${s(d.count)} Geräte abgemeldet`,
       'account.oidc_linked': (_d: Params, provider: string) => `Mit ${provider} verknüpft`,
@@ -1034,6 +1068,13 @@ export const de = {
     challenge_not_found: () => 'Diese Challenge gibt es nicht mehr.',
     challenge_empty: () => 'Schreib, was du dir vornimmst.',
     too_many_challenges: (p: Params) => `Mehr als ${p.most} eigene gehen nicht. Lösch zuerst eine.`,
+    push_disabled: () => 'Auf diesem Server sind Mitteilungen ausgeschaltet.',
+    push_endpoint_not_allowed: () => 'Dieser Browser schickt Mitteilungen über einen Dienst, den dieser Server nicht zulässt.',
+    push_invalid_keys: () => 'Der Browser hat keine gültigen Schlüssel geliefert. Schalte sie noch einmal ein.',
+    push_too_many_devices: (p: Params) => `Mehr als ${p.most} Geräte gehen nicht. Entferne zuerst eines.`,
+    push_gone: () => 'Dieses Gerät nimmt keine Mitteilungen mehr an und wurde entfernt. Schalte sie noch einmal ein.',
+    push_send_failed: () => 'Die Mitteilung ging nicht hinaus. Versuch es später noch einmal.',
+    push_not_found: () => 'Dieses Gerät ist nicht mehr eingetragen.',
     session_other_week: () => 'Verschieben geht nur innerhalb der Woche.',
     no_workout_file: () => 'Für diese Einheit gibt es keine Datei.',
     token_not_found: () => 'Diesen Schlüssel gibt es nicht mehr.',

@@ -4,12 +4,13 @@
 
 A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key, plans your weeks towards a goal by fixed, documented rules, and shows what you did.
 
-> Status: **0.1.0-rc.4**, not released yet.
+> Status: **0.1.0-rc.5**, not released yet.
 
 ## What it does
 
 - **Today:** the balance of the day, the goal and its countdown, the training time of the running week against the plan, Garmin's training load over six weeks.
 - **The balance of the day:** in the morning first how you feel, then the night, and what that means for today's session: make it easier, move it or leave it. Without a plan it says how hard, how long and at which heart rate. In the evening what was planned and done, steps and floors against your own mean, and what tomorrow brings. An illness, an injury and, if you switch it on, the period count too. A challenge a day if you like, without streaks.
+- **A notification** when the balance is there, morning and evening, per device; off until you turn it on. It names no value and no reason.
 - **Plan:** a goal, the sports you train with, your days and hours. The next week is made every Sunday evening from what you really trained. Move a session, leave it out or tick it off; what you decided stays.
 - **A session:** its stretches with targets for heart rate, pace or watts, and why it is there, with the sources. As a workout file (not tried on a device yet) and, for the whole plan, as a calendar to subscribe to.
 - **Recovery:** sleep, HRV, resting heart rate and Body Battery, your own impression, and from impression and HRV a suggestion for the day. It never changes the plan by itself.
@@ -22,12 +23,12 @@ A small, self-hosted training log. It fetches your activities from Garmin Connec
 - **Login through your own provider** (optional): Authelia, Authentik, Pocket ID, Keycloak or any other OpenID Connect provider, next to passwords or instead of them. See [docs/oidc.md](docs/oidc.md).
 - **Your data stays yours:** download everything stored about your account, or delete it.
 - **German and English**, light and dark, installable on iPhone, Android and desktop.
-- **Small footprint:** one container, one SQLite file, no external service besides Garmin.
+- **Small footprint:** one container, one SQLite file, no external service besides Garmin and, for notifications, the push service of your browser.
 
 ## Roadmap
 
 - **0.1** accounts and login, the import from Garmin, today, plan, history, recovery
-- **next** the plan on the watch (`watch/` is groundwork, nothing feeds it yet), a rating after each session, laps
+- **next** the plan on the watch (`watch/` is groundwork, nothing feeds it yet), laps
 
 Notes on the rules for planning and their sources, in German: [docs/groundwork.md](docs/groundwork.md) and [docs/trainingsplanung-quellen.md](docs/trainingsplanung-quellen.md).
 
@@ -36,6 +37,7 @@ Notes on the rules for planning and their sources, in German: [docs/groundwork.m
 - [Self-hosting](docs/self-hosting.md): install, reverse proxy, updates, backup and restore
 - [Configuration](docs/configuration.md): all environment variables
 - [Garmin](docs/garmin.md): the key, what is read and stored
+- [Notifications](docs/notifications.md): morning and evening, what they say, which devices
 - [Keys for other apps](docs/api.md): what another app can read of your training
 - [Login through your own provider](docs/oidc.md)
 - [Development](docs/development.md): running and testing from source

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <!-- Notification badge: the track in one colour on a transparent ground, the system tints it. -->
+  <g fill="none" stroke="#ffffff" stroke-width="9">
+    <rect x="8" y="20" width="80" height="56" rx="28"/>
+    <path d="M36 48h24" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -35,7 +35,7 @@ A calendar that subscribes to the plan sends its key in the address (`/api/v1/pl
 
 Then connect Garmin under *Profile → Garmin* (see [Garmin](garmin.md)). Invite others with a link (*Administration → Invitations*): everyone has their own login, their own Garmin key and sees only their own training; invitation links are valid for 7 days and can be used once.
 
-The server must be able to reach `personal.connectapi.garmin.com` (HTTPS). The container listens on `127.0.0.1:8000` only. Put one of the following reverse proxies in front.
+The server must be able to reach `personal.connectapi.garmin.com` (HTTPS) and, for [notifications](notifications.md), the push services of Google, Apple, Mozilla and Microsoft. The container listens on `127.0.0.1:8000` only. Put one of the following reverse proxies in front.
 
 ## Reverse proxy
 

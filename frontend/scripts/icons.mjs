@@ -1,5 +1,6 @@
 // Writes the app icons in public/ from src/app/icon.svg (512 × 512, full bleed, the motif
-// inside the middle 80 % so that a round mask does not cut it). Needs rsvg-convert (librsvg).
+// inside the middle 80 % so that a round mask does not cut it) and the badge of a notification
+// from src/app/badge.svg. Needs rsvg-convert (librsvg).
 //   node scripts/icons.mjs
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -26,3 +27,4 @@ png(rounded, 192, 'icon-192.png');
 png(rounded, 512, 'icon-512.png');
 png(source, 512, 'icon-maskable-512.png');
 png(source, 180, 'apple-touch-icon.png');
+png(readFileSync(path('../src/app/badge.svg'), 'utf8'), 96, 'badge-96.png');
