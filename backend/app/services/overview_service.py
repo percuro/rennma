@@ -14,6 +14,9 @@ from app.models.user import User
 from app.schemas.overview import (
     DayTotal,
     DoneActivity,
+    OverviewAdvice,
+    OverviewBalance,
+    OverviewChallenge,
     OverviewDay,
     OverviewDays,
     OverviewGoal,
@@ -24,6 +27,7 @@ from app.schemas.overview import (
     PlannedSession,
     Workout,
 )
+from app.services.balance_service import BalanceService
 from app.services.history_service import monday
 from app.services.intensity import intensity
 from app.services.plan_service import PlanService
@@ -69,11 +73,12 @@ def _load(activities: list[Activity]) -> int | None:
 
 
 class OverviewService:
-    def __init__(self, db: Session, user: User, plan: PlanService, recovery: RecoveryService):
+    def __init__(self, db: Session, user: User, plan: PlanService, recovery: RecoveryService, balance: BalanceService):
         self.db = db
         self.user = user
         self.plan = plan
         self.recovery = recovery
+        self.balance = balance
 
     def _activities(self, start: date, end: date) -> dict[date, list[Activity]]:
         found = self.db.scalars(
@@ -98,6 +103,23 @@ class OverviewService:
         """Only for today: nobody knows how they are tomorrow."""
         level = self.recovery.level() if day == self.recovery.today else None
         return OverviewReadiness(level=level) if level is not None else None
+
+    def _balance(self, day: date) -> OverviewBalance | None:
+        """What the balance says in rennma, in short. Whoever is ill or injured finds out why only there."""
+        if day != self.recovery.today:
+            return None
+        found = self.balance.in_short()
+        advice, challenge = found.advice, found.challenge
+        return OverviewBalance(
+            asks_feeling=found.asks_feeling,
+            advice=OverviewAdvice(
+                level=advice.level, sport=advice.group, minutes_from=advice.minutes_from, minutes_to=advice.minutes_to
+            )
+            if advice is not None
+            else None,
+            session=found.session,
+            challenge=OverviewChallenge(text=challenge.text, done=challenge.done) if challenge is not None else None,
+        )
 
     def _goal(self, day: date) -> OverviewGoal | None:
         goal = self.plan.goal_read(day)
@@ -142,6 +164,7 @@ class OverviewService:
             ],
             goal=self._goal(day),
             readiness=self._readiness(day),
+            balance=self._balance(day),
         )
 
     def workouts(self, since: date | None, today: date) -> OverviewWorkouts:

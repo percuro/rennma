@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 from fastapi import Depends
 
@@ -11,27 +11,33 @@ class Clock:
     def now(self) -> datetime:
         return datetime.now(UTC)
 
+    def _local(self) -> datetime:
+        return self.now().astimezone(get_zone(get_default_timezone_name()))
+
     def today(self) -> date:
         """Today in the instance's time zone (DEFAULT_TIMEZONE), never the server clock's date."""
-        return self.now().astimezone(get_zone(get_default_timezone_name())).date()
+        return self._local().date()
+
+    def time_of_day(self) -> time:
+        """The time on the instance's clock (DEFAULT_TIMEZONE)."""
+        return self._local().time()
 
     def hour(self) -> int:
-        """The hour of the day on the instance's clock (DEFAULT_TIMEZONE)."""
-        return self.now().astimezone(get_zone(get_default_timezone_name())).hour
+        return self.time_of_day().hour
 
 
 class FixedClock(Clock):
-    def __init__(self, day: date, hour: int = 12):
+    def __init__(self, day: date, hour: int = 12, minute: int = 0):
         self.day = day
-        self.at = hour
+        self.at = time(hour, minute)
 
     def now(self) -> datetime:
-        return datetime(self.day.year, self.day.month, self.day.day, self.at, tzinfo=UTC)
+        return datetime.combine(self.day, self.at, tzinfo=UTC)
 
     def today(self) -> date:
         return self.day
 
-    def hour(self) -> int:
+    def time_of_day(self) -> time:
         return self.at
 
 

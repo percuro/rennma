@@ -80,7 +80,7 @@ class SyncTestCase(UsersSetupMixin, unittest.TestCase):
             self.env.SessionLocal,
             lambda: self.now,
             lambda: self.now.date(),
-            lambda: self.now.hour,
+            lambda: self.now.time(),
             transport=self.garmin.transport,
             sleep=self.slept.append,
         )

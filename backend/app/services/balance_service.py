@@ -10,6 +10,7 @@ not sent along: whoever has seen a bad score feels worse (rule "impression_first
 """
 
 from collections.abc import Iterable
+from dataclasses import dataclass
 from datetime import timedelta
 from functools import cached_property
 from statistics import fmean
@@ -26,6 +27,7 @@ from app.schemas.balance import (
     AskRead,
     BalanceRead,
     BedtimeRead,
+    ChallengeRead,
     EveningRead,
     HealthNow,
     MorningRead,
@@ -51,6 +53,16 @@ EVENING_HOUR = 18
 
 def _clock(minutes: float) -> str:
     return f"{int(minutes) // 60 % 24:02d}:{int(minutes) % 60:02d}"
+
+
+@dataclass(frozen=True)
+class InShort:
+    """What another app shows of it (overview_service.py)."""
+
+    asks_feeling: bool
+    advice: AdviceRead | None = None
+    session: str | None = None
+    challenge: ChallengeRead | None = None
 
 
 class BalanceService:
@@ -159,10 +171,14 @@ class BalanceService:
     def _sessions(self) -> list[SessionAdvice]:
         return self.adaptation.sessions_today() if self.has_plan else []
 
+    @property
+    def _asks_feeling(self) -> bool:
+        """Whoever is ill has said how they are."""
+        row = self._row
+        return not self.recovery.known.ill and (row is None or (row.feeling is None and not row.feeling_skipped))
+
     def _morning(self) -> MorningRead:
-        row, readiness = self._row, self.recovery.readiness
-        # Whoever is ill has said how they are
-        asks = not self.recovery.known.ill and (row is None or (row.feeling is None and not row.feeling_skipped))
+        row, readiness, asks = self._row, self.recovery.readiness, self._asks_feeling
         night = self._night()
         why = [rules()["today"]["rule"], "impression_first", rules()["night"]["rule"], "shown_only"]
         if self.health.cycle:
@@ -288,6 +304,21 @@ class BalanceService:
             morning=self._morning(),
             evening=self._evening() if evening else None,
             challenge=self.challenges.today_read(self.recovery.days, self.gentle, evening),
+        )
+
+    def in_short(self) -> InShort:
+        evening = self.hour >= EVENING_HOUR
+        chosen = self.challenges.today_read(self.recovery.days, self.gentle, evening).chosen
+        if self._asks_feeling and not evening:
+            return InShort(asks_feeling=True, challenge=chosen)
+        # Only what is still to be decided: a session that was changed already stands there as it is now
+        suggested = {advice.action for advice in self._sessions if advice.options and advice.action != "keep"}
+        session = "easier" if suggested & {"easier", "replace"} else "rest" if suggested else None
+        return InShort(
+            asks_feeling=False,
+            advice=self.advice() if not self.has_plan else None,
+            session=session,
+            challenge=chosen,
         )
 
     # --- Answers --------------------------------------------------------------

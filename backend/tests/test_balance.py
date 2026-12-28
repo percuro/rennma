@@ -539,5 +539,77 @@ class AskTests(BalanceTestCase):
                     self.assertIn(value, book["rules"])
 
 
+class InShortTests(BalanceTestCase):
+    """What vorzimma shows of it: GET /v1/overview/today."""
+
+    def short(self, query: str = "", **headers) -> dict | None:
+        response = self.alex.get(f"/v1/overview/today{query}", headers=headers)
+        self.assertEqual(response.status_code, 200, response.text)
+        return response.json()["balance"]
+
+    def test_first_the_impression(self):
+        nothing = {"advice": None, "session": None, "challenge": None}
+        self.assertEqual(self.short(), {"asks_feeling": True, **nothing})
+        self.assertIsNone(self.short("?date=2026-11-25"))
+        found = self.feel(4)["morning"]["advice"]
+        self.assertEqual(
+            self.short(),
+            {
+                "asks_feeling": False,
+                "advice": {
+                    "level": found["level"],
+                    "sport": found["group"],
+                    "minutes_from": found["minutes_from"],
+                    "minutes_to": found["minutes_to"],
+                },
+                "session": None,
+                "challenge": None,
+            },
+        )
+
+    def test_in_the_evening_nobody_is_asked_any_more(self):
+        self.env.hour = 18
+        self.assertFalse(self.short()["asks_feeling"])
+        self.assertIsNotNone(self.short()["advice"])
+
+    def test_with_a_plan_what_is_still_to_be_decided(self):
+        self.ready()
+        hard = self.session()
+        self.feel(4)
+        self.assertEqual((self.short()["advice"], self.short()["session"]), (None, None))
+        self.feel(2)
+        self.assertEqual(self.short()["session"], "easier")
+        self.answer("POST", f"/sessions/{hard}", {"action": "easier"})
+        self.assertIsNone(self.short()["session"])
+        self.answer("DELETE", f"/sessions/{hard}")
+        self.ill("severe")
+        self.assertEqual(self.short()["session"], "rest")
+        self.answer("POST", f"/sessions/{hard}", {"action": "keep"})
+        self.assertIsNone(self.short()["session"])
+
+    def test_the_challenge_in_the_language_of_the_other_app(self):
+        offer = self.read()["challenge"]["offers"][0]
+        self.assertIsNone(self.short()["challenge"])
+        self.answer("PUT", "/challenge", {"key": offer["key"]})
+        german = self.short(**{"Accept-Language": "de"})["challenge"]
+        self.assertEqual(german["text"], offer["text"])
+        self.assertNotEqual(self.short(**{"Accept-Language": "en-GB"})["challenge"]["text"], offer["text"])
+        # Chosen before the impression was given: it stands there anyway
+        self.assertTrue(self.short()["asks_feeling"])
+
+    def test_never_why_and_nothing_measured(self):
+        self.ready()
+        self.session()
+        self.usual()
+        self.day(sleep_seconds=19000, resting_heart_rate=58, hrv=41, battery_high=37)
+        self.ill("severe")
+        self.hurt(run="no", body_part="knee")
+        overview = self.alex.get("/v1/overview/today").json()
+        self.assertEqual((overview["readiness"], overview["balance"]["session"]), ({"level": "rest"}, "rest"))
+        text = json.dumps(overview)
+        for word in ("ill", "knee", "injur", "blocked", "19000", "58", "41", "37"):
+            self.assertNotIn(word, text)
+
+
 if __name__ == "__main__":
     unittest.main()

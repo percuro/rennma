@@ -18,6 +18,9 @@ class ConfigTest(unittest.TestCase):
             "TOMORROW_FROM_HOUR": "",
             "SECRETS_KEY": "dGVzdC1rZXktb2YtMzItYnl0ZXMtZm9yLWZlcm5ldCE=",
             "SECRETS_KEY_FILE": "",
+            "PUSH_ENABLED": "",
+            "PUSH_CONTACT": "",
+            "PUSH_ALLOWED_HOSTS": "",
         }
         base.update(values)
         return mock.patch.dict(os.environ, base)
@@ -54,6 +57,27 @@ class ConfigTest(unittest.TestCase):
         ):
             self.assertTrue(config.cookie_secure())
             self.assertEqual(config.get_allowed_origins(), ["http://localhost:8000", "http://a.test", "http://b.test"])
+
+    def test_notifications(self):
+        with self.env(PUBLIC_URL="https://training.example.org"):
+            self.assertTrue(config.push_enabled())
+            self.assertEqual(config.get_push_contact(), "https://training.example.org")
+            hosts = config.get_push_allowed_hosts()
+            self.assertIn("*.push.apple.com", hosts)
+        with self.env(PUSH_ENABLED="false", PUSH_ALLOWED_HOSTS="push.example.org, ntfy.example.org"):
+            self.assertFalse(config.push_enabled())
+            self.assertEqual(
+                set(config.get_push_allowed_hosts()) - set(hosts), {"push.example.org", "ntfy.example.org"}
+            )
+        with self.env(PUSH_CONTACT="mailto:admin@example.org"):
+            self.assertEqual(config.get_push_contact(), "mailto:admin@example.org")
+        for name, bad in (
+            ("PUSH_ENABLED", "ture"),
+            ("PUSH_CONTACT", "admin@example.org"),
+            ("PUSH_CONTACT", "http://x"),
+        ):
+            with self.env(PUBLIC_URL="https://x.org", **{name: bad}), self.assertRaises(config.ConfigError):
+                config.validate()
 
     def test_timezone_default_and_validation(self):
         with self.env():

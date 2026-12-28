@@ -24,6 +24,7 @@ from app.main import app as api
 from app.middleware.security_headers import add_security_headers
 from app.services import setup_service
 from app.services.background import ThreadRuns
+from app.services.balance_notices import BalanceNotices
 from app.services.garmin_client import utcnow
 from app.services.garmin_sync import GarminSync, sync_loop
 from app.services.plan_weeks import PlanWeeks
@@ -104,8 +105,9 @@ async def lifespan(_app: FastAPI):
     syncing = asyncio.create_task(
         sync_loop(
             runs,
-            GarminSync(SessionLocal, utcnow, clock.today, clock.hour).run_due,
+            GarminSync(SessionLocal, utcnow, clock.today, clock.time_of_day).run_due,
             PlanWeeks(SessionLocal, clock).run_due,
+            BalanceNotices(SessionLocal, clock).run_due,
         )
     )
     try:

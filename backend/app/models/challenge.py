@@ -4,9 +4,9 @@ The ready ones are texts of the app (app/services/challenges.py); here are the p
 which ready ones they do not want, and what they chose on a day. No streaks and no points.
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint, false
+from sqlalchemy import JSON, Boolean, Date, DateTime, ForeignKey, Integer, String, Time, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -45,6 +45,8 @@ class DayChallenge(Base):
 
 
 class DaySettings(Base):
+    """How a person wants their days: challenges and the times of the notifications."""
+
     __tablename__ = "day_settings"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -53,3 +55,10 @@ class DaySettings(Base):
     )
     # Keys of ready challenges the person does not want to see
     challenges_off: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+    # Until when the morning waits for the night, and when the evening is there (the instance's clock);
+    # NULL = as it comes (app/services/day_settings.py)
+    morning_latest: Mapped[time | None] = mapped_column(Time, nullable=True)
+    evening_at: Mapped[time | None] = mapped_column(Time, nullable=True)
+    # The days of the last notifications, so that none comes twice
+    morning_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)
+    evening_sent_on: Mapped[date | None] = mapped_column(Date, nullable=True)

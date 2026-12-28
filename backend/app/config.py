@@ -366,6 +366,37 @@ def get_garmin_url() -> str:
     return (_optional_url("GARMIN_URL") or GARMIN_URL).rstrip("/")
 
 
+def push_enabled() -> bool:
+    """PUSH_ENABLED=false turns the notifications off: nothing is sent, the profile does not show them."""
+    return env_bool("PUSH_ENABLED", True)
+
+
+def get_push_contact() -> str:
+    """VAPID "sub": how push services can reach the operator. Apple requires mailto: or https://."""
+    value = _env("PUSH_CONTACT")
+    if not value:
+        return get_public_url()
+    if not value.startswith(("mailto:", "https://")):
+        raise ConfigError(f"PUSH_CONTACT must start with mailto: or https:// (got {value!r})")
+    return value
+
+
+# Hosts of the push services that browsers use. Push subscriptions with any other endpoint are
+# rejected, so the server never sends requests to addresses a user made up.
+DEFAULT_PUSH_HOSTS = (
+    "fcm.googleapis.com",  # Chrome, Edge on Android, Opera, Samsung Internet
+    "*.push.services.mozilla.com",  # Firefox
+    "*.notify.windows.com",  # Edge on Windows
+    "*.push.apple.com",  # Safari, iPhone and iPad home-screen apps
+)
+
+
+def get_push_allowed_hosts() -> tuple[str, ...]:
+    """The defaults plus PUSH_ALLOWED_HOSTS (comma-separated; "*.example.org" matches subdomains)."""
+    extra = os.getenv("PUSH_ALLOWED_HOSTS", "")
+    return DEFAULT_PUSH_HOSTS + tuple(host.strip().lower() for host in extra.split(",") if host.strip())
+
+
 def validate() -> None:
     """Fail fast at startup with a readable message instead of on the first request."""
     get_public_url()
@@ -385,4 +416,7 @@ def validate() -> None:
     get_vorzimma_url()
     get_mail_settings()
     get_secrets_key()
+    push_enabled()
+    get_push_contact()
+    get_push_allowed_hosts()
     _validate_oidc()

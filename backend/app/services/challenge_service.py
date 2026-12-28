@@ -14,7 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.models.challenge import DayChallenge, DaySettings, OwnChallenge
+from app.models.challenge import DayChallenge, OwnChallenge
 from app.models.daily import DailyValues
 from app.schemas.balance import (
     ChallengeRead,
@@ -24,7 +24,7 @@ from app.schemas.balance import (
     OwnChallengeWrite,
     ReadyChallenge,
 )
-from app.services import challenges
+from app.services import challenges, day_settings
 from app.services.challenges import BY_KEY, EVERYDAY, FLOORS, READY, SLEEP, STEPS, TOPICS
 from app.services.plan_blocks import rules
 
@@ -163,11 +163,8 @@ class ChallengeService:
 
     # --- Settings -------------------------------------------------------------
 
-    def _settings(self) -> DaySettings | None:
-        return self.db.scalar(select(DaySettings).where(DaySettings.user_id == self.user_id))
-
     def _off(self) -> list[str]:
-        settings = self._settings()
+        settings = day_settings.find(self.db, self.user_id)
         return settings.challenges_off if settings is not None else []
 
     def _own(self) -> list[OwnChallenge]:
@@ -193,10 +190,7 @@ class ChallengeService:
     def switch(self, key: str, on: bool) -> None:
         if key not in BY_KEY:
             raise AppError(status.HTTP_404_NOT_FOUND, "challenge_not_found", "Challenge not found")
-        settings = self._settings()
-        if settings is None:
-            settings = DaySettings(user_id=self.user_id, challenges_off=[])
-            self.db.add(settings)
+        settings = day_settings.find_or_add(self.db, self.user_id)
         off = set(settings.challenges_off) - {key} | (set() if on else {key})
         settings.challenges_off = [ready.key for ready in READY if ready.key in off]
         self.db.commit()

@@ -143,7 +143,7 @@ class AuthService:
         absolute_expiry = session.created_at + lifetime if session is not None else None
         if session is None or session.expires_at <= now or (absolute_expiry is not None and absolute_expiry <= now):
             if session is not None:
-                self.repository.delete_session(session)
+                self.repository.delete_session(session, forget_device=False)
             raise AppError(status.HTTP_401_UNAUTHORIZED, "session_expired", "Session expired")
         if not session.user.is_active:
             # 401, so the app shows the login page; deactivating also deletes all sessions

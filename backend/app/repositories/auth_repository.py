@@ -1,8 +1,9 @@
 from datetime import datetime
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import ColumnElement, delete, func, select
 from sqlalchemy.orm import Session
 
+from app.models.push import PushSubscription
 from app.models.user import AUTH_PASSWORD, ROLE_ADMIN, User, UserSession
 
 
@@ -25,8 +26,7 @@ class AuthRepository:
     def set_password(self, user: User, password_hash: str) -> None:
         user.password_hash = password_hash
         # changing the password logs out all devices
-        self.db.query(UserSession).filter(UserSession.user_id == user.id).delete()
-        self.db.commit()
+        self.delete_sessions(user.id)
 
     def create_session(
         self,
@@ -77,11 +77,17 @@ class AuthRepository:
             select(UserSession).where(UserSession.id == session_id, UserSession.user_id == user_id)
         ).first()
 
+    def _forget_devices(self, *sessions: ColumnElement[bool]) -> None:
+        """Whoever is logged out gets no notifications there any more (an expired session keeps them)."""
+        ids = select(UserSession.id).where(*sessions)
+        self.db.execute(delete(PushSubscription).where(PushSubscription.session_id.in_(ids)))
+
     def delete_sessions(self, user_id: int, keep_session_id: int | None = None, commit: bool = True) -> int:
-        query = delete(UserSession).where(UserSession.user_id == user_id)
+        which = [UserSession.user_id == user_id]
         if keep_session_id is not None:
-            query = query.where(UserSession.id != keep_session_id)
-        count = self.db.execute(query).rowcount
+            which.append(UserSession.id != keep_session_id)
+        self._forget_devices(*which)
+        count = self.db.execute(delete(UserSession).where(*which)).rowcount
         if commit:
             self.db.commit()
         return count
@@ -92,7 +98,9 @@ class AuthRepository:
             query = query.where(User.id != exclude_user_id)
         return self.db.scalar(query) or 0
 
-    def delete_session(self, session: UserSession) -> None:
+    def delete_session(self, session: UserSession, *, forget_device: bool = True) -> None:
+        if forget_device:
+            self._forget_devices(UserSession.id == session.id)
         self.db.delete(session)
         self.db.commit()
 

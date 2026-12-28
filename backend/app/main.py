@@ -18,6 +18,7 @@ from app.api.routers.meta import router as meta_router
 from app.api.routers.oidc import router as oidc_router
 from app.api.routers.overview import router as overview_router
 from app.api.routers.plan import router as plan_router
+from app.api.routers.push import router as push_router
 from app.api.routers.recovery import router as recovery_router
 from app.api.routers.setup import router as setup_router
 from app.config import APP_NAME, api_docs_enabled
@@ -56,6 +57,7 @@ app.include_router(recovery_router, prefix="/v1/recovery", tags=["recovery"], de
 app.include_router(balance_router, prefix="/v1/balance", tags=["balance"], dependencies=protected)
 app.include_router(entries_router, prefix="/v1/health-entries", tags=["health"], dependencies=protected)
 app.include_router(challenges_router, prefix="/v1/challenges", tags=["challenges"], dependencies=protected)
+app.include_router(push_router, prefix="/v1/push", tags=["push"], dependencies=protected)
 app.include_router(overview_router, prefix="/v1/overview", tags=["overview"], dependencies=protected)
 
 

@@ -7,6 +7,7 @@ from app.models.health import HealthEntry
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
 from app.models.plan import PlanBlock, PlanRace, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
+from app.models.push import InstanceSecret, PushSubscription
 from app.models.security_event import SecurityEvent
 from app.models.user import OidcIdentity, User, UserSession
 
@@ -18,6 +19,7 @@ __all__ = [
     "DaySettings",
     "GarminLink",
     "HealthEntry",
+    "InstanceSecret",
     "Invitation",
     "OidcIdentity",
     "OidcLoginState",
@@ -26,6 +28,7 @@ __all__ = [
     "PlanRace",
     "PlanSession",
     "PlanWeek",
+    "PushSubscription",
     "SeasonGoal",
     "SecurityEvent",
     "TrainingProfile",

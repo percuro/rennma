@@ -1,6 +1,6 @@
 """Self-service for the logged-in account: password, devices, data export, deletion."""
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 
 from fastapi import Request, Response, status
 from sqlalchemy import delete, inspect, or_, select
@@ -17,6 +17,7 @@ from app.models.health import HealthEntry
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
 from app.models.plan import PlanBlock, PlanRace, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
+from app.models.push import PushSubscription
 from app.models.user import AUTH_OIDC, NO_PASSWORD, ROLE_USER, OidcIdentity, User
 from app.repositories.auth_repository import AuthRepository
 from app.schemas.auth import SessionRead
@@ -161,8 +162,8 @@ class AccountService:
 
     def delete(self, user: User, *, actor: User | None = None, by: str = "self") -> None:
         """Delete an account: login, sessions, the Garmin key, every activity and night, the plan, what was entered
-        about illness, injury and period, the challenges, username, display name and language are removed. The row
-        stays as an anonymous account for the security log."""
+        about illness, injury and period, the challenges, the devices with notifications, username, display name and
+        language are removed. The row stays as an anonymous account for the security log."""
         self.ensure_not_last_admin(user)
         # Before the username is removed: the entry keeps it (for SECURITY_LOG_DAYS)
         security_log.record(self.db, "account.deleted", actor=actor, target=user, commit=False, by=by)
@@ -177,7 +178,7 @@ class AccountService:
         self.db.execute(delete(GarminLink).where(GarminLink.user_id == user.id))
         self.db.execute(delete(Activity).where(Activity.user_id == user.id))
         plan_service.delete_all(self.db, user.id)
-        for model in (DailyValues, HealthEntry, DayChallenge, OwnChallenge, DaySettings):
+        for model in (DailyValues, HealthEntry, DayChallenge, OwnChallenge, DaySettings, PushSubscription):
             self.db.execute(delete(model).where(model.user_id == user.id))
         self.db.execute(delete(ApiToken).where(ApiToken.user_id == user.id))
         self.repository.delete_sessions(user.id, commit=False)
@@ -251,6 +252,7 @@ class AccountService:
             "plan": _plan_export(self.db, uid),
             "health_entries": HealthService(self.db, uid, utcnow().date(), utcnow()).exported(),
             "challenges": _challenges_export(self.db, uid),
+            "notifications": _devices_export(self.db, uid),
             "security_log": security_log.export_rows(self.db, user),
         }
 
@@ -276,8 +278,23 @@ def _challenges_export(db: Session, user_id: int) -> dict:
     return {"days": rows(DayChallenge), "own": rows(OwnChallenge), "settings": rows(DaySettings)}
 
 
+def _devices_export(db: Session, user_id: int) -> list[dict]:
+    """The devices, without what is needed to write to them."""
+    query = select(PushSubscription).where(PushSubscription.user_id == user_id).order_by(PushSubscription.id)
+    return [
+        {
+            "device": describe_user_agent(device.user_agent),
+            "morning": device.morning,
+            "evening": device.evening,
+            "created_at": device.created_at.isoformat(),
+            "last_success_at": device.last_success_at.isoformat() if device.last_success_at else None,
+        }
+        for device in db.scalars(query)
+    ]
+
+
 # Every column but the ones that only matter here
-_INTERNAL_COLUMNS = {"id", "user_id", "week_id", "uid", "missing_since"}
+_INTERNAL_COLUMNS = {"id", "user_id", "week_id", "uid", "missing_since", "morning_sent_on", "evening_sent_on"}
 
 
 def _plan_export(db: Session, user_id: int) -> dict:
@@ -300,7 +317,7 @@ def _row_export(row: object) -> dict:
         for attribute in inspect(type(row)).column_attrs
         if attribute.key not in _INTERNAL_COLUMNS
     }
-    return {key: value.isoformat() if isinstance(value, date) else value for key, value in values.items()}
+    return {key: value.isoformat() if isinstance(value, date | time) else value for key, value in values.items()}
 
 
 def _oidc_export(link: OidcIdentity | None) -> dict | None:

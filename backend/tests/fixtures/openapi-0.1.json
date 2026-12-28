@@ -106,6 +106,146 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "OverviewAdvice": {
+        "description": "How intense a day without a plan may be.",
+        "properties": {
+          "level": {
+            "enum": [
+              "rest",
+              "easy",
+              "steady",
+              "hard"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "minutes_from": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes From"
+          },
+          "minutes_to": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes To"
+          },
+          "sport": {
+            "anyOf": [
+              {
+                "enum": [
+                  "swim",
+                  "bike",
+                  "run",
+                  "strength",
+                  "other"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sport"
+          }
+        },
+        "required": [
+          "level",
+          "sport",
+          "minutes_from",
+          "minutes_to"
+        ],
+        "title": "OverviewAdvice",
+        "type": "object"
+      },
+      "OverviewBalance": {
+        "description": "The balance of the day in short: what is suggested, never why, and nothing that was measured.",
+        "properties": {
+          "advice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewAdvice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asks_feeling": {
+            "title": "Asks Feeling",
+            "type": "boolean"
+          },
+          "challenge": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewChallenge"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "session": {
+            "anyOf": [
+              {
+                "enum": [
+                  "easier",
+                  "rest"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session"
+          }
+        },
+        "required": [
+          "asks_feeling",
+          "advice",
+          "session",
+          "challenge"
+        ],
+        "title": "OverviewBalance",
+        "type": "object"
+      },
+      "OverviewChallenge": {
+        "properties": {
+          "done": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "done"
+        ],
+        "title": "OverviewChallenge",
+        "type": "object"
+      },
       "OverviewDay": {
         "properties": {
           "date": {
@@ -214,6 +354,16 @@
       },
       "OverviewToday": {
         "properties": {
+          "balance": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverviewBalance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "date": {
             "format": "date",
             "title": "Date",
@@ -271,7 +421,8 @@
           "week",
           "last_days",
           "goal",
-          "readiness"
+          "readiness",
+          "balance"
         ],
         "title": "OverviewToday",
         "type": "object"
@@ -364,7 +515,8 @@
               "long",
               "threshold",
               "intervals",
-              "strength"
+              "strength",
+              "race"
             ],
             "title": "Kind",
             "type": "string"
@@ -616,7 +768,7 @@
     },
     "/v1/overview/today": {
       "get": {
-        "description": "What is planned and done on a day, its week, the 28 days up to it, the goal and the form of the day.\n\nKey for other apps: scope `read`.",
+        "description": "What is planned and done on a day, its week, the 28 days up to it, the goal and the balance of the day.\n\nKey for other apps: scope `read`.",
         "operationId": "read_today_v1_overview_today_get",
         "parameters": [
           {

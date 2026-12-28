@@ -13,11 +13,11 @@ gone, the answer is thrown away.
 
 import asyncio
 import logging
-import time
+import time as ticking
 from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 
 import httpx
 from sqlalchemy import select, update
@@ -27,7 +27,7 @@ from app.models.activity import Activity
 from app.models.daily import DailyValues
 from app.models.garmin import GarminLink
 from app.models.user import User
-from app.services import garmin_activities, garmin_days, secret_box
+from app.services import day_settings, garmin_activities, garmin_days, secret_box
 from app.services.background import ThreadRuns
 from app.services.garmin_client import (
     GarminClient,
@@ -42,10 +42,9 @@ from app.services.garmin_client import (
 logger = logging.getLogger(__name__)
 
 INTERVAL = timedelta(hours=2)
-# In the morning the balance waits for the night: from the first hour on and before the last one
-# Garmin is asked this often, until the night is there
+# In the morning the balance waits for the night: until it is there, at the latest until the person's
+# own time (day_settings), Garmin is asked this often
 MORNING_INTERVAL = timedelta(minutes=15)
-MORNING_FROM, MORNING_UNTIL = 5, 9
 # Who had no night in so many days does not wear the watch in bed: nothing to wait for
 NIGHT_LATELY = timedelta(days=7)
 RECENT_DAYS = 14
@@ -102,15 +101,15 @@ class GarminSync:
         session_factory: Callable[[], Session],
         now: Callable[[], datetime],
         today: Callable[[], date],
-        hour: Callable[[], int],
+        time_of_day: Callable[[], time],
         *,
         transport: httpx.BaseTransport | None = None,
-        sleep: Callable[[float], None] = time.sleep,
+        sleep: Callable[[float], None] = ticking.sleep,
     ):
         self._session_factory = session_factory
         self._now = now
         self._today = today
-        self._hour = hour
+        self._time_of_day = time_of_day
         self._transport = transport
         self._sleep = sleep
 
@@ -119,8 +118,7 @@ class GarminSync:
         now, today = self._now(), self._today()
         with self._session_factory() as db:
             links = db.scalars(select(GarminLink).join(User, User.id == GarminLink.user_id).where(User.is_active))
-            morning = MORNING_FROM <= self._hour() < MORNING_UNTIL
-            waiting = waiting_for_the_night(db, today) if morning else set()
+            waiting = self._waiting(db, today)
             jobs = [
                 Job(link.id, link.user_id, link.secret)
                 for link in links
@@ -129,6 +127,15 @@ class GarminSync:
         for job in jobs:
             self._run(job)
         return len(jobs)
+
+    def _waiting(self, db: Session, today: date) -> set[int]:
+        """Whose morning it is now, without its night."""
+        at = self._time_of_day()
+        if not day_settings.MORNING_FROM <= at < day_settings.MORNING_RANGE[1]:
+            return set()
+        latest = day_settings.latest_mornings(db)
+        waiting = waiting_for_the_night(db, today)
+        return {user_id for user_id in waiting if at < latest.get(user_id, day_settings.MORNING_LATEST)}
 
     def _run(self, job: Job) -> None:
         try:

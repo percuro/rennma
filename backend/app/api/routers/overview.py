@@ -2,16 +2,18 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.api.dependencies.auth import require_user
-from app.api.dependencies.clock import get_today
+from app.api.dependencies.clock import Clock, get_clock, get_today
 from app.api.routers.plan import get_service as get_plan
 from app.api.routers.recovery import get_service as get_recovery
 from app.db.database import get_db
 from app.models.user import User
 from app.schemas.overview import OverviewDays, OverviewToday, OverviewWorkouts
+from app.services.balance_service import BalanceService
+from app.services.mail_texts import pick_locale
 from app.services.overview_service import OverviewService, check_day, check_range
 from app.services.plan_service import PlanService
 from app.services.recovery_service import RecoveryService
@@ -20,12 +22,16 @@ router = APIRouter()
 
 
 def get_service(
+    request: Request,
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
     plan: PlanService = Depends(get_plan),
     recovery: RecoveryService = Depends(get_recovery),
+    clock: Clock = Depends(get_clock),
 ) -> OverviewService:
-    return OverviewService(db, user, plan, recovery)
+    # Another app shows it: its language counts, not the one chosen here
+    balance = BalanceService(plan, recovery, clock.hour(), pick_locale(request=request))
+    return OverviewService(db, user, plan, recovery, balance)
 
 
 @router.get("/today", response_model=OverviewToday)
@@ -34,7 +40,7 @@ def read_today(
     service: OverviewService = Depends(get_service),
     today: date = Depends(get_today),
 ):
-    """What is planned and done on a day, its week, the 28 days up to it, the goal and the form of the day."""
+    """What is planned and done on a day, its week, the 28 days up to it, the goal and the balance of the day."""
     return service.day(check_day(day, today))
 
 

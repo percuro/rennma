@@ -3,6 +3,7 @@
 from datetime import date
 from unittest import mock
 
+from cryptography.hazmat.primitives.asymmetric import ec
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -23,7 +24,10 @@ from app.services.invitation_service import invitation_rate_limiter, reset_accou
 from app.services.login_rate_limiter import login_rate_limiter
 from app.services.mail import account_mail_limiter
 from app.services.oidc_service import oidc_rate_limiter
+from app.services.push_service import test_rate_limiter
 from app.services.token_service import token_rate_limiter
+from app.services.webpush.crypto import public_bytes
+from app.services.webpush.encoding import b64url_encode
 from tests.garmin_fake import GarminFake
 
 PASSWORD = "sicheres-passwort-123"
@@ -58,6 +62,9 @@ TEST_ENV = {
     "VORZIMMA_URL": "",
     "REGISTRATION": "",
     "SECURITY_LOG_DAYS": "",
+    "PUSH_ENABLED": "",
+    "PUSH_CONTACT": "",
+    "PUSH_ALLOWED_HOSTS": "",
 }
 HEADERS = {"X-App-CSRF": "1", "Origin": TEST_ORIGIN}
 
@@ -84,6 +91,7 @@ class ApiTestEnvironment:
             setup_rate_limiter,
             key_rate_limiter,
             token_rate_limiter,
+            test_rate_limiter,
         ):
             limiter.reset()
 
@@ -120,6 +128,16 @@ class ApiTestEnvironment:
         app.dependency_overrides.clear()
         self.engine.dispose()
         self._env.stop()
+
+
+def push_subscription(name: str = "a", **extra) -> dict:
+    """A request body like PushSubscription.toJSON() in a browser, with valid keys."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    return {
+        "endpoint": f"https://fcm.googleapis.com/fcm/send/{name}",
+        "keys": {"p256dh": b64url_encode(public_bytes(key)), "auth": b64url_encode(b"0123456789abcdef")},
+        **extra,
+    }
 
 
 def token_of(url: str) -> str:

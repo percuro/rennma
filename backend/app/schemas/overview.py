@@ -62,6 +62,35 @@ class OverviewReadiness(BaseModel):
     level: Level
 
 
+class OverviewAdvice(BaseModel):
+    """How intense a day without a plan may be."""
+
+    level: Literal["rest", "easy", "steady", "hard"]
+    # null: nothing known yet to go by, or a day of rest
+    sport: SportGroup | None
+    minutes_from: int | None
+    minutes_to: int | None
+
+
+class OverviewChallenge(BaseModel):
+    text: str
+    # null = nobody can say yet
+    done: bool | None
+
+
+class OverviewBalance(BaseModel):
+    """The balance of the day in short: what is suggested, never why, and nothing that was measured."""
+
+    # The own impression comes first: until it is given or skipped, nothing is suggested. False in the evening
+    asks_feeling: bool
+    # Only without a plan for this week
+    advice: OverviewAdvice | None
+    # With a plan: what is suggested for today's session and not decided yet; null = as planned
+    session: Literal["easier", "rest"] | None
+    # The one chosen for today, in the language of the request (Accept-Language)
+    challenge: OverviewChallenge | None
+
+
 class OverviewToday(BaseModel):
     date: date
     planned: list[PlannedSession]
@@ -71,6 +100,8 @@ class OverviewToday(BaseModel):
     last_days: list[DayTotal]
     goal: OverviewGoal | None
     readiness: OverviewReadiness | None
+    # null for tomorrow
+    balance: OverviewBalance | None
 
 
 class Workout(BaseModel):

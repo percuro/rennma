@@ -168,6 +168,19 @@ class DaysSyncTests(SyncTestCase):
         self.later(minutes=15)
         self.assertEqual(self.sync.run_due(), 0)
 
+    def test_the_waiting_ends_when_the_person_says(self):
+        """The latest time of the morning balance, which everybody can choose (day_settings.py)."""
+        body = {"morning_latest": "10:00", "evening_at": "20:30"}
+        self.assertEqual(self.alex.put("/v1/push/times", json=body).status_code, 200)
+        self.garmin.days[SLEEP] = [night("2026-11-23")]
+        self.now = datetime(2026, 11, 24, 9, 10)
+        self.connect()
+        self.sync.run_due()
+        self.later(minutes=15)
+        self.assertEqual(self.sync.run_due(), 1)
+        self.later(minutes=40)
+        self.assertEqual(self.sync.run_due(), 0)
+
     def test_nobody_waits_for_a_night_that_never_comes(self):
         self.garmin.days[SLEEP] = [night("2026-11-16")]
         self.now = datetime(2026, 11, 24, 6)
