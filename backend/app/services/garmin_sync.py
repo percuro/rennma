@@ -42,6 +42,12 @@ from app.services.garmin_client import (
 logger = logging.getLogger(__name__)
 
 INTERVAL = timedelta(hours=2)
+# In the morning the balance waits for the night: from the first hour on and before the last one
+# Garmin is asked this often, until the night is there
+MORNING_INTERVAL = timedelta(minutes=15)
+MORNING_FROM, MORNING_UNTIL = 5, 9
+# Who had no night in so many days does not wear the watch in bed: nothing to wait for
+NIGHT_LATELY = timedelta(days=7)
 RECENT_DAYS = 14
 PAGE = 100
 # Sleep, HRV and the rest: what the person's own normal range is made from. Nights are asked for in
@@ -71,7 +77,7 @@ class Job:
     secret: str
 
 
-def is_due(link: GarminLink, now: datetime, today: date) -> bool:
+def is_due(link: GarminLink, now: datetime, today: date, interval: timedelta = INTERVAL) -> bool:
     if link.refused or link.expires_on < today:
         return False
     if link.not_before is not None and now < link.not_before:
@@ -80,7 +86,14 @@ def is_due(link: GarminLink, now: datetime, today: date) -> bool:
     # Runs follow one another in one thread, so an attempt that is unfinished now was cut off
     if link.asked or link.unfinished or link.last_attempt_at is None or not link.backfill_done:
         return True
-    return now - link.last_attempt_at >= INTERVAL
+    return now - link.last_attempt_at >= interval
+
+
+def waiting_for_the_night(db: Session, today: date) -> set[int]:
+    """The people whose watch gave a night lately, but not the one that ended today."""
+    nights = select(DailyValues.user_id).where(DailyValues.sleep_seconds.is_not(None))
+    lately = nights.where(DailyValues.day >= today - NIGHT_LATELY, DailyValues.day < today)
+    return set(db.scalars(lately)) - set(db.scalars(nights.where(DailyValues.day == today)))
 
 
 class GarminSync:
@@ -89,6 +102,7 @@ class GarminSync:
         session_factory: Callable[[], Session],
         now: Callable[[], datetime],
         today: Callable[[], date],
+        hour: Callable[[], int],
         *,
         transport: httpx.BaseTransport | None = None,
         sleep: Callable[[float], None] = time.sleep,
@@ -96,6 +110,7 @@ class GarminSync:
         self._session_factory = session_factory
         self._now = now
         self._today = today
+        self._hour = hour
         self._transport = transport
         self._sleep = sleep
 
@@ -104,7 +119,13 @@ class GarminSync:
         now, today = self._now(), self._today()
         with self._session_factory() as db:
             links = db.scalars(select(GarminLink).join(User, User.id == GarminLink.user_id).where(User.is_active))
-            jobs = [Job(link.id, link.user_id, link.secret) for link in links if is_due(link, now, today)]
+            morning = MORNING_FROM <= self._hour() < MORNING_UNTIL
+            waiting = waiting_for_the_night(db, today) if morning else set()
+            jobs = [
+                Job(link.id, link.user_id, link.secret)
+                for link in links
+                if is_due(link, now, today, MORNING_INTERVAL if link.user_id in waiting else INTERVAL)
+            ]
         for job in jobs:
             self._run(job)
         return len(jobs)

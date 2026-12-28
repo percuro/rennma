@@ -104,7 +104,7 @@ async def lifespan(_app: FastAPI):
     syncing = asyncio.create_task(
         sync_loop(
             runs,
-            GarminSync(SessionLocal, utcnow, clock.today).run_due,
+            GarminSync(SessionLocal, utcnow, clock.today, clock.hour).run_due,
             PlanWeeks(SessionLocal, clock).run_due,
         )
     )

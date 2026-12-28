@@ -2,7 +2,7 @@
 
 import logging
 import unittest
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import httpx
 
@@ -24,6 +24,11 @@ def night(day: str, seconds: int = 26400, score: int | None = 78) -> dict:
     return {"calendarDate": day, "sleepTimeSeconds": seconds, "sleepScores": {"overall": {"value": score}}}
 
 
+def clock(at: str) -> int:
+    """A time on the wall as Garmin sends it."""
+    return int(datetime.fromisoformat(at).replace(tzinfo=UTC).timestamp() * 1000)
+
+
 def hrv(day: str, value: int = 58, status: str = "BALANCED", phrase: str = "HRV_BALANCED_1") -> dict:
     return {"calendarDate": day, "lastNightAvg": value, "status": status, "feedbackPhrase": phrase}
 
@@ -32,7 +37,9 @@ def summary(day: str) -> dict:
     return {
         "calendarDate": day,
         "heartRate": {"minValue": 44, "maxValue": 160, "restingValue": 49},
-        "bodyBattery": {"minValue": 21, "maxValue": 88, "latestValue": 64},
+        "bodyBattery": {"minValue": 21, "maxValue": 88, "latestValue": 64, "chargedValue": 61, "drainedValue": 40},
+        "movement": {"steps": {"value": 8412}, "floorsAscended": {"value": 6.0}},
+        "stress": {"avgLevel": 31},
     }
 
 
@@ -45,6 +52,28 @@ class ReadTests(unittest.TestCase):
         self.assertIsNone(
             garmin_days.sleep([{"calendarDate": "2026-11-24", "sleepTimeSeconds": 9}])[day]["sleep_score"]
         )
+
+    def test_no_floors_are_a_value_only_where_the_watch_was_worn(self):
+        def floors(**movement) -> int | None:
+            entry = {"calendarDate": "2026-11-24", "movement": movement}
+            return garmin_days.summaries({"data": [entry]})[TODAY]["floors"]
+
+        self.assertEqual(floors(steps={"value": 900}, floorsAscended={"value": 0.0}), 0)
+        self.assertEqual(floors(steps={"value": 900}, floorsAscended={"value": 12.6}), 13)
+        self.assertIsNone(floors(steps={"value": 0}, floorsAscended={"value": 0.0}))
+        self.assertIsNone(floors(steps={"value": 900}))
+        self.assertIsNone(floors(steps={"value": 900}, floorsAscended={"value": None}))
+
+    def test_when_the_night_began_and_ended(self):
+        def hours(start: object, end: object) -> tuple:
+            entry = {**night("2026-11-24"), "sleepStartTimestampLocal": start, "sleepEndTimestampLocal": end}
+            found = garmin_days.sleep([entry])[TODAY]
+            return found["sleep_start"], found["sleep_end"]
+
+        start, end = clock("2026-11-23T22:41"), clock("2026-11-24T06:20")
+        self.assertEqual(hours(start, end), (datetime(2026, 11, 23, 22, 41), datetime(2026, 11, 24, 6, 20)))
+        for odd in ((None, end), (start, None), (end, start), (10**18, 10**18 + 1), (1, 2), (start - 10**8, end)):
+            self.assertEqual(hours(*odd), (None, None), odd)
 
     def test_the_longer_of_two_is_the_night(self):
         found = garmin_days.sleep([night("2026-11-24", 26000), night("2026-11-24", 3000)])
@@ -93,6 +122,8 @@ class DaysSyncTests(SyncTestCase):
         today = rows["2026-11-24"]
         self.assertEqual((today.sleep_seconds, today.sleep_score, today.resting_heart_rate), (26400, 78, 49))
         self.assertEqual((today.battery_low, today.battery_high, today.battery_last, today.hrv), (21, 88, 64, None))
+        self.assertEqual((today.battery_charged, today.battery_drained, today.stress), (61, 40, 31))
+        self.assertEqual((today.steps, today.floors), (8412, 6))
         self.assertEqual(rows["2026-11-23"].hrv, 58)
         nights = sorted({(first, last) for path, first, last in self.garmin.asked_days if path == HRV})
         self.assertEqual((nights[0][0], nights[-1][1]), ("2026-10-27", "2026-11-24"))
@@ -104,6 +135,46 @@ class DaysSyncTests(SyncTestCase):
         self.assertEqual([path for path, _, _ in self.garmin.asked_days], [SUMMARIES, SLEEP, HRV])
         self.assertEqual(self.garmin.asked_days[1][1:], ("2026-11-17", "2026-11-24"))
         self.assertEqual(len(self.rows()), 2)
+
+    def test_in_the_morning_the_night_is_waited_for(self):
+        self.garmin.days[SLEEP] = [night("2026-11-23")]
+        self.now = datetime(2026, 11, 24, 4, 50)
+        self.connect()
+        self.assertEqual(self.sync.run_due(), 1)
+        # Not before five, then every quarter of an hour
+        self.later(minutes=9)
+        self.assertEqual(self.sync.run_due(), 0)
+        self.later(minutes=6)
+        self.assertEqual(self.sync.run_due(), 1)
+        self.later(minutes=14)
+        self.assertEqual(self.sync.run_due(), 0)
+        self.garmin.days[SLEEP] = [night("2026-11-23"), night("2026-11-24")]
+        self.later(minutes=1)
+        self.assertEqual(self.sync.run_due(), 1)
+        self.assertEqual(self.rows()["2026-11-24"].sleep_seconds, 26400)
+        # It is there: back to every two hours
+        self.later(minutes=30)
+        self.assertEqual(self.sync.run_due(), 0)
+        self.later(minutes=90)
+        self.assertEqual(self.sync.run_due(), 1)
+
+    def test_the_waiting_ends_at_nine(self):
+        self.garmin.days[SLEEP] = [night("2026-11-23")]
+        self.now = datetime(2026, 11, 24, 8, 40)
+        self.connect()
+        self.sync.run_due()
+        self.later(minutes=15)
+        self.assertEqual(self.sync.run_due(), 1)
+        self.later(minutes=15)
+        self.assertEqual(self.sync.run_due(), 0)
+
+    def test_nobody_waits_for_a_night_that_never_comes(self):
+        self.garmin.days[SLEEP] = [night("2026-11-16")]
+        self.now = datetime(2026, 11, 24, 6)
+        self.connect()
+        self.sync.run_due()
+        self.later(minutes=30)
+        self.assertEqual(self.sync.run_due(), 0)
 
     def test_a_strange_answer_costs_only_its_own_values(self):
         for strange in (httpx.Response(403), httpx.Response(404), httpx.Response(500), {"message": "?"}):
