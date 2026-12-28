@@ -189,6 +189,17 @@ class PlanSetup(BaseModel):
     hours_lately: float | None
 
 
+class AdaptationRead(BaseModel):
+    """What the balance of a day made of a session, and what it was before. Never why."""
+
+    action: Literal["easier", "moved", "replaced", "skipped", "kept"]
+    modality: str
+    kind: SessionKind
+    minutes: int
+    day: date
+    can_undo: bool
+
+
 class SessionRow(BaseModel):
     id: int
     day: date
@@ -204,6 +215,7 @@ class SessionRow(BaseModel):
     tags: list[str]
     state: SessionState
     moved: bool
+    adaptation: AdaptationRead | None = None
     # What it was done with; null when ticked off by hand or not done
     activity: ActivityRow | None
 

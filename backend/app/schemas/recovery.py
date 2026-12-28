@@ -42,18 +42,19 @@ class HrvRead(BaseModel):
 
 
 class ReadinessRead(BaseModel):
-    # null = neither an impression nor an HRV that says anything
+    # null = neither an illness nor an impression nor a value that says anything
     level: Level | None
     feeling: int | None
     # What the level is based on
-    based_on: list[Literal["feeling", "hrv"]]
+    based_on: list[Literal["illness", "feeling", "hrv", "night"]]
 
 
 class SuggestionRead(BaseModel):
-    action: Literal["keep", "easier", "rest"]
+    action: Literal["keep", "easier", "replace", "rest"]
     session: SessionRow
-    # easier: how long the easy one is
+    # easier, replace: how long the easy one is, and in which sport
     minutes: int | None
+    modality: str | None = None
     # Why, as codes ("hrv_low_feeling_good")
     notes: list[str]
 

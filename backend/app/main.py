@@ -8,6 +8,9 @@ from app.api.routers.account import router as account_router
 from app.api.routers.activities import router as activities_router
 from app.api.routers.admin import router as admin_router
 from app.api.routers.auth import router as auth_router
+from app.api.routers.balance import router as balance_router
+from app.api.routers.challenges import router as challenges_router
+from app.api.routers.entries import router as entries_router
 from app.api.routers.garmin import router as garmin_router
 from app.api.routers.health import router as health_router
 from app.api.routers.invitations import router as invitations_router
@@ -50,6 +53,9 @@ app.include_router(admin_router, prefix="/v1/admin", tags=["admin"], dependencie
 app.include_router(activities_router, prefix="/v1", tags=["activities"], dependencies=protected)
 app.include_router(plan_router, prefix="/v1/plan", tags=["plan"], dependencies=protected)
 app.include_router(recovery_router, prefix="/v1/recovery", tags=["recovery"], dependencies=protected)
+app.include_router(balance_router, prefix="/v1/balance", tags=["balance"], dependencies=protected)
+app.include_router(entries_router, prefix="/v1/health-entries", tags=["health"], dependencies=protected)
+app.include_router(challenges_router, prefix="/v1/challenges", tags=["challenges"], dependencies=protected)
 app.include_router(overview_router, prefix="/v1/overview", tags=["overview"], dependencies=protected)
 
 

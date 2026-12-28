@@ -64,7 +64,9 @@ HEADERS = {"X-App-CSRF": "1", "Origin": TEST_ORIGIN}
 
 class ApiTestEnvironment:
     def __init__(self, today: date = date(2026, 11, 24)):
+        # Both can be moved on in the middle of a test
         self.today = today
+        self.hour = 12
         self._env = mock.patch.dict("os.environ", TEST_ENV)
         self._env.start()
         self.engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -93,7 +95,7 @@ class ApiTestEnvironment:
                 db.close()
 
         app.dependency_overrides[get_db] = _db
-        app.dependency_overrides[get_clock] = lambda: FixedClock(self.today)
+        app.dependency_overrides[get_clock] = lambda: FixedClock(self.today, self.hour)
         # Nothing leaves this machine: every request to Garmin goes to the stand-in
         self.garmin = GarminFake()
         app.dependency_overrides[get_transport] = lambda: self.garmin.transport

@@ -10,8 +10,10 @@ from app.config import get_oidc_settings
 from app.errors import AppError
 from app.models.activity import Activity
 from app.models.api_token import ApiToken
+from app.models.challenge import DayChallenge, DaySettings, OwnChallenge
 from app.models.daily import DailyValues
 from app.models.garmin import GarminLink
+from app.models.health import HealthEntry
 from app.models.invitation import Invitation
 from app.models.oidc_state import OidcLoginState
 from app.models.plan import PlanBlock, PlanRace, PlanSession, PlanWeek, SeasonGoal, TrainingProfile
@@ -22,6 +24,7 @@ from app.services import plan_service, security_log
 from app.services.auth_service import AccountError, AuthService, clear_session_cookie, require_password_login, utcnow
 from app.services.client_address import client_ip
 from app.services.devices import describe_user_agent
+from app.services.health_service import HealthService
 from app.services.login_rate_limiter import login_rate_limiter
 
 EXPORT_FORMAT = "account-export/1"
@@ -157,8 +160,9 @@ class AccountService:
         clear_session_cookie(response)
 
     def delete(self, user: User, *, actor: User | None = None, by: str = "self") -> None:
-        """Delete an account: login, sessions, the Garmin key, every activity and night, the plan, username, display
-        name and language are removed. The row stays as an anonymous account for the security log."""
+        """Delete an account: login, sessions, the Garmin key, every activity and night, the plan, what was entered
+        about illness, injury and period, the challenges, username, display name and language are removed. The row
+        stays as an anonymous account for the security log."""
         self.ensure_not_last_admin(user)
         # Before the username is removed: the entry keeps it (for SECURITY_LOG_DAYS)
         security_log.record(self.db, "account.deleted", actor=actor, target=user, commit=False, by=by)
@@ -173,7 +177,8 @@ class AccountService:
         self.db.execute(delete(GarminLink).where(GarminLink.user_id == user.id))
         self.db.execute(delete(Activity).where(Activity.user_id == user.id))
         plan_service.delete_all(self.db, user.id)
-        self.db.execute(delete(DailyValues).where(DailyValues.user_id == user.id))
+        for model in (DailyValues, HealthEntry, DayChallenge, OwnChallenge, DaySettings):
+            self.db.execute(delete(model).where(model.user_id == user.id))
         self.db.execute(delete(ApiToken).where(ApiToken.user_id == user.id))
         self.repository.delete_sessions(user.id, commit=False)
         # The provider's subject could otherwise still log in to the empty account
@@ -244,6 +249,8 @@ class AccountService:
                 )
             ],
             "plan": _plan_export(self.db, uid),
+            "health_entries": HealthService(self.db, uid, utcnow().date(), utcnow()).exported(),
+            "challenges": _challenges_export(self.db, uid),
             "security_log": security_log.export_rows(self.db, user),
         }
 
@@ -258,6 +265,15 @@ def _garmin_export(link: GarminLink | None) -> dict | None:
         "last_sync_at": link.last_sync_at.isoformat() if link.last_sync_at else None,
         "heart_zones": link.heart_zones,
     }
+
+
+def _challenges_export(db: Session, user_id: int) -> dict:
+    def rows(model) -> list[dict]:
+        return [
+            _row_export(row) for row in db.scalars(select(model).where(model.user_id == user_id).order_by(model.id))
+        ]
+
+    return {"days": rows(DayChallenge), "own": rows(OwnChallenge), "settings": rows(DaySettings)}
 
 
 # Every column but the ones that only matter here

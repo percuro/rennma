@@ -8,14 +8,19 @@ What to train is decided by the rule book alone (app/services/planning, pure fun
 what surrounds it: storing a week once it is made, making it anew without touching what the person
 did or changed, and comparing it with the activities.
 
+An injury (services/health_service.py) counts for every week that is made while it lasts: the sport
+that is out of the question is not planned, and one that is only possible easily stays easy. The week
+that is running is left to the person (services/adaptation.py).
+
 A week holds from the moment it is made; nobody has to confirm it. Making it anew (on demand, or
-because goal, block, races or profile changed) keeps every session that is done, moved or skipped and every day
-that is over, and replaces the rest.
+because goal, block, races or profile changed) keeps every session that is done, moved, skipped or adapted to
+how the person was, and every day that is over, and replaces the rest.
 """
 
 import logging
 import secrets
 from collections.abc import Iterable
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 from fastapi import status
@@ -39,6 +44,7 @@ from app.models.plan import (
 from app.models.user import User
 from app.schemas.activities import ActivityRow
 from app.schemas.plan import (
+    AdaptationRead,
     BlockRead,
     DeviceRead,
     FocusChoice,
@@ -62,10 +68,12 @@ from app.schemas.plan import (
     ThresholdValues,
     WeekRead,
 )
-from app.services import planning, rule_texts
+from app.services import adapted, planning, rule_texts
 from app.services.activity_groups import RUN
+from app.services.effort import trained, usual_minutes
+from app.services.health_service import HealthService
 from app.services.history_service import monday
-from app.services.plan_blocks import ENDURANCE, GROUP_OF, WEEK, PlanBlocks, frame_of, rules, to_profile
+from app.services.plan_blocks import ENDURANCE, WEEK, PlanBlocks, frame_of, rules, to_profile
 from app.services.plan_matching import is_done, match, state_of
 from app.services.plan_races import PlanRaces
 from app.services.planning import text as planning_text
@@ -83,23 +91,6 @@ CALENDAR_PAST_DAYS = 60
 _AGEING = ("run_pace", "swim_pace", "power")
 
 
-def to_session(row: PlanSession) -> planning.Session:
-    return planning.Session(
-        day=row.day,
-        modality=planning.Modality(row.modality),
-        kind=planning.Kind(row.kind),
-        minutes=row.minutes,
-        zones=planning.Zones(row.zone_low, row.zone_mid, row.zone_high),
-        discipline=planning.Discipline(row.discipline) if row.discipline else None,
-        reps=row.reps,
-        rep_minutes=row.rep_minutes,
-        tags=tuple(row.tags),
-        why=tuple(row.why),
-        indoor=row.indoor,
-        name=row.name or "",
-    )
-
-
 class PlanService:
     def __init__(self, db: Session, user_id: int, today: date, now: datetime):
         """now: UTC without a zone, as everything stored."""
@@ -109,6 +100,7 @@ class PlanService:
         self.now = now
         self.blocks = PlanBlocks(db, user_id, today, now)
         self.races = PlanRaces(db, user_id, today, now)
+        self.health = HealthService(db, user_id, today, now)
 
     # --- Goal and profile -----------------------------------------------------
 
@@ -250,7 +242,7 @@ class PlanService:
     def _clear_ahead(self) -> None:
         """Without a goal or a block there is no plan: what is still ahead goes, what was done stays."""
         for week in self._weeks_from(monday(self.today)):
-            matched = self._matched(week)
+            matched = self.matched(week)
             for session in list(week.sessions):
                 if session.day >= self.today and not is_done(session, matched):
                     week.sessions.remove(session)
@@ -301,14 +293,16 @@ class PlanService:
 
     # --- The season -----------------------------------------------------------
 
-    def _season_of(self, start: date) -> planning.SeasonFrame | None:
-        """The frame the week from `start` belongs to; None if nothing is planned then."""
-        goal, profile = self.goal(), self.profile()
-        if profile is None:
+    def _season_of(self, start: date, means: planning.Profile | None = None) -> planning.SeasonFrame | None:
+        """The frame the week from `start` belongs to; None if nothing is planned then. means: with this
+        profile instead of the stored one."""
+        goal, row = self.goal(), self.profile()
+        if row is None:
             return None
+        profile = means or to_profile(row)
         if goal is not None and goal.day >= self.today:
             aim = planning.Goal(goal.sport, goal.format, goal.day, goal.name)
-            season = planning.build_frame(aim, to_profile(profile), rules(), goal.starts_on)
+            season = planning.build_frame(aim, profile, rules(), goal.starts_on)
         elif (block := self.blocks.covering(start)) is not None:
             season = frame_of(block, profile)
         else:
@@ -323,9 +317,9 @@ class PlanService:
             if (season := self._season_of(week)) is not None:
                 return season
         block, profile = self._block(), self.profile()
-        return frame_of(block, profile) if block is not None and profile is not None else None
+        return frame_of(block, to_profile(profile)) if block is not None and profile is not None else None
 
-    def _history(self, start: date) -> planning.History:
+    def history(self, start: date) -> planning.History:
         """What was really trained before the week that begins on `start`."""
         runs = self.db.scalars(
             select(Activity.seconds).where(
@@ -374,7 +368,7 @@ class PlanService:
             )
         )
 
-    def _matched(self, week: PlanWeek) -> dict[int, Activity]:
+    def matched(self, week: PlanWeek) -> dict[int, Activity]:
         return match(week.sessions, self.activities(week.start, week.start + timedelta(days=6)))
 
     def make(self, start: date) -> None:
@@ -425,7 +419,7 @@ class PlanService:
         kept: list[PlanSession] = []
         matched: dict[int, Activity] = {}
         if week is not None:
-            matched = self._matched(week)
+            matched = self.matched(week)
             for session in list(week.sessions):
                 if self._stays(session, matched):
                     kept.append(session)
@@ -440,7 +434,7 @@ class PlanService:
         assert profile is not None  # there is no season without one
         book = rules()
         frame = next(frame for frame in season.weeks if frame.start == start)
-        plan = planning.build_week(frame, to_profile(profile), book, self._history(start), self.races.around(start))
+        plan = self._possible(start, frame, to_profile(profile))
         if week is None:
             week = PlanWeek(user_id=self.user_id, start=start)
             self.db.add(week)
@@ -453,8 +447,75 @@ class PlanService:
             week.sessions.append(self._row(session, uid))
         self.db.flush()
 
+    def _possible(self, start: date, frame: planning.WeekFrame, profile: planning.Profile) -> planning.WeekPlan:
+        """The sessions of a week, as far as an injury and the days after an illness allow them."""
+        book, history, races = rules(), self.history(start), self.races.around(start)
+        limits = self.health.sports_on(max(start, self.today))
+        left = [m for m in profile.means if limits.get(m.modality, planning.FREE).level is not planning.Allowed.NO]
+        if len(left) == len(profile.means):
+            plan = planning.build_week(frame, profile, book, history, races)
+        else:
+            other = replace(profile, means=tuple(left)) if any(m.modality not in _NO_ENDURANCE for m in left) else None
+            season = self._season_of(start, other) if other is not None else None
+            plan = None
+            if season is not None:
+                frame = next(f for f in season.weeks if f.start == start)
+                plan = planning.build_week(frame, other, book, history, races)
+            if plan is None or not any(s.modality not in _NO_ENDURANCE for s in plan.sessions):
+                # Nothing is left to train for this goal: only a race stays, whether to start is the person's call
+                plan = planning.build_week(frame, profile, book, history, races)
+                plan = replace(plan, sessions=tuple(s for s in plan.sessions if s.kind is planning.Kind.RACE), notes=())
+        usual = self._usual()
+        return replace(plan, sessions=tuple(self._gentler(session, usual) for session in plan.sessions))
+
+    def _gentler(self, session: planning.Session, usual: dict[planning.Modality, float]) -> planning.Session:
+        """As easy as the way back from an injury or an illness asks for on that day."""
+        sport = self.health.sports_on(session.day).get(session.modality, planning.FREE)
+        ill = self.health.illness_on(session.day)
+        softer = session
+        if sport.level is planning.Allowed.EASY and (session.hard or sport.returning):
+            softer = planning.soften(session, sport, rules(), usual.get(session.modality))
+        elif ill.limit is not None and not ill.ill and session.hard:
+            softer = planning.soften(session, planning.FREE, rules())
+        # That it is easy is all the plan says about it: the reason is nobody else's business
+        return softer if softer is session else replace(softer, why=(adapted.WHY,))
+
+    def follow_health(self) -> None:
+        """An illness or an injury was entered or changed: weeks after this one that are there are made anew."""
+        for week in self._weeks_from(monday(self.today) + WEEK):
+            self._make(week.start, self._season_of(week.start))
+        self.db.commit()
+
+    def make_anew(self) -> None:
+        """This week, and the next one if it is there, from what was really trained."""
+        self._refresh()
+
+    def around(self, day: date) -> planning.Around:
+        """What a suggestion for a session of that day needs to know about the sports."""
+        profile = self.profile()
+        return planning.Around(
+            sports=self.health.sports_on(day),
+            profile=to_profile(profile) if profile is not None else None,
+            usual=self._usual(),
+            longest_run=self.history(self.today).longest_run_min_30d,
+        )
+
+    def _usual(self) -> dict[planning.Modality, float]:
+        return usual_minutes(trained(self.db, self.user_id, self.today - 4 * WEEK, self.today, self.means()))
+
+    def means(self) -> list[planning.Modality]:
+        """The sports of the profile, in the order of preference; empty without one."""
+        profile = self.profile()
+        return [planning.Modality(entry["modality"]) for entry in profile.means] if profile is not None else []
+
     def _stays(self, session: PlanSession, matched: dict[int, Activity]) -> bool:
-        return session.day < self.today or session.state is not None or session.moved or is_done(session, matched)
+        return (
+            session.day < self.today
+            or session.state is not None
+            or session.moved
+            or session.adaptation is not None
+            or is_done(session, matched)
+        )
 
     def _missing(
         self,
@@ -477,15 +538,26 @@ class PlanService:
                     left.remove(found)
                     kept.remove(session)
 
+        def was(row: PlanSession, session: planning.Session) -> bool:
+            # What it was planned as, whatever a balance made of it since
+            return adapted.origin(row) == (session.modality.value, session.kind.value)
+
         def like(row: PlanSession, session: planning.Session) -> bool:
             return (row.modality, row.kind) == (session.modality.value, session.kind.value)
 
-        take(lambda row, session: like(row, session) and row.planned_day == session.day)
-        kept = [row for row in kept if row.state is not None or row.moved or is_done(row, matched)]
+        take(lambda row, session: was(row, session) and row.planned_day == session.day)
+        kept = [row for row in kept if self._counts(row, matched)]
         left = [entry for entry in left if entry[0].day >= self.today]
+        take(was)
         take(like)
+        take(lambda row, session: adapted.origin(row)[0] == session.modality.value)
         take(lambda row, session: row.modality == session.modality.value)
         return left
+
+    @staticmethod
+    def _counts(row: PlanSession, matched: dict[int, Activity]) -> bool:
+        """Whether a session was not just missed."""
+        return row.state is not None or row.moved or row.adaptation is not None or is_done(row, matched)
 
     def _row(self, session: planning.Session, uid: str) -> PlanSession:
         return PlanSession(
@@ -493,20 +565,7 @@ class PlanService:
             uid=uid,
             day=session.day,
             planned_day=session.day,
-            modality=session.modality.value,
-            group=GROUP_OF[session.modality],
-            kind=session.kind.value,
-            name=session.name or None,
-            minutes=session.minutes,
-            discipline=session.discipline.value if session.discipline else None,
-            zone_low=session.zones.low,
-            zone_mid=session.zones.mid,
-            zone_high=session.zones.high,
-            reps=session.reps,
-            rep_minutes=session.rep_minutes,
-            indoor=session.indoor,
-            tags=list(session.tags),
-            why=list(session.why),
+            **adapted.content(session),
             state=None,
             changed_at=self.now,
         )
@@ -584,12 +643,20 @@ class PlanService:
             phase=week.phase,
             focus=week.focus,
             recovery=week.recovery,
-            notes=week.notes,
+            notes=[*week.notes, *self._health_notes(week)],
             sessions=[self.session_row(row, matched) for row in rows],
             minutes_planned=sum(row.minutes for row in counted),
             minutes_done=round(sum(activity.seconds for activity in activities) / 60) + by_hand,
             hard_in_a_row=any((b - a).days == 1 for a, b in zip(hard, hard[1:], strict=False)),
         )
+
+    def _health_notes(self, week: PlanWeek) -> list[str]:
+        """What an injury does to this week. Worked out on reading: what is stored tells nothing of it."""
+        if week.start + WEEK <= self.today:
+            return []
+        limits = self.health.sports_on(max(week.start, self.today))
+        blocked = [m for m in self.means() if limits.get(m, planning.FREE).level is planning.Allowed.NO]
+        return [f"sport_blocked:{modality.value}" for modality in blocked]
 
     def session_row(self, row: PlanSession, matched: dict[int, Activity]) -> SessionRow:
         activity = matched.get(row.id)
@@ -607,11 +674,18 @@ class PlanService:
             tags=row.tags,
             state=state_of(row, matched, self.today),
             moved=row.moved,
+            adaptation=self._adaptation_read(row, matched),
             activity=ActivityRow.model_validate(activity) if activity is not None else None,
         )
 
-    def sessions(self, start: date, end: date) -> list[tuple[PlanSession, bool]]:
-        """The sessions of these days without the skipped ones, and whether each is done."""
+    def _adaptation_read(self, row: PlanSession, matched: dict[int, Activity]) -> AdaptationRead | None:
+        if row.adaptation is None:
+            return None
+        can_undo = adapted.can_undo(row, is_done(row, matched), self.today)
+        return AdaptationRead(**adapted.told(row), can_undo=can_undo)
+
+    def sessions(self, start: date, end: date, skipped: bool = False) -> list[tuple[PlanSession, bool]]:
+        """The sessions of these days, and whether each is done; those that were skipped only on request."""
         rows = list(
             self.db.scalars(
                 select(PlanSession)
@@ -620,7 +694,7 @@ class PlanService:
             )
         )
         matched = match(rows, self.activities(start, end))
-        return [(row, is_done(row, matched)) for row in rows if row.state != STATE_SKIPPED]
+        return [(row, is_done(row, matched)) for row in rows if skipped or row.state != STATE_SKIPPED]
 
     def day_sessions(self) -> tuple[list[PlanSession], dict[int, Activity]]:
         """Today's sessions, and what each was done with."""
@@ -633,7 +707,7 @@ class PlanService:
 
     # --- One session ----------------------------------------------------------
 
-    def _session(self, session_id: int) -> PlanSession:
+    def own_session(self, session_id: int) -> PlanSession:
         row = self.db.get(PlanSession, session_id)
         # Somebody else's is as unknown as one that does not exist
         if row is None or row.user_id != self.user_id:
@@ -669,7 +743,7 @@ class PlanService:
 
     def workout(self, row: PlanSession) -> tuple[planning.Workout, str | None]:
         thresholds, garmin = self.thresholds()
-        workout = planning.build_workout(to_session(row), thresholds, rules())
+        workout = planning.build_workout(adapted.to_session(row), thresholds, rules())
         targets = workout.targets()
         heart_rate = any(target.heart_rate for target in targets)
         own = any(target.speed or target.power for target in targets) or (heart_rate and not garmin)
@@ -678,8 +752,8 @@ class PlanService:
         return workout, "own" if own else None
 
     def session(self, session_id: int, lang: str) -> SessionRead:
-        row = self._session(session_id)
-        matched = self._matched(row.week)
+        row = self.own_session(session_id)
+        matched = self.matched(row.week)
         workout, source = self.workout(row)
         book, modality = rules(), planning.Modality(row.modality)
         reasons = [*row.why, *(rule for target in workout.targets() for rule in target.why)]
@@ -715,23 +789,27 @@ class PlanService:
         )
 
     def change(self, session_id: int, data: SessionChange, lang: str) -> SessionRead:
-        row = self._session(session_id)
+        row = self.own_session(session_id)
         if data.day is not None and data.day != row.day:
             if row.kind == planning.Kind.RACE:
                 raise AppError(status.HTTP_409_CONFLICT, "race_day_fixed", "A race is moved where it was entered")
-            if is_done(row, self._matched(row.week)):
+            if is_done(row, self.matched(row.week)):
                 raise AppError(status.HTTP_409_CONFLICT, "session_done", "What is done stays where it is")
             if not row.week.start <= data.day < row.week.start + WEEK:
                 raise AppError(status.HTTP_422_UNPROCESSABLE_CONTENT, "session_other_week", "Only within the same week")
+            # Moved by hand, it no longer changes places with another one
+            adapted.forget(row, adapted.MOVED)
             row.day, row.changed_at = data.day, self.now
         if data.state is not None:
             row.state = None if data.state == "planned" else data.state
             row.changed_at = self.now
+            if row.state != STATE_SKIPPED:
+                adapted.forget(row, adapted.SKIPPED)
         self.db.commit()
         return self.session(session_id, lang)
 
     def file(self, session_id: int, maker: str) -> planning.ExportFile:
-        row = self._session(session_id)
+        row = self.own_session(session_id)
         try:
             return planning.export_workout(self.workout(row)[0], maker, self.now.replace(tzinfo=UTC), rules())
         except planning.ExportError as exc:
@@ -752,6 +830,7 @@ class PlanService:
         return planning.calendar(entries, "Training", lang)
 
 
+_NO_ENDURANCE = {planning.Modality.STRENGTH, planning.Modality.OTHER}
 _HARD = {planning.Kind.THRESHOLD, planning.Kind.INTERVALS, planning.Kind.RACE}
 
 

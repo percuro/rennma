@@ -94,7 +94,9 @@ def advise(
         why = (*why, rules["injury"]["rule"])
     if not left:
         # Nothing but strength was ever there, or the injury leaves nothing
-        return Advice(Level.REST, notes=(*notes, "no_sport_possible"), why=why) if limited else Advice(level, why=why)
+        if limited:
+            return Advice(Level.REST, notes=(*notes, "no_sport_possible"), why=why)
+        return Advice(level, notes=notes, why=why)
     modality = left[0]
     sport = sports.get(modality, FREE)
     if sport.level is Allowed.EASY and level is not Level.EASY:

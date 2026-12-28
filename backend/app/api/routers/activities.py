@@ -9,7 +9,7 @@ from app.api.dependencies.auth import require_user
 from app.api.dependencies.clock import get_today
 from app.db.database import get_db
 from app.models.user import User
-from app.schemas.activities import ActivityPage, ActivityRead, HistoryRead, Span, TodayRead
+from app.schemas.activities import ActivityPage, ActivityRead, ExertionWrite, HistoryRead, Span, TodayRead
 from app.services.history_service import HistoryService
 
 router = APIRouter()
@@ -42,3 +42,9 @@ def activities(
 @router.get("/activities/{activity_id}", response_model=ActivityRead)
 def activity(activity_id: int, service: HistoryService = Depends(get_service)):
     return service.get(activity_id)
+
+
+@router.put("/activities/{activity_id}/exertion", response_model=ActivityRead)
+def rate(activity_id: int, data: ExertionWrite, service: HistoryService = Depends(get_service)):
+    """How hard it was, 0 to 10; null takes it back. From 7 on it counts as hard for the next days."""
+    return service.rate(activity_id, data.exertion)

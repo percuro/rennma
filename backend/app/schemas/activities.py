@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 SportGroup = Literal["swim", "bike", "run", "strength", "other"]
 Span = Literal["4w", "12w", "year"]
@@ -19,6 +19,12 @@ class ActivityRow(BaseModel):
     started_local: datetime
     seconds: int
     meters: float | None
+    # How hard it was, 0 to 10, as the person says themselves; null = not said
+    exertion: int | None = None
+
+
+class ExertionWrite(BaseModel):
+    exertion: int | None = Field(ge=0, le=10)
 
 
 class ActivityRead(ActivityRow):

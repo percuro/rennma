@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta
 
 from fastapi import status
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
@@ -160,6 +160,17 @@ class HistoryService:
         if activity is None or activity.user_id != self.user.id:
             raise AppError(status.HTTP_404_NOT_FOUND, "activity_not_found", "Activity not found")
         return ActivityRead.model_validate(activity)
+
+    def rate(self, activity_id: int, exertion: int | None) -> ActivityRead:
+        """How hard it was for the person; the sync never touches it."""
+        activity = self.get(activity_id)
+        self.db.execute(
+            update(Activity)
+            .where(Activity.id == activity_id, Activity.user_id == self.user.id)
+            .values(exertion=exertion)
+        )
+        self.db.commit()
+        return activity.model_copy(update={"exertion": exertion})
 
 
 def _cursor(value: str) -> tuple[datetime, int]:

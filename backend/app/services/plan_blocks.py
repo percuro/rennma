@@ -73,9 +73,9 @@ def end_of(row: PlanBlock) -> date:
     return min(end, row.ended_on) if row.ended_on is not None else end
 
 
-def frame_of(row: PlanBlock, profile: TrainingProfile) -> planning.SeasonFrame:
+def frame_of(row: PlanBlock, profile: planning.Profile) -> planning.SeasonFrame:
     block = planning.TrainingBlock(row.sport, planning.Focus(row.focus), row.weeks, row.starts_on, row.hours)
-    return planning.build_block(block, to_profile(profile), rules())
+    return planning.build_block(block, profile, rules())
 
 
 class PlanBlocks:
@@ -190,7 +190,7 @@ class PlanBlocks:
         hours = usual
         if found.focus not in (planning.Focus.MAINTAIN, planning.Focus.RETURN):
             # On from where the last one arrived, but not from more than was really done
-            level = [week.minutes for week in frame_of(last, profile).weeks if not week.recovery][-1] / 60
+            level = [week.minutes for week in frame_of(last, to_profile(profile)).weeks if not week.recovery][-1] / 60
             done = self._week_hours(start)[-USUAL_WEEKS:]
             hours = max(1.0, round(min(level, max(done)) if done else level, 1))
         return self._add(last.sport, found.focus.value, weeks, True, start, hours, found)
