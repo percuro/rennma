@@ -130,6 +130,8 @@ curl -X POST https://training.example.org/api/v1/connect/invitations -H "Authori
 # 201 {"token": "…", "expires_at": "2026-12-29T10:30:00"}
 ```
 
+   If they need another one (the half hour is over, or they broke off), send the earlier link along: `{"instead_of": "<token>"}`. That one stops working, so nobody ever holds two. If somebody already came in with it, there is no other one: the answer is 409 `invite_used`, and they come to `/connect` without a link and log in.
+
 3. It opens `/connect` for them as above, with `&invite=<token>` and, if it likes, `&name=…&username=…` as suggestions. rennma shows one page: what the start page may do, and one button that makes the account (with the login provider or a password) and connects. Somebody with an account connects with that one, and the link stays unused.
 
 Nobody sees anything of the other: whoever comes in this way starts with an empty account of their own. At most 20 links a day for each key. It stops working as soon as the owner of the key is no admin of the instance any more, or the key is revoked; what it made stands in the security log.

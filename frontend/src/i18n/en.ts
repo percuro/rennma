@@ -1053,6 +1053,7 @@ export const en: Messages = {
     setup_done: () => 'Setup has already been completed.',
     setup_token_invalid: () => 'The setup token is wrong.',
     invite_invalid: () => 'The invitation is invalid or has expired.',
+    invite_used: () => 'Somebody already came in with this link.',
     username_invalid: () => 'Usernames have 3–32 characters: lower-case letters a–z, digits, dot, hyphen or underscore.',
     account_not_found: () => 'Account not found.',
     account_inactive: () => 'Reactivate the account first.',

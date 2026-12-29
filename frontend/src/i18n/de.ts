@@ -1064,6 +1064,7 @@ export const de = {
     setup_done: () => 'Die Einrichtung ist bereits abgeschlossen.',
     setup_token_invalid: () => 'Das Setup-Token ist falsch.',
     invite_invalid: () => 'Die Einladung ist ungültig oder abgelaufen.',
+    invite_used: () => 'Über diesen Link ist schon jemand hereingekommen.',
     username_invalid: () => 'Benutzernamen haben 3–32 Zeichen: Kleinbuchstaben a–z, Ziffern, Punkt, Binde- oder Unterstrich.',
     account_not_found: () => 'Zugang nicht gefunden.',
     account_inactive: () => 'Zuerst den Zugang reaktivieren.',
