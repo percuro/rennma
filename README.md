@@ -4,7 +4,7 @@
 
 A small, self-hosted training log. It fetches your activities from Garmin Connect with your own key, plans your weeks towards a goal by fixed, documented rules, and shows what you did.
 
-> Status: **0.1.0-rc.7**, a pre-release, in trial in the author's household. 0.1.0 follows after it.
+> Status: **1.0.0-rc.1**, the last trial before 1.0.0, in the author's household. Everything on this page works and is tested. What other apps build on, the settings, the export and the data volume stay compatible until 2.0; see [Stability](docs/api.md#stability).
 
 ## What it does
 
