@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { SessionAdvice } from '../../lib/types';
+import type { PlannedSession, SessionAdvice } from '../../lib/types';
 import { adaptationText, noteTexts, RECOMMENDED, suggestionText } from '../../lib/balance';
 import { sessionName } from '../../lib/plan';
 import { hours } from '../../lib/training';
@@ -8,6 +8,25 @@ import { useT } from '../../i18n';
 import { CheckIcon } from '../../components/Icons';
 import { SportMark } from '../../components/Sport';
 import type { PartProps } from './Balance';
+
+/** Which session it is and how long; the name leads to all of it. */
+export function SessionHead({ session, withDay }: { session: PlannedSession; withDay?: boolean }) {
+  const t = useT();
+  const f = useFormat();
+  const { state } = session;
+  return (
+    <div className="with-sport">
+      <SportMark group={session.group} />
+      <p className="what">
+        <Link to={`/plan/sessions/${session.id}`} viewTransition>{sessionName(session, t)}</Link>
+        <span className="subtle small">
+          {[withDay && f.short(session.day), `${hours(session.activity?.seconds ?? session.minutes * 60)} h`, state !== 'planned' && state !== 'done' && state !== 'missed' && t.plan.states[state]].filter(Boolean).join(' · ')}
+        </span>
+      </p>
+      {state === 'done' && <span className="badge ok"><CheckIcon />{t.plan.today.done}</span>}
+    </div>
+  );
+}
 
 interface SessionBlockProps extends PartProps {
   advice: SessionAdvice;
@@ -29,16 +48,7 @@ export function SessionBlock({ advice, first, withDay, act, busy }: SessionBlock
   const text = open && !adaptation ? suggestionText(advice, t) : null;
   return (
     <div className="suggestion">
-      <div className="with-sport">
-        <SportMark group={session.group} />
-        <p className="what">
-          <Link to={`/plan/sessions/${session.id}`} viewTransition>{sessionName(session, t)}</Link>
-          <span className="subtle small">
-            {[withDay && f.short(session.day), `${hours((session.activity?.seconds ?? session.minutes * 60))} h`, state !== 'planned' && state !== 'done' && t.plan.states[state]].filter(Boolean).join(' · ')}
-          </span>
-        </p>
-        {state === 'done' && <span className="badge ok"><CheckIcon />{t.plan.today.done}</span>}
-      </div>
+      <SessionHead session={session} withDay={withDay} />
       {text && <p><strong>{text}</strong></p>}
       {open && !adaptation && noteTexts(notes, t).map((note) => <p key={note} className="subtle small">{note}</p>)}
       {changed && <p className="subtle small">{changed}</p>}

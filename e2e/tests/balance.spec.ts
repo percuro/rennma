@@ -15,6 +15,17 @@ const balance = async (request: APIRequestContext) => (await (await request.get(
 /** The card is called after the time of day, and the tests run at any time of it. */
 const card = (page: Page) => page.getByRole('region', { name: /^(Morgen|Abend)bilanz$/ });
 
+/** The sessions of the day and what the body says about them: a card of its own until the evening closes the day. */
+const training = (page: Page) => page.getByRole('region', { name: /^(Dein Training heute|Abendbilanz)$/ });
+
+/** Ill, injured, on vacation: folded away, because on most days there is nothing to say. */
+async function openHealth(page: Page) {
+  const folded = training(page).locator('details').filter({ hasText: 'Ich bin verletzt' });
+  await expect(folded).toBeVisible();
+  if (!(await folded.evaluate((element) => (element as HTMLDetailsElement).open))) await folded.locator('summary').click();
+  return folded;
+}
+
 /** In the evening what was said in the morning is folded away. */
 async function openMorning(page: Page) {
   const folded = card(page).getByText('Vom Morgen', { exact: true });
@@ -121,7 +132,7 @@ test('an illness: today is off, the plan stays, and one tap says it is over', as
   const { context, page } = await joinByInvite(browser, request, 'Tilo');
   await runsEveryDay(page.request);
   await page.goto('/');
-  await card(page).getByRole('button', { name: 'Ich bin krank' }).click();
+  await (await openHealth(page)).getByRole('button', { name: 'Ich bin krank' }).click();
   await expect(sheet(page).getByText('rennma stellt keine Diagnose', { exact: false })).toBeVisible();
   await sheet(page).getByRole('radio', { name: /^Stark/ }).check();
   await sheet(page).getByLabel('Seit', { exact: true }).fill(inDays(-1));
@@ -129,18 +140,18 @@ test('an illness: today is off, the plan stays, and one tap says it is over', as
   await picture(page, 'sheet-illness');
   await sheet(page).getByRole('button', { name: 'Speichern' }).click();
   await expect(sheet(page)).toHaveCount(0);
-  await expect(card(page).getByText('Krank seit 2 Tagen, stark')).toBeVisible();
+  await expect(training(page).getByText('Krank seit 2 Tagen, stark')).toBeVisible();
   // Nothing is connected, so nobody waits for a night
   await expect(card(page).getByText('Garmin hat die Nacht noch nicht', { exact: false })).toHaveCount(0);
-  await expect(card(page).getByRole('button', { name: 'Ich bin krank' })).toHaveCount(0);
+  await expect(training(page).getByText('Ich bin krank')).toHaveCount(0);
   await picture(page, 'balance-ill');
 
   // What is planned today is left out with one tap, and comes back with another
   const { morning } = await balance(page.request);
   const today = morning.sessions.find((one) => one.options.includes('skip'));
   if (today) {
-    await card(page).getByRole('button', { name: 'Streichen' }).first().click();
-    await expect(card(page).getByText('Gestrichen. Nachgeholt wird nichts.')).toBeVisible();
+    await training(page).getByRole('button', { name: 'Streichen' }).first().click();
+    await expect(training(page).getByText('Gestrichen. Nachgeholt wird nichts.')).toBeVisible();
     await page.goto(`/plan/sessions/${today.session.id}`);
     await page.getByRole('button', { name: 'Zurücknehmen' }).click();
     await expect(page.getByText('Gestrichen. Nachgeholt wird nichts.')).toHaveCount(0);
@@ -149,9 +160,9 @@ test('an illness: today is off, the plan stays, and one tap says it is over', as
   // The reason stays here: neither the plan nor the short form for other apps knows it
   for (const path of ['plan', 'overview/today']) expect((await (await page.request.get(`/api/v1/${path}`)).text()).toLowerCase(), path).not.toMatch(/illness|krank|severe/);
 
-  await card(page).getByRole('button', { name: 'Wieder gesund' }).click();
-  await expect(card(page).getByText(/^Nach der Krankheit locker bis/)).toBeVisible();
-  await expect(card(page).getByRole('button', { name: 'Ich bin krank' })).toBeVisible();
+  await training(page).getByRole('button', { name: 'Wieder gesund' }).click();
+  await expect(training(page).getByText(/^Nach der Krankheit locker bis/)).toBeVisible();
+  await expect((await openHealth(page)).getByRole('button', { name: 'Ich bin krank' })).toBeVisible();
   await context.close();
 });
 
@@ -159,7 +170,7 @@ test('an injury: sport by sport, in the plan at once, and deleted without a trac
   const { context, page } = await joinByInvite(browser, request, 'Jona');
   await runsEveryDay(page.request);
   await page.goto('/');
-  await card(page).getByRole('button', { name: 'Ich bin verletzt' }).click();
+  await (await openHealth(page)).getByRole('button', { name: 'Ich bin verletzt' }).click();
   await sheet(page).getByRole('button', { name: 'Speichern' }).click();
   await expect(sheet(page).getByRole('alert')).toContainText('Mindestens eine Sportart');
   await sheet(page).getByLabel('Laufen').selectOption({ label: 'geht nicht' });
@@ -167,24 +178,24 @@ test('an injury: sport by sport, in the plan at once, and deleted without a trac
   expect(await axeViolations(page, 'sheet of an injury')).toEqual([]);
   await picture(page, 'sheet-injury');
   await sheet(page).getByRole('button', { name: 'Speichern' }).click();
-  await expect(card(page).getByText('Seit heute verletzt: Knie')).toBeVisible();
-  await expect(card(page).getByText('Laufen geht nicht', { exact: true })).toBeVisible();
+  await expect(training(page).getByText('Seit heute verletzt: Knie')).toBeVisible();
+  await expect(training(page).getByText('Laufen geht nicht', { exact: true })).toBeVisible();
 
   const { morning } = await balance(page.request);
   const runs = [...morning.sessions, ...morning.later].filter((one) => one.options.includes('replace'));
   if (runs.length > 0) {
     await skipFeeling(page);
     await picture(page, 'balance-injured');
-    await card(page).getByRole('button', { name: 'Ersetzen' }).first().click();
-    await expect(card(page).getByText(/^Ersetzt\. Vorher: Laufen/).first()).toBeVisible();
+    await training(page).getByRole('button', { name: 'Ersetzen' }).first().click();
+    await expect(training(page).getByText(/^Ersetzt\. Vorher: Laufen/).first()).toBeVisible();
   }
   expect(await axeViolations(page, 'today with an injury')).toEqual([]);
 
-  await card(page).getByRole('button', { name: 'Ändern', exact: true }).last().click();
+  await training(page).getByRole('button', { name: 'Ändern', exact: true }).last().click();
   await expect(sheet(page).getByLabel('Laufen')).toHaveValue('no');
   await sheet(page).getByRole('button', { name: 'Eintrag löschen' }).click();
   await confirmDialog(page, 'Eintrag löschen');
-  await expect(card(page).getByText('Seit heute verletzt', { exact: false })).toHaveCount(0);
+  await expect(training(page).getByText('Seit heute verletzt', { exact: false })).toHaveCount(0);
   expect((await balance(page.request)).health.running).toEqual([]);
   await context.close();
 });
@@ -193,7 +204,7 @@ test('a vacation: beside ill and injured, what is possible there, and back early
   const { context, page } = await joinByInvite(browser, request, 'Lale');
   await runsEveryDay(page.request);
   await page.goto('/');
-  await card(page).getByRole('button', { name: 'Ich habe Urlaub' }).click();
+  await (await openHealth(page)).getByRole('button', { name: 'Ich habe Urlaub' }).click();
   // Nothing about the body: no doctor, no diagnosis
   await expect(sheet(page).getByText(/ärztlich|Diagnose/)).toHaveCount(0);
   await sheet(page).getByLabel('Erster Tag').fill(inDays(-1));
@@ -203,16 +214,16 @@ test('a vacation: beside ill and injured, what is possible there, and back early
   await picture(page, 'sheet-vacation');
   await sheet(page).getByRole('button', { name: 'Speichern' }).click();
   await expect(sheet(page)).toHaveCount(0);
-  await expect(card(page).getByText(/^Urlaub bis/)).toBeVisible();
-  await expect(card(page).getByText('Dort geht: Rad.', { exact: false })).toBeVisible();
-  await expect(card(page).getByRole('button', { name: 'Ich habe Urlaub' })).toHaveCount(0);
+  await expect(training(page).getByText(/^Urlaub bis/)).toBeVisible();
+  await expect(training(page).getByText('Dort geht: Rad.', { exact: false })).toBeVisible();
+  await expect(training(page).getByText('Ich habe Urlaub')).toHaveCount(0);
 
   // Two sessions of this week or more: one tap for all of them. Later on it says nothing any more
   const { morning } = await balance(page.request);
   const concerned = [...morning.sessions, ...morning.later].filter((one) => one.options.includes('replace') || one.options.includes('skip'));
   await skipFeeling(page);
   await picture(page, 'balance-vacation');
-  const all = card(page).getByRole('button', { name: 'Alle so übernehmen' });
+  const all = training(page).getByRole('button', { name: 'Alle so übernehmen' });
   await expect(all).toHaveCount(concerned.length > 1 ? 1 : 0);
   if (concerned.length > 1) {
     expect(await axeViolations(page, 'today in a vacation')).toEqual([]);
@@ -222,9 +233,9 @@ test('a vacation: beside ill and injured, what is possible there, and back early
   // Other apps are never told why
   expect((await (await page.request.get('/api/v1/overview/today')).text()).toLowerCase()).not.toMatch(/vacation|urlaub/);
 
-  await card(page).getByRole('button', { name: 'Wieder da' }).click();
-  await expect(card(page).getByText(/^Urlaub bis/)).toHaveCount(0);
-  await expect(card(page).getByRole('button', { name: 'Ich habe Urlaub' })).toBeVisible();
+  await training(page).getByRole('button', { name: 'Wieder da' }).click();
+  await expect(training(page).getByText(/^Urlaub bis/)).toHaveCount(0);
+  await expect((await openHealth(page)).getByRole('button', { name: 'Ich habe Urlaub' })).toBeVisible();
 
   // One of next month is entered in the profile and stays out of today
   await page.goto('/profile?open=vacation');
@@ -235,7 +246,7 @@ test('a vacation: beside ill and injured, what is possible there, and back early
   await expect.poll(async () => ((await (await page.request.get('/api/v1/health-entries')).json()) as { entries: unknown[] }).entries.length).toBe(2);
   await page.goto('/');
   await expect(card(page)).toBeVisible();
-  await expect(card(page).getByText(/^Urlaub/)).toHaveCount(0);
+  await expect(training(page).getByText(/^Urlaub/)).toHaveCount(0);
   await context.close();
 });
 

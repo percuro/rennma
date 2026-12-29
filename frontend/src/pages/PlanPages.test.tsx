@@ -95,6 +95,25 @@ describe('PlannedSessionPage', () => {
     expect(done).not.toContain('Auslassen');
   });
 
+  it('has a way out on the day itself, and only then', () => {
+    const today = page({ state: 'planned' });
+    expect(text(today)).toContain('Heute nicht gut?');
+    expect(today).toContain('href="/?open=ill"');
+    for (const other of [{ day: '2026-12-21' }, { state: 'done' as const }, { state: 'skipped' as const }]) expect(text(page(other))).not.toContain('Heute nicht gut?');
+  });
+
+  it('says why the long run is not longer, and nothing of it elsewhere', () => {
+    const why = [{ ...DETAIL.why[0], rule: 'run_single_session_spike' }];
+    expect(text(page({ kind: 'long', why }))).toContain('Bewusst nicht länger');
+    expect(text(page({ kind: 'easy', why }))).not.toContain('Bewusst nicht länger');
+    expect(text(page({ kind: 'long' }))).not.toContain('Bewusst nicht länger');
+  });
+
+  it('marks a file no device has read yet', () => {
+    expect(text(page())).toContain('Aufs Gerät ungetestet');
+    expect(text(page({ devices: [{ key: 'garmin', label: 'Garmin', tested: true }] }))).not.toMatch(/ungetestet|geprüft/);
+  });
+
   it('can take back what was ticked by hand or left out', () => {
     expect(text(page({ state: 'done' }))).toContain('Doch nicht erledigt');
     expect(text(page({ state: 'skipped' }))).toContain('Wieder aufnehmen');

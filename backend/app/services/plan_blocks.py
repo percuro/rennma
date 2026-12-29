@@ -142,6 +142,16 @@ class PlanBlocks:
         self.stop(start)
         return self._add(data.sport, data.focus, weeks, data.weeks is None, start)
 
+    def come_back(self) -> None:
+        """After a break: the weeks for coming back take the place of the running ones, from this week on."""
+        running = self.covering(self.this_week)
+        if running is None:
+            return
+        sport, renews = running.sport, running.renews
+        self.stop(self.this_week)
+        back = planning.Focus.RETURN.value
+        self._add(sport, back, rules()["focus"][back]["suggested"], renews, self.this_week)
+
     def stop(self, start: date) -> None:
         """From this Monday on nothing counts any more."""
         for row in self.rows():

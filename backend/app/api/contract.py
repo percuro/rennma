@@ -1,7 +1,7 @@
 """The stable part of the API and the check that it is kept.
 
 Stable are what other apps use with a key, the person's training days and
-the plan as a calendar, and the health check.
+the plan as a calendar, how a start page gets its key and gives it back, and the health check.
 Everything else under /v1 serves the web app and may change in any release. The OpenAPI document marks every
 operation with `x-stability`.
 
@@ -24,6 +24,10 @@ STABLE_ROUTES: frozenset[tuple[str, str]] = frozenset(
         ("GET", "/v1/overview/days"),
         ("GET", "/v1/overview/workouts"),
         ("GET", "/v1/plan/calendar.ics"),
+        # Between the servers of two apps, which are not updated on the same day
+        ("POST", "/v1/connect/token"),
+        ("DELETE", "/v1/connect/token"),
+        ("POST", "/v1/connect/invitations"),
     }
 )
 # Reachable with a key, but not frozen (see above)

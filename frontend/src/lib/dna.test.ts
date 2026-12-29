@@ -49,6 +49,11 @@ describe('summary', () => {
     expect(of(40).load).toBe('less');
   });
 
+  it('does not take the morning for a light day', () => {
+    const usual = Array(26).fill(0).map((_, index) => (index % 2 ? 50 : 0));
+    expect(summary(days('2026-11-23', [...usual, 50, 0]))).toMatchObject({ week: 200, load: 'usual' });
+  });
+
   it('says nothing about what is usual after less than two weeks', () => {
     expect(summary(days('2026-12-01', Array(20).fill(50)))).toMatchObject({ load: null, week: 350, usual: null });
   });

@@ -22,9 +22,10 @@ import { BalanceOfTheDay } from './today/Balance';
 
 // Seen now and then, not needed at the start: chunks of their own
 const GarminNotice = lazy(() => loadChunk(() => import('../components/GarminNotice')).then((m) => ({ default: m.GarminNotice })));
+const PauseCard = lazy(() => loadChunk(() => import('./today/Gaps')).then((m) => ({ default: m.PauseCard })));
 const EntrySheet = lazy(() => loadChunk(() => import('../components/EntryForm')).then((m) => ({ default: m.EntrySheet })));
 
-/** The balance of the day first, then the goal and the running week. Without a plan, the last session. */
+/** What today's training is, then how the day looks, the goal and the running week. Without a plan, the last session. */
 export function TodayPage() {
   const t = useT();
   const f = useFormat();
@@ -44,6 +45,7 @@ export function TodayPage() {
         <h1 data-title={t.today.title}>{f.long(day)}</h1>
       </div>
       {garmin.data && (garmin.data.state !== 'ok' || garmin.data.expires_soon) && <Suspense fallback={null}><GarminNotice /></Suspense>}
+      {plan.data?.pause && <Suspense fallback={null}><PauseCard plan={plan.data} pause={plan.data.pause} /></Suspense>}
       {(!empty || planned) && <BalanceOfTheDay plan={planned} show={show} />}
       {plan.data && <GoalCard plan={plan.data} second={empty} />}
       {!empty && <SyncLine />}
@@ -89,17 +91,21 @@ function Load({ data }: { data: Today }) {
   const t = useT();
   const f = useFormat();
   const now = data.weeks[data.weeks.length - 1];
-  const known = data.weeks.some((week) => week.load !== null);
+  const { load } = data;
   return (
-    <Tile order={1} className="broad" title={t.today.load} icon={<PulseIcon />} to="/history?span=12w" opens={t.today.toHistory(t.today.load)}>
-      {known ? (
+    <Tile order={1} className="broad" title={t.today.load} icon={<PulseIcon />} to="/recovery/dna" opens={t.today.toLoad}>
+      {load ? (
         <>
           <div>
-            <p className="fig"><b>{f.number(now.load ?? 0)}</b> <small>{t.today.loadReading}</small></p>
-            <p className="sub">{t.today.loadHint}</p>
+            {/* The word first: the number alone says nothing to anybody who does not know their own */}
+            {load.trend && load.usual !== null ? (
+              <><p className="txt">{t.today.loads[load.trend]}</p><p className="sub">{t.today.loadWeek(f.number(load.week), f.number(load.usual))}</p></>
+            ) : (
+              <><p className="fig"><b>{f.number(load.week)}</b> <small>{t.today.loadReading}</small></p><p className="sub">{t.today.loadFew}</p></>
+            )}
           </div>
           <Columns
-            label={t.today.load}
+            label={t.today.loadWeeks}
             plot="4.5rem"
             columns={data.weeks.map((week) => ({
               key: week.start,

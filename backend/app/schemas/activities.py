@@ -87,6 +87,17 @@ class HistoryRead(BaseModel):
     groups: list[GroupTotal]
 
 
+class LoadRead(BaseModel):
+    """The load of the last seven days against the weeks before them. As long as nothing was trained today,
+    the seven days end yesterday: a morning is not a light day yet."""
+
+    # Garmin's training load, added up
+    week: int
+    # What the three weeks before had in seven days; null while there is too little to compare with
+    usual: int | None
+    trend: Literal["more", "usual", "less"] | None
+
+
 class TodayRead(BaseModel):
     date: date
     # Monday to Sunday of this week
@@ -94,4 +105,6 @@ class TodayRead(BaseModel):
     seconds: int
     # Six weeks, the running one last
     weeks: list[WeekBucket]
+    # null: nothing is known for any of the seven days
+    load: LoadRead | None
     last: ActivityRow | None

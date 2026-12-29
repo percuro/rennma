@@ -17,6 +17,7 @@ from app.schemas.activities import (
     Bucket,
     GroupTotal,
     HistoryRead,
+    LoadRead,
     Part,
     Span,
     TodayRead,
@@ -25,6 +26,12 @@ from app.schemas.activities import (
 from app.services.activity_groups import GROUPS
 
 LOAD_WEEKS = 6
+# What the last seven days are compared with: the days shown on the training DNA (frontend: lib/dna.ts, `summary`)
+COMPARED_DAYS = 28
+# Fewer known days than this say nothing about what is usual
+USUAL_FROM = 14
+# So much more or less is worth a word
+MARGIN = 0.15
 MONTHS = 12
 WEEKS = {"4w": 4, "12w": 12}
 
@@ -73,6 +80,32 @@ class HistoryService:
             parts=[Part(group=group, seconds=seconds[group]) for group in GROUPS if seconds.get(group)],
         )
 
+    def _load(self, days: dict, today: date) -> LoadRead | None:
+        """Only what is known: a day trained without a value is a gap, one without training a load of 0,
+        and what lies before the first activity is neither."""
+        since = self.db.scalar(select(func.min(Activity.day)).where(Activity.user_id == self.user.id))
+        if since is None:
+            return None
+
+        def load(day: date) -> float | None:
+            done = [values for (of, _), values in days.items() if of == day]
+            known = [values[3] for values in done if values[3] is not None]
+            return sum(known) if known else 0 if not done and day >= since else None
+
+        loads = [load(today - timedelta(days=n)) for n in reversed(range(COMPARED_DAYS))]
+        if loads[-1] == 0:
+            loads.pop()
+        week = [value for value in loads[-7:] if value is not None]
+        before = [value for value in loads[:-7] if value is not None]
+        if not week:
+            return None
+        usual = sum(before) / len(before) * 7 if len(before) >= USUAL_FROM else None
+        trend = None
+        if usual:
+            share = sum(week) / usual
+            trend = "more" if share > 1 + MARGIN else "less" if share < 1 - MARGIN else "usual"
+        return LoadRead(week=round(sum(week)), usual=None if usual is None else round(usual), trend=trend)
+
     def today(self, today: date) -> TodayRead:
         this_week = monday(today)
         starts = [this_week - timedelta(weeks=n) for n in reversed(range(LOAD_WEEKS))]
@@ -90,6 +123,7 @@ class HistoryService:
             days=[self._bucket(days, day, day) for day in week_days],
             seconds=weeks[-1].seconds,
             weeks=weeks,
+            load=self._load(days, today),
             last=ActivityRow.model_validate(last) if last is not None else None,
         )
 

@@ -20,18 +20,24 @@ describe('TodayPage', () => {
     expect(shown).toContain('5:20 Stunden seit Montag');
     expect(shown).toContain('Donnerstag, 17. Dezember: Laufen 0:40 h, Kraft 0:20 h');
     expect(shown).toContain('Freitag, 18. Dezember: nichts');
-    expect(shown).toContain('376 diese Woche');
+    expect(shown).toContain('So viel wie sonst Letzte sieben Tage 376, sonst etwa 340 je Woche.');
     expect(shown).toContain('7,1 km');
   });
 
   it('says when Garmin has no load for a week instead of calling it zero', () => {
     expect(text(page())).toContain('9.–15. November: keine Belastung bekannt');
-    expect(text(page({}, { weeks: TODAY.weeks.map((week) => ({ ...week, load: null })) }))).toContain('hat Garmin keine Belastung');
+    expect(text(page({}, { load: null, weeks: TODAY.weeks.map((week) => ({ ...week, load: null })) }))).toContain('hat Garmin keine Belastung');
   });
 
-  it('starts with the balance of the day, then the goal, the volume and the load', () => {
+  it('does not judge the load while there is nothing to compare it with', () => {
+    const shown = text(page({}, { load: { week: 120, usual: null, trend: null } }));
+    expect(shown).toContain('120 in den letzten sieben Tagen Noch zu wenig');
+    expect(shown).not.toContain('wie sonst');
+  });
+
+  it('starts with the training of the day, then its balance, the goal, the volume and the load', () => {
     const shown = text(page({}, {}, PLAN));
-    const order = ['Morgenbilanz', 'Challenge des Tages', 'Musterlauf', 'von 3:05 geplanten', '376 diese Woche'].map((words) => shown.indexOf(words));
+    const order = ['Dein Training heute', 'Morgenbilanz', 'Challenge des Tages', 'Musterlauf', 'von 3:05 geplanten', 'So viel wie sonst'].map((words) => shown.indexOf(words));
     expect(order).toEqual([...order].sort((a, b) => a - b));
     expect(order[0]).toBeGreaterThan(0);
     expect(page({}, {}, PLAN).match(/class="tile[ "]/g)).toHaveLength(2);

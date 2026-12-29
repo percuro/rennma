@@ -74,6 +74,7 @@ function Strands({ data }: { data: Dna }) {
           <li><i className="bar" />{d.keySleep}</li>
         </ul>
         <Legend groups={groups} />
+        <p className="subtle small">{d.keyTrend}</p>
         <p className="subtle small">{d.keyTwist}</p>
       </section>
       <details className="card numbers">

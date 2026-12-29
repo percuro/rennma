@@ -51,14 +51,19 @@ export function weeksOf(days: Rung[]): DnaWeek[] {
 
 export type LoadTrend = 'more' | 'usual' | 'less';
 
-/** The last seven days against the ones before them (as a week), and where the HRV stands. Only what is known. */
+/**
+ * The last seven days against the ones before them (as a week), and where the HRV stands. Only what is known.
+ * As long as nothing was trained today, the load is that of the seven days up to yesterday: Today says the
+ * same (backend: history_service.py, `_load`).
+ */
 export function summary(days: Rung[]): { load: LoadTrend | null; week: number | null; usual: number | null; recovery: Standing | null } {
-  const recent = days.slice(-7);
-  const before = days.slice(0, -7).filter((rung) => rung.load !== null);
+  const over = days.at(-1)?.load === 0 ? days.slice(0, -1) : days;
+  const recent = over.slice(-7);
+  const before = over.slice(0, -7).filter((rung) => rung.load !== null);
   const week = sum(recent);
   // Less than two weeks say nothing about what is usual
   const usual = before.length >= 14 ? ((sum(before) ?? 0) / before.length) * 7 : null;
-  const place = lastPlace(recent);
+  const place = lastPlace(days.slice(-7));
   return {
     week,
     usual: usual === null ? null : Math.round(usual),

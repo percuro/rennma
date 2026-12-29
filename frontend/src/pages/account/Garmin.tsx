@@ -14,6 +14,8 @@ import { useT } from '../../i18n';
 
 /** Garmin gives a key for a year at most (backend: MAX_KEY_DAYS) */
 const KEY_DAYS = 366;
+/** What Garmin offers when the key is made; the day it ends follows from it */
+const LIFETIMES = [30, 90, 180, 365];
 
 /** The person's own key with the day it ends. The key itself is never shown again. */
 export function GarminDetails({ garmin }: { garmin: Garmin }) {
@@ -72,6 +74,7 @@ function useSaveKey(onSaved: (state: Garmin) => void) {
 function KeyForm({ onClose }: { onClose?: () => void }) {
   const t = useT();
   const g = t.garmin;
+  const { today } = useSession();
   const { toast } = useFeedback();
   const [key, setKey] = useState('');
   const [expires, setExpires] = useState('');
@@ -87,13 +90,26 @@ function KeyForm({ onClose }: { onClose?: () => void }) {
   };
   return (
     <form className="aside form" onSubmit={submit}>
-      <p className="subtle small m-0">
-        {g.howTo} <a href="https://connect.garmin.com/" target="_blank" rel="noreferrer">{g.openGarmin}</a>
-      </p>
+      <div>
+        <h3 className="label">{g.howTo}</h3>
+        <ol className="guide">
+          <li><a href="https://connect.garmin.com/" target="_blank" rel="noreferrer">{g.openGarmin}</a> {g.stepOpen}</li>
+          <li>{g.stepCreate}</li>
+          <li>{g.stepCopy}</li>
+        </ol>
+      </div>
       <label className="field">
         <span>{g.key}</span>
         <input type="password" value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" spellCheck={false} required minLength={8} maxLength={4000} />
       </label>
+      <div role="group" aria-label={g.lifetime} className="field">
+        <span aria-hidden="true">{g.lifetime}</span>
+        <div className="chips">
+          {LIFETIMES.map((days) => (
+            <button key={days} type="button" className="chip" aria-pressed={expires === addDays(today, days)} onClick={() => setExpires(addDays(today, days))}>{g.days(days)}</button>
+          ))}
+        </div>
+      </div>
       <ExpiryField value={expires} onChange={setExpires} />
       {save.isError && <p className="error m-0" role="alert">{errorText(save.error)}</p>}
       <div className="button-row">

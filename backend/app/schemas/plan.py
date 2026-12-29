@@ -257,6 +257,35 @@ class WeekRead(BaseModel):
     hard_in_a_row: bool
 
 
+class PauseRead(BaseModel):
+    """Some time without any training, to be asked about once: go on, or start anew."""
+
+    # Full days without training
+    days: int
+    # The last day of training before them
+    last: date
+    # There was training again since
+    over: bool
+    # The running week was made smaller because of it
+    lighter: bool
+    # Endurance hours a week a new start begins with
+    hours: float
+
+
+class PauseAnswer(BaseModel):
+    """last: of the break that was shown. restart: the weeks are counted from this one on; else the plan goes on."""
+
+    last: date
+    restart: bool
+
+
+class MissedRead(BaseModel):
+    """Yesterday's session, if it stayed undone. move_to: a day of the same week it fits on; null = none does."""
+
+    session: SessionRow
+    move_to: date | None
+
+
 class PlanRead(BaseModel):
     today: date
     goal: GoalRead | None
@@ -267,6 +296,9 @@ class PlanRead(BaseModel):
     # When nothing is planned after this week
     suggestion: FocusSuggestion | None
     has_profile: bool
+    # What stayed undone lately; at most one of them is asked about
+    pause: PauseRead | None
+    missed: MissedRead | None
     season: SeasonRead | None
     start: date
     end: date

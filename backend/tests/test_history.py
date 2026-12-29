@@ -1,7 +1,7 @@
 """Today, the history and single activities: sums by day, week, month and group."""
 
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from app.models.activity import Activity
 from tests.support import UsersSetupMixin
@@ -33,6 +33,7 @@ class HistoryTests(UsersSetupMixin, unittest.TestCase):
         self.assertEqual((today["date"], today["seconds"], today["last"]), ("2026-11-24", 0, None))
         self.assertEqual([day["start"] for day in today["days"]][::6], ["2026-11-23", "2026-11-29"])
         self.assertEqual([week["load"] for week in today["weeks"]], [None] * 6)
+        self.assertIsNone(today["load"])
 
     def test_today(self):
         self.add("2026-11-22T10:00:00", "bike", 7200, load=100.4)
@@ -52,6 +53,31 @@ class HistoryTests(UsersSetupMixin, unittest.TestCase):
         # Six weeks reach back to 19 October
         self.assertEqual((today["weeks"][0]["start"], today["weeks"][0]["seconds"]), ("2026-10-19", 0))
         self.assertEqual(today["last"]["id"], newest)
+
+    def load(self, loads: dict[int, float | None]) -> dict | None:
+        """The load on Today after activities so many days ago."""
+        for ago, value in loads.items():
+            self.add(f"{date(2026, 11, 24) - timedelta(days=ago)}T10:00:00", load=value)
+        return self.alex.get("/v1/today").json()["load"]
+
+    def test_the_load_against_the_weeks_before(self):
+        # Every other day the same, the last one yesterday: the open day is not a light one
+        self.assertEqual(self.load({n: 50.0 for n in range(1, 28, 2)}), {"week": 200, "usual": 175, "trend": "usual"})
+
+    def test_more_load_than_usual(self):
+        self.assertEqual(
+            self.load({**{n: 40.0 for n in range(7, 28)}, **{n: 60.0 for n in range(7)}}),
+            {"week": 420, "usual": 280, "trend": "more"},
+        )
+
+    def test_less_load_after_a_light_week(self):
+        self.assertEqual(self.load({n: 40.0 for n in range(8, 28)}), {"week": 0, "usual": 280, "trend": "less"})
+
+    def test_the_first_two_weeks_have_nothing_to_compare_with(self):
+        self.assertEqual(self.load({n: 40.0 for n in range(20)}), {"week": 280, "usual": None, "trend": None})
+
+    def test_training_without_a_load_is_a_gap(self):
+        self.assertIsNone(self.load({n: None for n in range(28)}))
 
     def test_weeks(self):
         self.add("2026-11-24T06:00:00", "run", 2400, meters=8000.0)

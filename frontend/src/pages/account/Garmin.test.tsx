@@ -18,6 +18,9 @@ describe('GarminDetails', () => {
     expect(html).toContain('min="2026-12-20"');
     expect(html).toContain('max="2027-12-21"');
     expect(html).not.toContain('Entfernen');
+    // The steps to get there, and the day it ends from how long it is valid
+    expect(html.match(/<li>/g)).toHaveLength(3);
+    expect(text(html)).toContain('30 Tage 90 Tage 180 Tage 365 Tage');
   });
 
   it('shows only the end of a stored key and when it ends', () => {

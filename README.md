@@ -8,10 +8,10 @@ A small, self-hosted training log. It fetches your activities from Garmin Connec
 
 ## What it does
 
-- **Today:** the balance of the day, the goal and its countdown, the training time of the running week against the plan, Garmin's training load over six weeks.
+- **Today:** today's training first, then the balance of the day, the goal and its countdown, the training time of the running week against the plan, and whether the load is more or less than usual.
 - **The balance of the day:** in the morning first how you feel, then the night, and what that means for today's session: make it easier, move it or leave it. Without a plan it says how hard, how long and at which heart rate. In the evening what was planned and done, steps and floors against your own mean, and what tomorrow brings. An illness, an injury, a vacation and, if you switch it on, the period count too. A challenge a day if you like, ticked or counted on the way, without streaks.
 - **A notification** when the balance is there, morning and evening, per device; off until you turn it on. It names no value and no reason.
-- **Plan:** a goal, the sports you train with, your days and hours. The next week is made every Sunday evening from what you really trained. Move a session, leave it out or tick it off; what you decided stays.
+- **Plan:** a goal, the sports you train with, your days and hours. The next week is made every Sunday evening from what you really trained. Move a session, leave it out or tick it off; what you decided stays. After a break it asks whether to go on or to start lighter.
 - **A session:** its stretches with targets for heart rate, pace or watts, and why it is there, with the sources. As a workout file (not tried on a device yet) and, for the whole plan, as a calendar to subscribe to.
 - **Recovery:** sleep, HRV, resting heart rate and Body Battery, your own impression, and from impression and HRV a suggestion for the day. It never changes the plan by itself.
 - **History:** four weeks, twelve weeks or a year, with the time by sport, the distance and every activity there is.
@@ -27,8 +27,8 @@ A small, self-hosted training log. It fetches your activities from Garmin Connec
 
 ## Roadmap
 
-- **0.1** accounts and login, the import from Garmin, today, plan, history, recovery
-- **next** the plan on the watch (`watch/` is groundwork, nothing feeds it yet), laps
+- **1.0** accounts and login, the import from Garmin, today, plan, history, recovery; what other apps build on stays compatible ([Stability](docs/api.md#stability))
+- **next** sessions entered by hand, the plan on the watch (`watch/` is groundwork, nothing feeds it yet), laps
 
 Notes on the rules for planning and their sources, in German: [docs/groundwork.md](docs/groundwork.md) and [docs/trainingsplanung-quellen.md](docs/trainingsplanung-quellen.md).
 

@@ -52,6 +52,7 @@ export const TODAY: Today = {
     { ...bucket('2026-12-07', '2026-12-13', []), load: 280 },
     { ...bucket('2026-12-14', '2026-12-20', []), load: 376 },
   ],
+  load: { week: 376, usual: 340, trend: 'usual' },
   last: RUN,
 };
 
@@ -109,6 +110,8 @@ export const PLAN: Plan = {
   },
   extra: [],
   can_make: true,
+  pause: null,
+  missed: null,
 };
 
 export const NO_PLAN: Plan = { ...PLAN, goal: null, has_profile: false, season: null, week: null, can_make: false };

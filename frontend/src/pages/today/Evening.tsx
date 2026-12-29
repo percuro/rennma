@@ -1,14 +1,16 @@
 import type { Amount, Evening, Morning, Plan } from '../../lib/types';
-import { toDecide } from '../../lib/balance';
+import { morningRules, toDecide } from '../../lib/balance';
 import { sessionName } from '../../lib/plan';
 import { hours } from '../../lib/training';
 import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../i18n';
 import { ActivityLine, SportMark } from '../../components/Sport';
 import type { PartProps } from './Balance';
-import { MorningPart, NextSession, Why } from './Morning';
+import { Missed } from './lazyGaps';
+import { MorningPart, Why } from './Morning';
 import { Readings, type Reading } from './Night';
 import { AllAway, SessionBlock } from './SessionBlock';
+import { NextSession } from './Training';
 
 interface EveningProps extends PartProps {
   evening: Evening;
@@ -50,6 +52,7 @@ export function EveningPart({ evening, morning, plan, act, busy }: EveningProps)
       {evening.activities.length > 0 && <ul className="list">{evening.activities.map((activity) => <ActivityLine key={activity.id} activity={activity} />)}</ul>}
       <AllAway count={away} act={act} busy={busy} />
       {open.map((one) => <SessionBlock key={one.session.id} advice={one} first={one === first} act={act} busy={busy} />)}
+      <Missed plan={plan} />
       {readings.some((one) => one.value !== null) && <Readings label={b.day} readings={readings} />}
       {evening.late && <p className="subtle small">{b.late}</p>}
       <Tomorrow evening={evening} plan={plan} />
@@ -62,10 +65,9 @@ export function EveningPart({ evening, morning, plan, act, busy }: EveningProps)
       )}
       <details className="known">
         <summary>{b.thisMorning}</summary>
-        {/* The sessions stand above already, and so does the way to change them */}
-        <div className="pane"><MorningPart morning={{ ...morning, sessions: [], later: [], why: [], has_plan: false }} plan={null} act={act} busy={busy} /></div>
+        <div className="pane"><MorningPart morning={morning} act={act} busy={busy} /></div>
       </details>
-      <Why morning={morning} more={evening.why} />
+      <Why rules={[...morningRules(morning), ...evening.why]} />
     </>
   );
 }

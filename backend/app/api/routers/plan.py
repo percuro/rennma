@@ -13,6 +13,7 @@ from app.schemas.plan import (
     FocusWrite,
     GoalWrite,
     Lang,
+    PauseAnswer,
     PlanRead,
     PlanSetup,
     ProfileWrite,
@@ -88,6 +89,13 @@ def change_race(race_id: int, data: RaceWrite, lang: Lang = "de", service: PlanS
 @router.delete("/races/{race_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_race(race_id: int, service: PlanService = Depends(get_service)):
     service.remove_race(race_id)
+
+
+@router.post("/pause", response_model=PlanRead)
+def answer_pause(data: PauseAnswer, service: PlanService = Depends(get_service)):
+    """How to go on after some time without training (`pause` of the plan)."""
+    service.answer_pause(data)
+    return service.read(None)
 
 
 @router.put("/profile", response_model=PlanSetup)

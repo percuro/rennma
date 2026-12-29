@@ -117,7 +117,7 @@ What the specs in `e2e/tests/` cover:
 | `plan` | from the goal to a week, moving, leaving out, ticking off, making it anew, the feed for a calendar, a workout file; the readiness and the nights, also of a watch Garmin is still learning |
 | `balance` | the balance of the day: how one feels first, the night with Garmin, an illness, an injury, a vacation, the period, the challenges and counting them; that nobody else reads any of it. Run it a second time with `E2E_TIMEZONE=Asia/Tokyo` for the evening |
 | `notifications` | turning them on and off per device, the times, logging out, no permission, the hint on an iPhone, and that the service worker shows what arrives (Chromium only; nothing goes out to a real push service) |
-| `galaxy` | from the history into the galaxy, filters, the time, a star, its workout and back to the same star, the list, without any training |
+| `galaxy` | from the end of the history into the galaxy, filters, the time, a star, its workout and back to the same star, the list, without any training |
 | `keys` | a key for another app: what it reads, what it cannot, revoking |
 | `accounts`, `settings`, `oidc` | accounts and invitations, the language, the sheets of the settings and their addresses, login through a provider |
 | `design`, `accessibility` | axe on every page and dialog in both schemes, 320 px, chart labels that would collide, focus and titles |
@@ -136,6 +136,6 @@ Without Docker, run `uvicorn app.web:application` with `FRONTEND_DIST=../fronten
 - Interface texts live in `frontend/src/i18n/de.ts` (the reference) and `en.ts`; TypeScript and `i18n.test.ts` report missing keys. No text in components.
 - Errors the API raises on purpose use `AppError(status, code, english_message, **params)`. Add a text for every new code to both language files.
 - Formatting goes through `useFormat()` (by language), never through hard-coded locales.
-- What other apps use is marked in `app/api/contract.py`; `test_api_contract.py` compares it with `tests/fixtures/openapi-0.1.json` (written by `scripts/openapi_stable.py`, to be frozen with the release of 0.1.0). Only add fields.
+- What other apps use is marked in `app/api/contract.py`; `test_api_contract.py` compares it with `tests/fixtures/openapi-1.0.json` (written by `scripts/openapi_stable.py`, frozen with the release of 1.0.0). Only add fields.
 - Garmin keys never leave the server: no schema that goes to a browser has a field for one, and `test_garmin_key.py` checks the answers and a database dump for them.
 - "Today" comes from `DEFAULT_TIMEZONE` through the `Clock` dependency (`app/api/dependencies/clock.py`), never from the server clock. Tests replace it with `FixedClock`.

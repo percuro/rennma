@@ -5,7 +5,7 @@ import { addDays } from './dates';
 import type { Format } from './format';
 import { modalityName, sessionName } from './plan';
 import { hours } from './training';
-import type { Advice, Balance, Challenge, EntryWrite, HealthEntry, HealthNow, Modality, PlannedSession, Recovery, SessionAdvice, SessionAction } from './types';
+import type { Advice, Balance, Challenge, EntryWrite, HealthEntry, HealthNow, Modality, Morning, PlannedSession, Recovery, Rule, SessionAdvice, SessionAction } from './types';
 
 export const sportName = (modality: Modality, t: Messages): string => modalityName({ modality }, t);
 
@@ -123,3 +123,10 @@ export function toDecide(sessions: SessionAdvice[]): { away: number; first: Sess
   // From two on there is one tap for all of them, and that comes first
   return { away, first: away > 1 ? undefined : open[0] };
 }
+
+/** Whether the morning has something to say about training: without a plan only once the impression was given or skipped. */
+export const hasTraining = ({ asks_feeling: asks, has_plan: planned, advice }: Morning): boolean => planned || (!asks && advice !== null);
+
+/** What stands behind the suggestions for today, and behind how the day is read. */
+export const morningRules = (morning: Morning): Rule[] =>
+  [...morning.sessions.flatMap((one) => one.why), ...(morning.advice?.why ?? []), ...morning.why];

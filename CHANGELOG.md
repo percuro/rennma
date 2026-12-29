@@ -5,7 +5,16 @@
 - **One invitation for all apps:** an admin of the instance who connects vorzimma can let it give others an account here. Whoever gets an invitation in vorzimma then comes to a single page here: it says what vorzimma may do, makes the account and connects, in one go. Before, that was a link of its own, an account and connecting, one after the other. See [docs/api.md](docs/api.md#inviting-somebody-from-there).
 - **An invitation with an account that is there:** opened with the login provider, a link for a new account no longer says that this login already belongs to an account; it logs in with that account, and the link can still be used by somebody else.
 - After logging in with the provider, the page that was asked for opens, not always the start page.
-- No migration.
+- **Today starts with today's training.** What is planned, what is suggested instead and why stand first; the balance of the day follows. Ill, injured and vacation are one line that opens. The load is said in words (*as usual*, *more than usual*) next to its number; the comparison ends yesterday as long as nothing was trained today, so a morning no longer looks like a drop.
+- **After a break** of ten days or more, rennma asks once: *go on as planned* or *start lighter*. Starting lighter makes the next weeks from where you are now. A session you missed is named for a day, with a day it could move to if there is one, and nothing is ever made up for by itself.
+- **Not a good day?** On the day of a session its page leads to how you feel, ill or injured, instead of only *leave out*.
+- **The long run** says why it is not longer: no run in the plan is more than a tenth longer than your longest of the last 30 days.
+- **The Garmin key, step by step:** where it is, how long to choose and where it goes. How long it is valid is one tap instead of a date to work out.
+- **Less at once:** the files for a device are folded away and marked as untested, the galaxy is a line at the end of the history.
+- **The same words in all apps of the household,** and one way to share a link, as a QR code too.
+- A long press on the app's icon opens the plan of the week or *I am ill* (Android and desktop).
+- **What stays until 2.0** is written down in [docs/api.md](docs/api.md#stability): what a key can read, how a start page connects, the settings, the data.
+- Migration 0009 runs at the start; it only adds. An older version does not start on the new data: to go back, use the copy from before the update.
 
 ## 0.1.0-rc.7 (2026-12-28)
 

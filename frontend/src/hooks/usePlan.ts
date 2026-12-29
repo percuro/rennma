@@ -102,6 +102,19 @@ export function useChangeSession(id: number) {
   });
 }
 
+/** After some time without training: go on as planned, or count the weeks anew from this one on. */
+export function useAnswerPause() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (answer: { last: string; restart: boolean }) => apiFetch<Plan>('/v1/plan/pause', { method: 'POST', body: JSON.stringify(answer) }),
+    // Also after a failure: another device may have answered already
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: BALANCE_KEY });
+      return queryClient.invalidateQueries({ queryKey: PLAN_KEY });
+    },
+  });
+}
+
 export function useMakeWeek() {
   const queryClient = useQueryClient();
   return useMutation({

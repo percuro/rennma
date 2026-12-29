@@ -35,6 +35,7 @@ function Connect() {
     <section className="card feature connect">
       <h2>{g.connectTitle}</h2>
       <p>{g.connectText}</p>
+      <p className="subtle small">{g.without}</p>
       <div className="button-row"><Link className="button primary" to={KEY_PAGE}>{g.connect}</Link></div>
     </section>
   );

@@ -180,6 +180,7 @@ test('the feed for a calendar opens nothing else; a session is a file', async ({
 
   await page.goto(`/plan/sessions/${await withPlan(request)}`);
   const download = page.waitForEvent('download');
+  await page.getByText('Aufs Gerät').click();
   await page.getByRole('link', { name: /^Datei für/ }).first().click();
   expect((await download).suggestedFilename()).toMatch(/\.\w{3,4}$/);
 });

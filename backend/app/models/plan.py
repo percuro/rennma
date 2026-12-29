@@ -96,6 +96,8 @@ class TrainingProfile(Base):
     means: Mapped[list[dict]] = mapped_column(JSON, nullable=False)
     # What the person knows about their thresholds: {"heart_rate": {"value": 168, "day": "2026-12-21"}, …}
     thresholds: Mapped[dict] = mapped_column(JSON, nullable=False)
+    # The last day of training before the break that was asked about last ("keep the goal or start anew?")
+    pause_answered: Mapped[date | None] = mapped_column(Date, nullable=True)
 
 
 class PlanWeek(Base):

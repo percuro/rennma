@@ -217,8 +217,12 @@ export interface Today {
   seconds: number;
   /** Six weeks, the running one last; load: null = Garmin has none for that week */
   weeks: (Bucket & { load: number | null })[];
+  /** The last seven days against the three weeks before them; usual and trend are null while too little is known */
+  load: { week: number; usual: number | null; trend: LoadTrend | null } | null;
   last: ActivityRow | null;
 }
+
+export type LoadTrend = 'more' | 'usual' | 'less';
 
 export interface History {
   span: Span;
@@ -435,6 +439,22 @@ export interface Plan {
   /** Trained without being planned */
   extra: ActivityRow[];
   can_make: boolean;
+  /** Some time without any training that nobody said anything about yet; only with the running week */
+  pause: Pause | null;
+  /** Yesterday's session, if it stayed undone; move_to: a day of the same week it fits on */
+  missed: { session: PlannedSession; move_to: string | null } | null;
+}
+
+export interface Pause {
+  days: number;
+  /** The last day of training before it */
+  last: string;
+  /** There was training again since */
+  over: boolean;
+  /** The running week was made smaller because of it */
+  lighter: boolean;
+  /** Endurance hours a week a new start begins with */
+  hours: number;
 }
 
 export interface SessionDetail extends PlannedSession {

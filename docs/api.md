@@ -136,7 +136,18 @@ Nobody sees anything of the other: whoever comes in this way starts with an empt
 
 ## Stability
 
-`GET /health`, `GET /v1/overview/today`, `GET /v1/overview/days`, `GET /v1/overview/workouts` and `GET /v1/plan/calendar.ics` are stable: fields are only added, never removed or changed, and a test compares them with the first release on every change. Everything else under `/api/v1` serves the web app and may change in any release; a key cannot reach it, except for `DELETE /connect/token`, with which it ends itself, and `POST /connect/invitations` with **invite**.
+From 1.0 on, rennma follows [Semantic Versioning](https://semver.org/) for everything you can build on. **Stable until 2.0** are:
+
+- **The API you can reach with a key:** everything in the table [above](#creating-a-key), with `POST` and `DELETE /api/v1/connect/token`, and `GET /api/health`. They are marked `x-stability: stable` in the API description.
+- **The error format and the codes** [below](#errors).
+- **The settings** in [configuration](configuration.md): names, meaning and defaults.
+- **The data volume:** every 1.x starts on the data of an earlier one, also of a 0.1.0-rc, and migrates it.
+
+Within 1.x nothing of this is removed or renamed, no request field becomes required, no limit becomes stricter and no field that always had a value becomes null. What may be added: operations, optional request fields, response fields, error codes and values of an enum (another `kind` of session, for example). So **ignore fields and values you do not know** instead of failing on them. A test in every build compares the stable API with the one of 1.0.0.
+
+**Internal** are all other operations under `/api/v1`. They serve the web app and may change in any release; a key cannot reach them. *My data* in the profile is for reading and keeping: what is stored about you is in it, but its structure follows the app.
+
+**Not part of the promise** are the texts for people (`message`, the hints of a session), and the rules by which rennma plans: they follow the evidence and have a version of their own, see [trainingsplanung-quellen.md](trainingsplanung-quellen.md).
 
 ## Errors
 

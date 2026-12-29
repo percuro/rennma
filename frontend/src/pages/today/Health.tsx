@@ -55,12 +55,30 @@ export function HealthNowPart({ health, today, asked, show }: HealthNowProps) {
       {afterwards(health, t, f).map((text) => <p key={text} className="subtle small">{text}</p>)}
       {health.see_doctor && <p className="small">{h.seeDoctor}</p>}
       {change.isError && <p className="error" role="alert">{errorText(change.error)}</p>}
-      <div className="button-row say mt-0">
-        {!health.ill && <button type="button" className="button small quiet" onClick={() => show('ill')}>{h.ill}</button>}
-        <button type="button" className="button small quiet" onClick={() => show('injured')}>{h.injured}</button>
-        {!health.running.some((entry) => entry.kind === 'vacation') && <button type="button" className="button small quiet" onClick={() => show('vacation')}>{h.away}</button>}
-        {health.cycle && <button type="button" className="button small quiet" onClick={() => show('period')}>{h.period}</button>}
-      </div>
+      <SayHealth ill={!!health.ill} away={health.running.some((entry) => entry.kind === 'vacation')} cycle={health.cycle} show={show} />
     </div>
+  );
+}
+
+interface SayHealthProps {
+  ill: boolean;
+  away: boolean;
+  cycle: boolean;
+  show: (sheet: string) => void;
+}
+
+/** To say that one is ill, injured or on vacation: seldom needed, so one tap further away. */
+export function SayHealth({ ill, away, cycle, show }: SayHealthProps) {
+  const h = useT().health;
+  return (
+    <details className="known">
+      <summary>{cycle ? h.sayWithPeriod : h.say}</summary>
+      <div className="button-row mt-0">
+        {!ill && <button type="button" className="button small" onClick={() => show('ill')}>{h.ill}</button>}
+        <button type="button" className="button small" onClick={() => show('injured')}>{h.injured}</button>
+        {!away && <button type="button" className="button small" onClick={() => show('vacation')}>{h.away}</button>}
+        {cycle && <button type="button" className="button small" onClick={() => show('period')}>{h.period}</button>}
+      </div>
+    </details>
   );
 }

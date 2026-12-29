@@ -123,7 +123,7 @@ test.describe('somebody the overview invited', () => {
     if (OIDC) await page.getByRole('button', { name: 'Lieber mit einem Passwort' }).click();
     await page.getByLabel('Passwort (mind. 12 Zeichen)').fill(OTHER_PASSWORD);
     await page.getByLabel('Passwort wiederholen').fill(OTHER_PASSWORD);
-    const back = await wayBack(page, () => page.getByRole('button', { name: 'Konto anlegen und verbinden' }).click());
+    const back = await wayBack(page, () => page.getByRole('button', { name: 'Zugang anlegen und verbinden' }).click());
     expect(back.get('state')).toBe(asked.state);
     expect(await collect(back.get('code'), asked.verifier)).toMatchObject({ account: 'Mia', scopes: ['read'] });
 

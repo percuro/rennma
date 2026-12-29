@@ -53,6 +53,9 @@ from app.schemas.plan import (
     GoalRead,
     GoalWrite,
     MeansEntry,
+    MissedRead,
+    PauseAnswer,
+    PauseRead,
     PlanRead,
     PlanSetup,
     ProfileRead,
@@ -74,6 +77,7 @@ from app.services.effort import trained, usual_minutes
 from app.services.health_service import HealthService
 from app.services.history_service import monday
 from app.services.plan_blocks import ENDURANCE, WEEK, PlanBlocks, frame_of, rules, to_profile
+from app.services.plan_gaps import Pause, PlanGaps
 from app.services.plan_matching import is_done, match, state_of
 from app.services.plan_races import PlanRaces
 from app.services.planning import text as planning_text
@@ -101,6 +105,7 @@ class PlanService:
         self.blocks = PlanBlocks(db, user_id, today, now)
         self.races = PlanRaces(db, user_id, today, now)
         self.health = HealthService(db, user_id, today, now)
+        self.gaps = PlanGaps(db, user_id, today, now, self.health)
 
     # --- Goal and profile -----------------------------------------------------
 
@@ -190,6 +195,8 @@ class PlanService:
             goal.starts_on = monday(self.today)
         goal.sport, goal.format, goal.day = data.sport, data.format, data.day
         goal.name = data.name.strip() or book.format(data.sport, data.format).label
+        # Whoever sets a goal after a break has decided how to go on
+        self._remember(self._pause())
         self.blocks.stop(monday(self.today))
         if (race := self.races.on(data.day)) is not None:
             self.db.delete(race)
@@ -507,6 +514,33 @@ class PlanService:
             self._make(week.start, self._season_of(week.start))
         self.db.commit()
 
+    def _pause(self) -> Pause | None:
+        """The break to ask about, while there is a plan it is a break from."""
+        season, profile = self.season(), self.profile()
+        return self.gaps.pause(profile, season.weeks[0].start) if season is not None and profile is not None else None
+
+    def _remember(self, pause: Pause | None) -> None:
+        profile = self.profile()
+        if pause is not None and profile is not None:
+            profile.pause_answered = pause.last
+
+    def answer_pause(self, data: PauseAnswer) -> None:
+        """Go on as planned, or begin anew: a goal keeps its day and the hours grow from those of the
+        profile again; weeks without a race become the ones for coming back."""
+        pause = self._pause()
+        if pause is None or pause.last != data.last:
+            raise AppError(status.HTTP_409_CONFLICT, "pause_answered", "This break was answered already")
+        self._remember(pause)
+        if data.restart:
+            goal = self.goal()
+            if goal is not None and self.goal_read() is not None:
+                goal.starts_on = monday(self.today)
+            else:
+                self.blocks.come_back()
+            self.db.flush()
+            self._refresh()
+        self.db.commit()
+
     def make_anew(self) -> None:
         """This week, and the next one if it is there, from what was really trained."""
         self._refresh()
@@ -612,6 +646,7 @@ class PlanService:
             races=self.races.ahead(),
             suggestion=self._next_block(),
             has_profile=self.profile() is not None,
+            **(self._undone(week) if start == monday(self.today) else {"pause": None, "missed": None}),
             season=SeasonRead(
                 current=numbers.get(monday(self.today)),
                 weeks=[
@@ -635,6 +670,27 @@ class PlanService:
             week=self._week_read(week, numbers.get(start), matched, activities) if week is not None else None,
             extra=[ActivityRow.model_validate(activity) for activity in activities if activity.id not in used],
             can_make=self._can_make(start),
+        )
+
+    def _undone(self, week: PlanWeek | None) -> dict[str, PauseRead | MissedRead | None]:
+        """The break or the missed session to ask about; a break leaves no room for single sessions."""
+        profile = self.profile()
+        if profile is None or (pause := self._pause()) is None:
+            return {"pause": None, "missed": self._missed(profile) if profile is not None else None}
+        lighter = week is not None and "scaled_to_history" in week.notes
+        read = PauseRead(days=pause.days, last=pause.last, over=pause.over, lighter=lighter, hours=profile.hours_now)
+        return {"pause": read, "missed": None}
+
+    def _missed(self, profile: TrainingProfile) -> MissedRead | None:
+        week = self._week(monday(self.today - timedelta(days=1)))
+        if week is None:
+            return None
+        matched = self.matched(week)
+        row = self.gaps.missed(row for row in week.sessions if state_of(row, matched, self.today) == "missed")
+        if row is None:
+            return None
+        return MissedRead(
+            session=self.session_row(row, matched), move_to=self.gaps.move_to(row, week.sessions, profile)
         )
 
     def _next_block(self) -> FocusSuggestion | None:

@@ -1,7 +1,7 @@
 """The promise to other apps: the stable API (app/api/contract.py) stays compatible with the baseline.
 
-The baseline tests/fixtures/openapi-0.1.json is written with scripts/openapi_stable.py. It may be
-rewritten until 0.1.0, the first release, is published; from then on it stays. If this test fails,
+The baseline tests/fixtures/openapi-1.0.json is written with scripts/openapi_stable.py. It may be
+rewritten until 1.0.0 is published; from then on it stays. If this test fails,
 the change breaks a start page, a script or a home automation: make it additive instead (a new
 optional field, a new operation).
 """
@@ -23,7 +23,7 @@ from app.api.contract import (
 from app.main import app
 from app.services.token_service import TOKEN_ROUTES
 
-BASELINE = Path(__file__).parent / "fixtures" / "openapi-0.1.json"
+BASELINE = Path(__file__).parent / "fixtures" / "openapi-1.0.json"
 ROOT = Path(__file__).resolve().parents[2]
 TODAY = "/v1/overview/today"
 
@@ -59,11 +59,10 @@ class ApiContractTest(unittest.TestCase):
                     self.assertIn(INTERNAL_NOTE, operation["description"], (method, path))
         self.assertEqual(stable, set(STABLE_ROUTES))
 
-    def test_a_key_reaches_only_stable_routes_and_its_own_end(self):
-        self.assertEqual(set(TOKEN_ROUTES) - KEY_READABLE_INTERNAL, STABLE_ROUTES - {("GET", "/health")})
-        self.assertEqual(
-            KEY_READABLE_INTERNAL, frozenset({("POST", "/v1/connect/invitations"), ("DELETE", "/v1/connect/token")})
-        )
+    def test_a_key_reaches_only_stable_routes(self):
+        without_key = {("GET", "/health"), ("POST", "/v1/connect/token")}
+        self.assertEqual(set(TOKEN_ROUTES), STABLE_ROUTES - without_key)
+        self.assertEqual(KEY_READABLE_INTERNAL, frozenset())
 
     def test_the_stable_schema_has_only_stable_operations_and_their_components(self):
         schema = current()

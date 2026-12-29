@@ -17,6 +17,9 @@ import { queryState } from '../components/queryState';
 import { Rules } from '../components/Rules';
 import { ActivityLine, SportMark } from '../components/Sport';
 
+/** The rule that no run is much longer than the longest one of the last weeks */
+const LONGEST_RUN = 'run_single_session_spike';
+
 export function PlannedSessionPage() {
   const id = Number(useParams().id);
   if (!Number.isSafeInteger(id) || id <= 0) return <Navigate to="/plan" replace />;
@@ -43,6 +46,7 @@ function Session({ session }: { session: SessionDetail }) {
   const f = useFormat();
   const s = t.plan.session;
   const race = session.kind === 'race';
+  const untested = !session.devices.some((device) => device.tested);
   return (
     <>
       <div className="page-head with-mark">
@@ -57,6 +61,7 @@ function Session({ session }: { session: SessionDetail }) {
       </div>
       <Adapted session={session} />
       <Actions session={session} />
+      <NotToday session={session} />
       {session.activity && (
         <>
           <h2 className="label">{s.done}</h2>
@@ -66,15 +71,15 @@ function Session({ session }: { session: SessionDetail }) {
       <Steps session={session} />
       <Why session={session} />
       {session.devices.length > 0 && (
-        <section className="card pane">
-          <h2 className="m-0">{s.files}</h2>
-          <p className="subtle">{s.filesHint}</p>
+        <details className="card">
+          <summary><h2 className="inline">{s.files}</h2>{untested && <> <span className="subtle small">{s.untested}</span></>}</summary>
+          <p className="subtle">{s.filesHint}{untested && ` ${s.untestedHint}`}</p>
           <div className="button-row">
             {session.devices.map((device) => (
               <a key={device.key} className="button" href={apiUrl(`/v1/plan/sessions/${session.id}/workout?device=${device.key}`)} download>{s.file(device.label)}</a>
             ))}
           </div>
-        </section>
+        </details>
       )}
     </>
   );
@@ -145,6 +150,25 @@ function Actions({ session }: { session: SessionDetail }) {
   );
 }
 
+/** On the day itself: a way out that is not "skipped". What is entered there changes what "Today" suggests. */
+function NotToday({ session }: { session: SessionDetail }) {
+  const t = useT();
+  const { today } = useSession();
+  const s = t.plan.session;
+  if (session.day !== today || session.activity || session.state !== 'planned') return null;
+  return (
+    <details className="known">
+      <summary>{s.notToday}</summary>
+      <p className="subtle">{s.notTodayText}</p>
+      <div className="button-row mt-0">
+        <Link className="button small" to="/">{s.feeling}</Link>
+        <Link className="button small" to="/?open=ill">{t.health.ill}</Link>
+        <Link className="button small" to="/?open=injured">{t.health.injured}</Link>
+      </div>
+    </details>
+  );
+}
+
 /** How strong the colour of a stretch is: the harder, the stronger, like the heart rate zones */
 const TONE = { low: 34, mid: 68, high: 100 };
 
@@ -178,6 +202,7 @@ function Steps({ session }: { session: SessionDetail }) {
         </ol>
       )}
       {session.hints.map((hint) => <p key={hint}>{hint}</p>)}
+      {session.kind === 'long' && session.why.some((rule) => rule.rule === LONGEST_RUN) && <p className="subtle small">{s.longest}</p>}
       {session.blocks.length > 0 && (
         <p className="subtle small">
           {{ own: s.ownAims, garmin: s.garminAims, both: s.bothAims, none: s.noAims }[session.aims_from ?? 'none']}

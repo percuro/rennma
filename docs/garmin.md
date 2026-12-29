@@ -5,7 +5,7 @@ rennma reads a person's own activities through Garmin's [Personal API](https://d
 ## The key
 
 1. In Garmin Connect on the web, create a personal API key in the settings. Garmin shows it once and lets you choose how long it is valid (30, 90, 180 or 365 days).
-2. In rennma, open *Profile → Garmin*, paste the key and enter the day it ends. Garmin is asked at once whether it takes the key; a wrong one is not stored.
+2. In rennma, open *Profile → Garmin*, paste the key and say how long it is valid; the day it ends follows from that and can be changed. Garmin is asked at once whether it takes the key; a wrong one is not stored.
 3. The import starts within seconds: first the last days, then everything older.
 
 Garmin does not tell an app when a key ends, so the date you enter is all rennma has to go by. It warns 14 days before, on *Today*, *History* and in the profile; *Change the end date* corrects a mistake. Once the key has ended, or Garmin refuses it, nothing new arrives until you enter another one. What is here stays.

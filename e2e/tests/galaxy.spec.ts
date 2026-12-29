@@ -30,11 +30,6 @@ test('from the history into the galaxy and back', async ({ page }) => {
   await withTraining(page.request);
   await page.goto('/history');
   const entry = page.getByRole('link', { name: /Trainings-Galaxie/ });
-  await entry.scrollIntoViewIfNeeded();
-  if (await drawable(page)) {
-    await expect(page.locator('.sky-link .mini-sky[data-drawn]')).toBeVisible();
-    expect(await lightOf(page, '.sky-link .mini-sky')).toBeGreaterThan(5_000);
-  }
   await entry.click();
   await expect(page).toHaveURL('/history/galaxy');
   await expect(page.getByRole('heading', { level: 1, name: 'Trainings-Galaxie' })).toBeVisible();

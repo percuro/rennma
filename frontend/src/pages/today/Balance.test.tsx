@@ -5,6 +5,7 @@ import { ADVICE, BALANCE, EVENING, ILLNESS, INJURY, PLAN, THRESHOLD, VACATION } 
 import type { Advice, Balance, Garmin, Morning, Plan } from '../../lib/types';
 import { GARMIN_KEY } from '../../hooks/useGarmin';
 import { BalanceOfTheDay } from './Balance';
+import { MissedSession, PauseCard } from './Gaps';
 
 const card = (balance: Balance, plan: Plan | null = PLAN) => render(<BalanceOfTheDay plan={plan} show={() => {}} />, [[[...BALANCE_KEY, 'de'], balance]]);
 const morning = (values: Partial<Morning>): Balance => ({ ...BALANCE, morning: { ...BALANCE.morning, ...values } });
@@ -25,6 +26,30 @@ describe('the morning', () => {
     expect(shown).toContain('Zuerst dein Eindruck, dann die Nacht');
     expect(shown).toContain('Überspringen');
     expect(shown).not.toMatch(/Schlaf|HRV|Ruhepuls|Challenge/);
+  });
+
+  it('names what is planned before that, but not what the night would say about it', () => {
+    const html = card(morning({ asks_feeling: true, feeling: null, night: null }));
+    const shown = text(html);
+    expect(shown).toMatch(/Dein Training heute Laufen Schwelle.*0:50 h Ob es heute passt, sagt rennma nach deinem Eindruck\./);
+    expect(shown).not.toContain('Heute besser');
+    expect(buttons(html)).not.toContain('Leichter machen');
+    // Without a plan there is nothing to name yet
+    expect(text(card({ ...free({}), morning: { ...free({}).morning, asks_feeling: true } }, null))).not.toContain('Dein Training heute');
+  });
+
+  it('puts the training first and says only there how the session goes', () => {
+    const html = card(BALANCE);
+    expect(html.indexOf('Dein Training heute')).toBeLessThan(html.indexOf('Morgenbilanz'));
+    expect(html.match(/Warum\?/g) ?? []).toHaveLength(1);
+  });
+
+  it('mentions the session of yesterday without asking to make up for it', () => {
+    const missed = { session: { ...THRESHOLD, id: 40, day: '2026-12-19', state: 'missed' as const }, move_to: '2026-12-20' };
+    const said = (values: Plan['missed']) => render(<MissedSession missed={values!} />, []);
+    expect(text(said(missed))).toContain('Das musst du nicht nachholen.');
+    expect(buttons(said(missed))).toEqual(['Auf So 20.12. legen', 'Auslassen', 'Abhaken']);
+    expect(buttons(said({ ...missed, move_to: null }))).toEqual(['Auslassen', 'Abhaken']);
   });
 
   it('says what it suggests for the session and leaves the decision to three buttons', () => {
@@ -85,6 +110,28 @@ describe('the morning', () => {
     expect(shown).toContain('40 bis 60 Minuten, Anstrengung 2 bis 4 von 10');
     expect(shown).toContain('So locker, dass du dich dabei unterhalten kannst.');
     expect(shown).toContain('kennt noch zu wenige Einheiten');
+  });
+});
+
+describe('after a break', () => {
+  const pause = { days: 14, last: '2026-12-05', over: false, lighter: true, hours: 4 };
+
+  it('asks how it goes on, without a word about what was missed', () => {
+    const html = render(<PauseCard plan={PLAN} pause={pause} />, []);
+    expect(text(html)).toContain('Hier steht seit 14 Tagen kein Training. Diese Woche ist deshalb schon leichter geplant');
+    expect(text(html)).toContain('mit 4:00 h Ausdauer');
+    expect(buttons(html)).toEqual(['So weitermachen', 'Neu beginnen']);
+    expect(html).toContain('href="/plan/setup/goal"');
+    expect(text(html)).toContain('Rennen verschieben');
+    // None of the answers is the right one
+    expect(primary(html)).toBe(0);
+  });
+
+  it('greets whoever is back, and speaks of a return where there is no race', () => {
+    const shown = text(render(<PauseCard plan={{ ...PLAN, goal: null }} pause={{ ...pause, over: true, lighter: false }} />, []));
+    expect(shown).toContain('Wieder da Davor stand hier 14 Tage lang kein Training. Der Plan geht weiter wie vorgesehen.');
+    expect(shown).toContain('Wiedereinstieg ab dieser Woche');
+    expect(shown).not.toContain('Rennen');
   });
 });
 
@@ -206,11 +253,13 @@ describe('the challenge', () => {
     expect(text(card(BALANCE))).toContain('Zu jeder Mahlzeit ein Glas Wasser Gewohnheit · 3-mal am Tag');
   });
 
-  it('stands above the balance once it is chosen, below it before', () => {
+  it('stands above the balance once it is chosen, below it before, and never above the training', () => {
     const [offered, below] = place(card(BALANCE));
     expect(offered).toBeGreaterThan(below);
     const [chosen, above] = place(part({ chosen: drink }));
     expect(chosen).toBeLessThan(above);
+    const html = part({ chosen: drink });
+    expect(html.indexOf('Dein Training heute')).toBeLessThan(chosen);
   });
 
   it('is counted with one tap each, back and forth, up to its target', () => {

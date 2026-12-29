@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import type { Ask, Balance } from '../../lib/types';
 import { endedOn, sportName } from '../../lib/balance';
-import { kindName } from '../../lib/training';
+import { duration, kindName } from '../../lib/training';
 import { errorText } from '../../lib/api';
 import { useChangeHealth } from '../../hooks/useHealth';
+import { useFormat } from '../../hooks/useFormat';
 import { useT } from '../../i18n';
 import { Exertion } from '../../components/Exertion';
 import { useFeedback } from '../../components/feedback-context';
@@ -18,6 +19,7 @@ interface AskProps extends PartProps {
 /** The one question there is right now; the next comes only once this one is answered. */
 export function AskNow({ ask, balance, show, act, busy }: AskProps) {
   const t = useT();
+  const f = useFormat();
   const { asks: a } = t.balance;
   const h = t.health;
   const { toast } = useFeedback();
@@ -51,12 +53,17 @@ export function AskNow({ ask, balance, show, act, busy }: AskProps) {
     case 'replan':
       return question(a.replan, [true, false].map((replan) =>
         button(replan ? a.replanYes : a.replanNo, () => act({ path: `${path}/replan`, method: 'PUT', body: { replan } }, replan ? a.replanned : undefined))));
-    case 'exertion':
-      return ask.activity && (
+    case 'exertion': {
+      const { activity } = ask;
+      if (!activity) return null;
+      // Which one, with two on the same day
+      const when = `${activity.started_local.slice(0, 10) === balance.today ? '' : `${f.short(activity.started_local)} `}${f.clock(activity.started_local)}`;
+      return (
         <div className="ask">
-          <p className="subtle small">{kindName(ask.activity, t)}</p>
-          <Exertion id={ask.activity.id} value={null} />
+          <p className="subtle small">{[kindName(activity, t), when, duration(activity.seconds)].join(' · ')}</p>
+          <Exertion id={activity.id} value={null} />
         </div>
       );
+    }
   }
 }
