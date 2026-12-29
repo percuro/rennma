@@ -1,4 +1,5 @@
-"""Keys for other apps: a bearer key that reads its owner's training days, nothing else.
+"""Keys for other apps: a bearer key that reads its owner's training days and with the scope
+"invite" makes a one-time link for a new account; nothing else.
 
 Deny by default: a key only reaches the routes in TOKEN_ROUTES, with the scope given there.
 Account, the Garmin key, other keys and administration are never reachable with a key, and every
@@ -15,7 +16,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.models.api_token import SCOPE_CALENDAR, SCOPE_READ, SCOPES, ApiToken
+from app.models.api_token import SCOPE_CALENDAR, SCOPE_INVITE, SCOPE_READ, SCOPES, ApiToken
 from app.models.user import User
 from app.services import security_log
 from app.services.auth_service import utcnow
@@ -36,6 +37,8 @@ TOKEN_ROUTES: dict[tuple[str, str], str] = {
     ("GET", "/v1/overview/days"): SCOPE_READ,
     ("GET", "/v1/overview/workouts"): SCOPE_READ,
     ("GET", "/v1/plan/calendar.ics"): SCOPE_CALENDAR,
+    # Only as long as the key's owner may invite here themselves (connect_service.invite)
+    ("POST", "/v1/connect/invitations"): SCOPE_INVITE,
     # A key can end itself: the overview does it when the person disconnects there
     ("DELETE", "/v1/connect/token"): ANY_SCOPE,
 }

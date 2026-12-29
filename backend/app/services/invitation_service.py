@@ -30,7 +30,7 @@ from app.models.invitation import (
     PURPOSE_VERIFY_EMAIL,
     Invitation,
 )
-from app.models.user import AUTH_OIDC, AUTH_PASSWORD, User, UserSession
+from app.models.user import AUTH_OIDC, AUTH_PASSWORD, ROLE_USER, User, UserSession
 from app.repositories.auth_repository import AuthRepository
 from app.schemas.auth import RegisterRequest
 from app.schemas.invitation import (
@@ -127,6 +127,18 @@ class InvitationService:
             locale = mail_texts.pick_locale(admin.locale, request=request)
             self._send(mail_texts.signup_invite(email, locale, admin.display_name, link(token), invitation.expires_at))
         return self._created(invitation, token, email_sent=bool(email))
+
+    def create_for_connection(self, admin: User, note: str, valid_for: timedelta) -> tuple[str, datetime]:
+        """A link the overview's server fetches for somebody on their way here (connect_service.invite)."""
+        now = utcnow()
+        invitation = Invitation(
+            purpose=PURPOSE_SIGNUP,
+            role=ROLE_USER,
+            note=note,
+            created_by_user_id=admin.id,
+            expires_at=now + valid_for,
+        )
+        return self._create(invitation, now), invitation.expires_at
 
     def create_password_reset(
         self, admin: User | None, target: User, send_email: bool = False, request: Request | None = None

@@ -22,7 +22,7 @@ const de = {
   expires: (date: string) => `gültig bis ${date}`,
   revoke: 'Widerrufen',
   revokeConfirm: (label: string) => `Schlüssel „${label}“ widerrufen? Die App, die ihn benutzt, kommt dann nicht mehr hinein.`,
-  scopes: { read: 'liest dein Training', calendar: 'nur der Kalender' } as Record<string, string>,
+  scopes: { read: 'liest dein Training', calendar: 'nur der Kalender', invite: 'lädt hierher ein' } as Record<string, string>,
 };
 
 const en: typeof de = {
@@ -46,7 +46,7 @@ const en: typeof de = {
   expires: (date) => `valid until ${date}`,
   revoke: 'Revoke',
   revokeConfirm: (label) => `Revoke the key “${label}”? The app that uses it can no longer get in.`,
-  scopes: { read: 'reads your training', calendar: 'the calendar only' },
+  scopes: { read: 'reads your training', calendar: 'the calendar only', invite: 'invites people here' },
 };
 
 export const useApiKeysT = () => (useI18n().lang === 'de' ? de : en);

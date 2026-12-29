@@ -61,7 +61,9 @@ class ApiContractTest(unittest.TestCase):
 
     def test_a_key_reaches_only_stable_routes_and_its_own_end(self):
         self.assertEqual(set(TOKEN_ROUTES) - KEY_READABLE_INTERNAL, STABLE_ROUTES - {("GET", "/health")})
-        self.assertEqual(KEY_READABLE_INTERNAL, frozenset({("DELETE", "/v1/connect/token")}))
+        self.assertEqual(
+            KEY_READABLE_INTERNAL, frozenset({("POST", "/v1/connect/invitations"), ("DELETE", "/v1/connect/token")})
+        )
 
     def test_the_stable_schema_has_only_stable_operations_and_their_components(self):
         schema = current()

@@ -30,7 +30,7 @@ from app.config import (
     get_registration_mode,
 )
 from app.errors import AppError
-from app.models.invitation import Invitation
+from app.models.invitation import PURPOSE_SIGNUP, Invitation
 from app.models.oidc_state import (
     PURPOSE_INVITE,
     PURPOSE_LINK,
@@ -411,8 +411,16 @@ class OidcService:
         target_id = invitation.target_user_id if invitation is not None else None
         existing = self.find_identity(identity)
         # A reset link may re-link the account it belongs to; everything else needs a new subject
-        if existing is not None and (target_id is None or existing.user_id != target_id):
-            raise OidcFlowError("oidc_already_linked")
+        if existing is not None and existing.user_id != target_id:
+            # …but a link for a new account lets in whoever has one here already, with it as it is.
+            # It stays usable for somebody who has none
+            if invitation is None or invitation.purpose != PURPOSE_SIGNUP:
+                raise OidcFlowError("oidc_already_linked")
+            if not existing.user.is_active:
+                raise OidcFlowError("account_disabled")
+            self._refresh(existing, identity)
+            self._sign_in(existing.user, request, response)
+            return "/"
         payload = self._payload(row)
         data = InvitationAccept(
             token="-",

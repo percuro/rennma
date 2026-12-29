@@ -9,12 +9,16 @@ from app.models.user import User
 SCOPE_READ = "read"
 # The plan as a calendar feed, for a calendar app that keeps its key in the address
 SCOPE_CALENDAR = "calendar"
-SCOPES = (SCOPE_READ, SCOPE_CALENDAR)
+# Making a one-time link for somebody the overview invites (connect_service.invite). Only for a
+# connection with the household's overview, no key made by hand, and only from an instance admin
+SCOPE_INVITE = "invite"
+SCOPES = (SCOPE_READ, SCOPE_CALENDAR, SCOPE_INVITE)
 
 
 class ApiToken(Base):
     """A key for another app (the household's overview, a shortcut): reads its owner's training days
-    or, of the other kind, only the plan as a calendar (see token_service). Only its hash is stored."""
+    or, of the other kind, only the plan as a calendar; with "invite" it lets somebody in (see
+    token_service). Only its hash is stored."""
 
     __tablename__ = "api_tokens"
 
