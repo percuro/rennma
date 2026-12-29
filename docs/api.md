@@ -120,7 +120,7 @@ A wrong secret uses the code up. Scopes this version does not know are left out,
 
 ### Inviting somebody from there
 
-From 1.0.0-rc.1. An admin of the instance can let the start page give others an account here: then one invitation, made there, is enough for all the apps of the household.
+From 1.0.0. An admin of the instance can let the start page give others an account here: then one invitation, made there, is enough for all the apps of the household.
 
 1. The start page also asks for `invite`. rennma says so in words, and only to an admin of the instance; for everybody else the scope is left out of the answer. A key made by hand never has it.
 2. When the invited person gets to rennma, the start page's server fetches a one-time link for them with the admin's key. It makes an ordinary account and is valid for half an hour:
