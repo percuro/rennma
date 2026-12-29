@@ -83,11 +83,13 @@ def summary(key: str, day: str, turn: int) -> dict:
     battery = {}
     if key.startswith("e2e-full-"):
         battery = {"minValue": 24 + turn, "maxValue": 86 + turn, "latestValue": 61 + turn, "chargedValue": 55 + turn, "drainedValue": 48}
+    # Today is not over: fewer than any challenge asks for, whatever the date
+    steps = 4200 if day == f"{date.today()}" else 7400 + turn * 310
     return {
         "calendarDate": day,
         "heartRate": {"minValue": 44, "maxValue": 162, "restingValue": 49 + turn // 3},
         "bodyBattery": battery,
-        "movement": {"steps": {"value": 7400 + turn * 310}, "floorsAscended": {"value": 8.0 + turn}},
+        "movement": {"steps": {"value": steps}, "floorsAscended": {"value": 8.0 + turn}},
         "stress": {"avgLevel": 29 + turn},
     }
 
