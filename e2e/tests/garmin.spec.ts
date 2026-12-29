@@ -27,7 +27,8 @@ test('from the first visit to the first activities', async ({ browser, request }
   await enterKey(page, key, inDays(100));
   await expect(sheet(page).getByText('Deine Uhr ist verbunden')).toBeVisible();
   await expect(sheet(page).getByText(`Schlüssel endet auf …${key.slice(-4)}`)).toBeVisible();
-  await expect(sheet(page).getByText(/· abgeglichen \d\d:\d\d/)).toBeVisible({ timeout: 15_000 });
+  // With the date while it is not the same day here (UTC) and where the app is
+  await expect(sheet(page).getByText(/· abgeglichen (.+ )?\d\d:\d\d/)).toBeVisible({ timeout: 15_000 });
 
   // Today and the list fill without a reload
   await closeSheet(page);
