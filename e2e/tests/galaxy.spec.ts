@@ -101,6 +101,8 @@ test('filters, the time, a star, its training and back to the same star', async 
 test('a finger turns it, wheel and keys zoom, the years play', async ({ page, isMobile }) => {
   await openGalaxy(page);
   test.skip(!(await drawable(page)), 'this browser draws no WebGL');
+  // Without a graphics chip the page answers only every few seconds while the years play
+  test.slow();
   expect(await lightOf(page, '.galaxy canvas')).toBeGreaterThan(5_000);
   const month = page.locator('.gx-tags span').first();
   const before = await month.getAttribute('style');
@@ -120,7 +122,7 @@ test('a finger turns it, wheel and keys zoom, the years play', async ({ page, is
   await expect(month).toHaveCSS('opacity', '0');
 
   await page.getByRole('button', { name: 'Zeitraffer abspielen' }).click();
-  await expect.poll(async () => Number(await page.getByRole('slider', { name: 'Zeitpunkt' }).inputValue())).toBeLessThan(900);
+  await expect.poll(async () => Number(await page.getByRole('slider', { name: 'Zeitpunkt' }).inputValue()), { timeout: 30_000 }).toBeLessThan(900);
   await page.getByRole('button', { name: 'Zeitraffer anhalten' }).click();
   await expect(page.getByRole('button', { name: 'Zeitraffer abspielen' })).toBeVisible();
 });
